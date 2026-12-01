@@ -6,7 +6,8 @@ namespace CardGame.Core.Services;
 
 public sealed class TurnEngine
 {
-    private readonly FusionResolver _fusionResolver = new();
+    private readonly FusionResolver  _fusionResolver  = new();
+    private readonly CombatResolver  _combatResolver  = new();
 
     public CommandResult Execute(GameState state, GameCommand command)
     {
@@ -18,8 +19,8 @@ public sealed class TurnEngine
             SummonCommand summon     => ExecuteSummon(state, summon),
             EndPhaseCommand endPhase => ExecuteEndPhase(state, endPhase),
             FuseCommand fuse         => ExecuteFuse(state, fuse),
-            MoveCommand _            => CommandResult.Fail("Movement is not yet implemented."),
-            AttackCommand _          => CommandResult.Fail("Attack is not yet implemented."),
+            MoveCommand move         => _combatResolver.ResolveMove(state, move),
+            AttackCommand attack     => _combatResolver.ResolveAttack(state, attack),
             _                        => CommandResult.Fail($"Unknown command: {command.GetType().Name}.")
         };
     }

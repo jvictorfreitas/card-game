@@ -459,4 +459,174 @@ public class TurnEngineTests
         // Unit should have recovered attack on first player's next turn
         Assert.True(handCard.CanAttack);
     }
+
+    // ─── Movement (integration) ───────────────────────────────────────────────
+
+    private static CardInstance PlaceFront(GameState state, PlayerId owner, int col = 0, int basePower = 2)
+    {
+        var def = new CardDefinition
+        {
+            Id = $"int-unit-{owner}-{col}", Name = $"int-unit", Level = CardLevel.Base,
+            Archetypes = new[] { Archetype.Warrior }, Elements = new[] { Element.Fire },
+            Faction = Faction.Order, BasePower = basePower
+        };
+        var card = CardInstance.Create(def, owner);
+        card.CanMove = true; card.CanAttack = true;
+        state.Board.TryPlace(new BoardPosition(owner, 1, col), card);
+        return card;
+    }
+
+    private static CardInstance PlaceBack(GameState state, PlayerId owner, int col = 0, int basePower = 2)
+    {
+        var def = new CardDefinition
+        {
+            Id = $"int-back-{owner}-{col}", Name = $"int-back", Level = CardLevel.Base,
+            Archetypes = new[] { Archetype.Warrior }, Elements = new[] { Element.Fire },
+            Faction = Faction.Order, BasePower = basePower
+        };
+        var card = CardInstance.Create(def, owner);
+        card.CanMove = true; card.CanAttack = true;
+        state.Board.TryPlace(new BoardPosition(owner, 0, col), card);
+        return card;
+    }
+
+    [Fact]
+    public void Move_ViaEngine_Succeeds()
+    {
+        var state = new GameState { CurrentPlayer = PlayerId.Player1, Phase = TurnPhase.Action };
+        PlaceBack(state, PlayerId.Player1, col: 0);
+
+        var result = _sut.Execute(state,
+            new MoveCommand(PlayerId.Player1,
+                new BoardPosition(PlayerId.Player1, 0, 0),
+                new BoardPosition(PlayerId.Player1, 0, 1)));
+
+        Assert.True(result.IsSuccess);
+    }
+
+    [Fact]
+    public void Move_AndAttack_BothAvailableIndependently()
+    {
+        var state = new GameState { CurrentPlayer = PlayerId.Player1, Phase = TurnPhase.Action };
+        var attacker = PlaceFront(state, PlayerId.Player1, col: 2, basePower: 4);
+        PlaceFront(state, PlayerId.Player2, col: 2, basePower: 2);
+
+        // Move first
+        _sut.Execute(state,
+            new MoveCommand(PlayerId.Player1,
+                new BoardPosition(PlayerId.Player1, 1, 2),
+                new BoardPosition(PlayerId.Player1, 1, 3)));
+
+        // attacker moved; CanMove=false, CanAttack still true
+        Assert.False(attacker.CanMove);
+        Assert.True(attacker.CanAttack);
+
+        // Then attack from new position
+        var result = _sut.Execute(state,
+            new AttackCommand(PlayerId.Player1,
+                new BoardPosition(PlayerId.Player1, 1, 3),
+                new BoardPosition(PlayerId.Player2, 1, 2)));
+
+        Assert.True(result.IsSuccess);
+        Assert.False(attacker.CanAttack);
+    }
+
+    [Fact]
+    public void Attack_ThenMove_BothAvailableIndependently()
+    {
+        var state = new GameState { CurrentPlayer = PlayerId.Player1, Phase = TurnPhase.Action };
+        var attacker = PlaceFront(state, PlayerId.Player1, col: 2, basePower: 4);
+        PlaceFront(state, PlayerId.Player2, col: 2, basePower: 2);
+
+        // Attack first
+        _sut.Execute(state,
+            new AttackCommand(PlayerId.Player1,
+                new BoardPosition(PlayerId.Player1, 1, 2),
+                new BoardPosition(PlayerId.Player2, 1, 2)));
+
+        Assert.False(attacker.CanAttack);
+        Assert.True(attacker.CanMove);
+
+        // Move after attack
+        var result = _sut.Execute(state,
+            new MoveCommand(PlayerId.Player1,
+                new BoardPosition(PlayerId.Player1, 1, 2),
+                new BoardPosition(PlayerId.Player1, 1, 3)));
+
+        Assert.True(result.IsSuccess);
+        Assert.False(attacker.CanMove);
+    }
+
+    [Fact]
+    public void Attack_Twice_SameTurn_SecondFails()
+    {
+        var state = new GameState { CurrentPlayer = PlayerId.Player1, Phase = TurnPhase.Action };
+        PlaceFront(state, PlayerId.Player1, col: 2, basePower: 4);
+        PlaceFront(state, PlayerId.Player2, col: 2, basePower: 2);
+        PlaceFront(state, PlayerId.Player2, col: 3, basePower: 1);
+
+        _sut.Execute(state,
+            new AttackCommand(PlayerId.Player1,
+                new BoardPosition(PlayerId.Player1, 1, 2),
+                new BoardPosition(PlayerId.Player2, 1, 2)));
+
+        var second = _sut.Execute(state,
+            new AttackCommand(PlayerId.Player1,
+                new BoardPosition(PlayerId.Player1, 1, 2),
+                new BoardPosition(PlayerId.Player2, 1, 3)));
+
+        Assert.False(second.IsSuccess);
+    }
+
+    [Fact]
+    public void EndPhase_RestoresCanAttackAndCanMove()
+    {
+        var state = new GameState { CurrentPlayer = PlayerId.Player1, Phase = TurnPhase.Action };
+        var unit = PlaceFront(state, PlayerId.Player2, col: 2, basePower: 2);
+        unit.CanMove   = false;
+        unit.CanAttack = false;
+        FillHand(state.Player2);
+
+        _sut.Execute(state, new EndPhaseCommand(PlayerId.Player1));
+
+        Assert.True(unit.CanMove);
+        Assert.True(unit.CanAttack);
+    }
+
+    [Fact]
+    public void DirectAttack_ViaEngine_ReducesOpponentHP()
+    {
+        var state = new GameState { CurrentPlayer = PlayerId.Player1, Phase = TurnPhase.Action };
+        PlaceFront(state, PlayerId.Player1, col: 2, basePower: 3);
+
+        var result = _sut.Execute(state,
+            new AttackCommand(PlayerId.Player1,
+                new BoardPosition(PlayerId.Player1, 1, 2),
+                new BoardPosition(PlayerId.Player2, 1, 2)));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(PlayerState.StartingLifePoints - 3, state.Player2.LifePoints);
+    }
+
+    [Fact]
+    public void GameEnded_RejectsSubsequentCommands()
+    {
+        var state = new GameState { CurrentPlayer = PlayerId.Player1, Phase = TurnPhase.Action };
+        state.Player2.LifePoints = 1;
+        PlaceFront(state, PlayerId.Player1, col: 2, basePower: 5);
+
+        _sut.Execute(state,
+            new AttackCommand(PlayerId.Player1,
+                new BoardPosition(PlayerId.Player1, 1, 2),
+                new BoardPosition(PlayerId.Player2, 1, 2)));
+
+        Assert.NotEqual(GameResult.Ongoing, state.Result);
+
+        var after = _sut.Execute(state,
+            new AttackCommand(PlayerId.Player1,
+                new BoardPosition(PlayerId.Player1, 1, 2),
+                new BoardPosition(PlayerId.Player2, 1, 2)));
+
+        Assert.False(after.IsSuccess);
+    }
 }

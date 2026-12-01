@@ -3,7 +3,7 @@
 - [x] 01 game-core
 - [x] 02 turn-system
 - [x] 03 fusion-system
-- [ ] 04 combat-system
+- [x] 04 combat-system
 - [ ] 05 ability-system
 - [ ] 06 card-catalog
 - [ ] 07 godot-ui
