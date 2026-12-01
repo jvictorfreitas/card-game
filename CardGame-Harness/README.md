@@ -1,0 +1,7 @@
+# CardGame Harness
+1. Instale Git, VS Code, Ollama, Godot 4 edição .NET e SDK compatível com a versão da engine. Instale extensões C#, Godot Tools e Continue. Não use edição Godot padrão para C#.
+2. PowerShell: `ollama pull qwen2.5-coder:7b`; `ollama run qwen2.5-coder:7b`; saia com `/bye`; `ollama ps` durante inferência para verificar GPU. Se servidor não estiver ativo, `ollama serve` em terminal separado. Alternativa: `ollama pull qwen2.5-coder:14b` (pode exigir offload RAM).
+3. Execute `powershell -NoProfile -File setup/check.ps1`. Abra pasta no VS Code, `git init`. Configure Continue usando setup/continue-config.yaml como referência na configuração local, preservando outras configurações. Sintaxe e recursos dependem da versão instalada; não validados aqui. Não pressupor suporte a Agent Mode/tool calling do modelo; usar chat/edit e executar comandos manualmente quando necessário.
+4. Revise docs/OPEN_DECISIONS.md. Abra prompts/00-bootstrap.md e cole no chat com AGENTS.md anexado como contexto. Anexe apenas documentos relevantes à etapa; não dependa de leitura automática de .ai. Se agente não acessar arquivos, forneça conteúdo explicitamente. Revise diffs e execute testes localmente.
+5. Avance um prompt por vez, após validar etapa anterior. Não peça jogo completo de uma vez. Catálogo final pode ser gerado depois dos modelos; use fixtures mínimas nas etapas anteriores.
+Este pacote contém especificações e prompts, não código de jogo executável. Nenhuma ferramenta local foi instalada ou testada nesta máquina do usuário.

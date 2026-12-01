@@ -1,0 +1,35 @@
+using CardGame.Core.Domain;
+
+namespace CardGame.Core.Commands;
+
+public abstract record GameCommand(PlayerId Player);
+
+public sealed record SummonCommand(
+    PlayerId Player,
+    Guid InstanceId,
+    BoardPosition Target)
+    : GameCommand(Player);
+
+public sealed record MoveCommand(
+    PlayerId Player,
+    BoardPosition From,
+    BoardPosition To)
+    : GameCommand(Player);
+
+public sealed record AttackCommand(
+    PlayerId Player,
+    BoardPosition Attacker,
+    BoardPosition Target)
+    : GameCommand(Player);
+
+/// <summary>Origem de um material de fusão: mão (BoardPosition nulo) ou tabuleiro.</summary>
+public readonly record struct FusionMaterial(Guid InstanceId, BoardPosition? BoardPosition);
+
+public sealed record FuseCommand(
+    PlayerId Player,
+    FusionMaterial Material1,
+    FusionMaterial Material2,
+    BoardPosition Target)
+    : GameCommand(Player);
+
+public sealed record EndPhaseCommand(PlayerId Player) : GameCommand(Player);

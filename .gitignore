@@ -1,0 +1,45 @@
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Test results
+TestResults/
+coverage*/
+*.trx
+*.xml
+
+# IDE — Visual Studio
+.vs/
+*.rsuser
+
+# IDE — JetBrains Rider
+.idea/
+*.sln.iml
+
+# IDE — VS Code
+.vscode/
+
+# Godot
+.godot/
+*.import
+export_presets.cfg
+
+# Claude Code memory (local only)
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
