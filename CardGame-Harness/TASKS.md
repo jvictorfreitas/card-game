@@ -1,7 +1,7 @@
 # Etapas
 - [x] 00 bootstrap
 - [x] 01 game-core
-- [ ] 02 turn-system
+- [x] 02 turn-system
 - [ ] 03 fusion-system
 - [ ] 04 combat-system
 - [ ] 05 ability-system

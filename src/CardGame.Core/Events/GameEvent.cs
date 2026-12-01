@@ -41,3 +41,11 @@ public sealed record CardDiscardedEvent(PlayerId Player, Guid InstanceId) : Game
 public sealed record TurnChangedEvent(PlayerId NewCurrentPlayer, int TurnNumber) : GameEvent;
 
 public sealed record GameEndedEvent(GameResult Result) : GameEvent;
+
+public sealed record GameStartedEvent(PlayerId FirstPlayer) : GameEvent;
+
+public sealed record TurnStartedEvent(PlayerId ActivePlayer, int TurnNumber) : GameEvent;
+
+public sealed record PhaseChangedEvent(TurnPhase Phase) : GameEvent;
+
+public sealed record TurnEndedEvent(PlayerId Player) : GameEvent;

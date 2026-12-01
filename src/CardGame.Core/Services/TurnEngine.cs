@@ -1,0 +1,118 @@
+using CardGame.Core.Commands;
+using CardGame.Core.Domain;
+using CardGame.Core.Events;
+
+namespace CardGame.Core.Services;
+
+public sealed class TurnEngine
+{
+    public CommandResult Execute(GameState state, GameCommand command)
+    {
+        if (state.Result != GameResult.Ongoing)
+            return CommandResult.Fail("The game has ended and no further commands are accepted.");
+
+        return command switch
+        {
+            SummonCommand summon     => ExecuteSummon(state, summon),
+            EndPhaseCommand endPhase => ExecuteEndPhase(state, endPhase),
+            FuseCommand _            => CommandResult.Fail("Fusion is not yet implemented."),
+            MoveCommand _            => CommandResult.Fail("Movement is not yet implemented."),
+            AttackCommand _          => CommandResult.Fail("Attack is not yet implemented."),
+            _                        => CommandResult.Fail($"Unknown command: {command.GetType().Name}.")
+        };
+    }
+
+    private static CommandResult ExecuteSummon(GameState state, SummonCommand cmd)
+    {
+        if (cmd.Player != state.CurrentPlayer)
+            return CommandResult.Fail("Only the active player can summon.");
+
+        if (state.Phase != TurnPhase.Action)
+            return CommandResult.Fail("Summoning is only allowed during the Action phase.");
+
+        var player = state.GetPlayer(cmd.Player);
+
+        if (!player.SummonOrFuseActionAvailable)
+            return CommandResult.Fail("The summon/fuse action has already been used this turn.");
+
+        var instance = player.Hand.Find(c => c.InstanceId == cmd.InstanceId);
+        if (instance is null)
+            return CommandResult.Fail("The specified card is not in the player's hand.");
+
+        if (instance.Definition.Level == CardLevel.Legendary)
+            return CommandResult.Fail("Legendary cards cannot be summoned directly.");
+
+        if (cmd.Target.Player != cmd.Player)
+            return CommandResult.Fail("The target position does not belong to the active player.");
+
+        if (!cmd.Target.IsBackRow)
+            return CommandResult.Fail("Units must be summoned to the back row (row 0).");
+
+        if (!state.Board.IsEmpty(cmd.Target))
+            return CommandResult.Fail("The target position is already occupied.");
+
+        // All validations passed — execute atomically
+        player.Hand.Remove(instance);
+        state.Board.TryPlace(cmd.Target, instance);
+        instance.CanMove = true;
+        instance.CanAttack = false;
+        player.SummonOrFuseActionAvailable = false;
+
+        return CommandResult.Ok(new CardSummonedEvent(cmd.Player, instance.InstanceId, cmd.Target));
+    }
+
+    private static CommandResult ExecuteEndPhase(GameState state, EndPhaseCommand cmd)
+    {
+        if (cmd.Player != state.CurrentPlayer)
+            return CommandResult.Fail("Only the active player can end the turn.");
+
+        if (state.Phase != TurnPhase.Action)
+            return CommandResult.Fail("EndPhase is only allowed during the Action phase.");
+
+        var events = new List<GameEvent> { new TurnEndedEvent(cmd.Player) };
+        state.Phase = TurnPhase.Final;
+
+        // Advance to next player
+        var nextPlayer = cmd.Player == PlayerId.Player1 ? PlayerId.Player2 : PlayerId.Player1;
+        state.CurrentPlayer = nextPlayer;
+        state.TurnNumber++;
+
+        // Initial phase for next player
+        var nextState = state.GetPlayer(nextPlayer);
+        nextState.SummonOrFuseActionAvailable = true;
+
+        // Restore board units for next player (stunned units keep their state)
+        foreach (var (_, card) in state.Board.GetPlayerCards(nextPlayer))
+        {
+            if (!card.IsStunned)
+            {
+                card.CanMove = true;
+                card.CanAttack = true;
+            }
+        }
+
+        // Draw to 5 — game ends immediately on attempt to draw from empty deck
+        while (nextState.Hand.Count < 5)
+        {
+            if (nextState.Deck.Count == 0)
+            {
+                state.Result = nextPlayer == PlayerId.Player1
+                    ? GameResult.Player2Wins
+                    : GameResult.Player1Wins;
+                events.Add(new GameEndedEvent(state.Result));
+                return CommandResult.Ok(events.ToArray());
+            }
+
+            var card = nextState.Deck[^1];
+            nextState.Deck.RemoveAt(nextState.Deck.Count - 1);
+            nextState.Hand.Add(card);
+            events.Add(new CardDrawnEvent(nextPlayer, card.InstanceId));
+        }
+
+        // Transition to action phase
+        state.Phase = TurnPhase.Action;
+        events.Add(new TurnStartedEvent(nextPlayer, state.TurnNumber));
+
+        return CommandResult.Ok(events.ToArray());
+    }
+}

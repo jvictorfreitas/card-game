@@ -13,6 +13,9 @@ public sealed class PlayerState
     public List<CardInstance> RemovedFromGame { get; } = new();
     public List<CardInstance> FusionZone { get; } = new();
 
+    /// <summary>Ação compartilhada de invocação ou fusão por turno.</summary>
+    public bool SummonOrFuseActionAvailable { get; set; }
+
     public PlayerState(PlayerId id)
     {
         Id = id;
