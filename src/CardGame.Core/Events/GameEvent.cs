@@ -49,3 +49,10 @@ public sealed record TurnStartedEvent(PlayerId ActivePlayer, int TurnNumber) : G
 public sealed record PhaseChangedEvent(TurnPhase Phase) : GameEvent;
 
 public sealed record TurnEndedEvent(PlayerId Player) : GameEvent;
+
+public sealed record CardFusedEvent(
+    PlayerId Player,
+    Guid Material1InstanceId,
+    Guid Material2InstanceId,
+    Guid ResultInstanceId,
+    BoardPosition ResultPosition) : GameEvent;

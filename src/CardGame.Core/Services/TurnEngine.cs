@@ -6,6 +6,8 @@ namespace CardGame.Core.Services;
 
 public sealed class TurnEngine
 {
+    private readonly FusionResolver _fusionResolver = new();
+
     public CommandResult Execute(GameState state, GameCommand command)
     {
         if (state.Result != GameResult.Ongoing)
@@ -15,7 +17,7 @@ public sealed class TurnEngine
         {
             SummonCommand summon     => ExecuteSummon(state, summon),
             EndPhaseCommand endPhase => ExecuteEndPhase(state, endPhase),
-            FuseCommand _            => CommandResult.Fail("Fusion is not yet implemented."),
+            FuseCommand fuse         => ExecuteFuse(state, fuse),
             MoveCommand _            => CommandResult.Fail("Movement is not yet implemented."),
             AttackCommand _          => CommandResult.Fail("Attack is not yet implemented."),
             _                        => CommandResult.Fail($"Unknown command: {command.GetType().Name}.")
@@ -59,6 +61,50 @@ public sealed class TurnEngine
         player.SummonOrFuseActionAvailable = false;
 
         return CommandResult.Ok(new CardSummonedEvent(cmd.Player, instance.InstanceId, cmd.Target));
+    }
+
+    private CommandResult ExecuteFuse(GameState state, FuseCommand cmd)
+    {
+        var validation = _fusionResolver.Validate(state, cmd);
+        if (!validation.IsValid)
+            return CommandResult.Fail(validation.Error!);
+
+        var player  = state.GetPlayer(cmd.Player);
+        var mat1    = validation.Material1!;
+        var mat2    = validation.Material2!;
+        var resDef  = validation.ResultDefinition!;
+        var resPos  = validation.ResultPosition!.Value;
+
+        // Remove materials from their zones → FusionZone (DEC-FUS-004)
+        if (cmd.Material1.BoardPosition.HasValue)
+            state.Board.Remove(cmd.Material1.BoardPosition.Value);
+        else
+            player.Hand.Remove(mat1);
+
+        if (cmd.Material2.BoardPosition.HasValue)
+            state.Board.Remove(cmd.Material2.BoardPosition.Value);
+        else
+            player.Hand.Remove(mat2);
+
+        player.FusionZone.Add(mat1);
+        player.FusionZone.Add(mat2);
+
+        // Create new instance — no inherited state (DEC-FUS-004, DEC-FUS-005)
+        var result = CardInstance.Create(resDef, cmd.Player);
+        result.CanMove   = !validation.AnyMaterialFromBoard;
+        result.CanAttack = false;
+        // HasUsedRegenerate defaults to false → Regenerate starts available (DEC-FUS-005)
+
+        state.Board.TryPlace(resPos, result);
+        player.SummonOrFuseActionAvailable = false;
+
+        // OnEnter hook point for Etapa 05
+        return CommandResult.Ok(new CardFusedEvent(
+            cmd.Player,
+            mat1.InstanceId,
+            mat2.InstanceId,
+            result.InstanceId,
+            resPos));
     }
 
     private static CommandResult ExecuteEndPhase(GameState state, EndPhaseCommand cmd)
