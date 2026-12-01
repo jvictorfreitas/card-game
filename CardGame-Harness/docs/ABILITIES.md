@@ -16,3 +16,5 @@ Alvos manuais pelo controlador, salvo área e descarte aleatório. Sem alvos, en
 - Zumbi+Fada — Ciclo da Vida: primeira destruição evitada, permanece com 2 Poder e cura 2 dos aliados ortogonalmente adjacentes.
 - Zumbi+Demônio — Pacto Profano: primeira destruição evitada, permanece com 2 Poder e descarte aleatório 1.
 - Fada+Demônio — Drenagem Vital: ao entrar, dano até 2 a inimigo e cura aliado pelo dano efetivo.
+
+Habilidades de prevenção de destruição de utilização única (Regenerar, Última Resistência, Ciclo da Vida, Pacto Profano): cada nova instância inicia com a habilidade disponível, independentemente do estado de utilização dos materiais de fusão (DEC-FUS-005). Estados de utilização não são transferidos entre instâncias.
