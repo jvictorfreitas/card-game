@@ -1,0 +1,16 @@
+# Mapa de contexto
+Sempre: AGENTS.md, TASKS.md, guardrails, coding-standards, implement-feature, run-tests, DEFINITION_OF_DONE, ARCHITECTURE, OPEN_DECISIONS. Para cada etapa, leia seu prompt e ACCEPTANCE_CRITERIA; consulte GAME_DESIGN e MVP_SCOPE para escopo. Carregue os demais conforme tabela (todos em docs/).
+
+| Etapa | Documentos de domínio | Skill adicional |
+|---|---|---|
+| 00 bootstrap | MVP_SCOPE | — |
+| 01 game-core | GAME_RULES, FUSION_RULES, ABILITIES, CARD_CATALOG | — |
+| 02 turn-system | GAME_RULES, CARD_CATALOG, FUSION_RULES | — |
+| 03 fusion-system | FUSION_RULES, GAME_RULES, CARD_CATALOG, ABILITIES | validate-fusion |
+| 04 combat-system | GAME_RULES, ABILITIES | — |
+| 05 ability-system | ABILITIES, GAME_RULES, FUSION_RULES | — |
+| 06 card-catalog | CARD_CATALOG, FUSION_RULES, ABILITIES | create-card |
+| 07 godot-ui | GAME_RULES, ABILITIES, FUSION_RULES, MVP_SCOPE | create-scene |
+| 08 playtest | todos os docs de domínio | — |
+
+Leia outros arquivos somente quando houver dependência concreta. Não copie todo o GDD para o prompt; cite caminhos e seções. Se o contexto for truncado, releia regras relevantes antes de editar.

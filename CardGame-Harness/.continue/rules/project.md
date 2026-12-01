@@ -1,5 +1,2 @@
----
-name: Card Game rules
-alwaysApply: true
----
-Leia AGENTS.md e documentos relevantes antes de editar. Não invente regras. Execute uma etapa por vez e valide com testes.
+# CardGame Harness
+Leia AGENTS.md e siga o mapa de contexto e workflow obrigatórios. Não presuma carregamento automático dos arquivos .ai. Preserve as regras aprovadas e aguarde aprovação do plano antes de editar.

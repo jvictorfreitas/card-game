@@ -1,0 +1,2 @@
+# Atualização Harness v1.1
+Este ZIP é um patch de documentação, não um projeto completo. Extraia na raiz do repositório existente (onde está AGENTS.md), revise conflitos e preserve alterações locais. Não contém TASKS.md, código, testes, regras de negócio originais nem prompts existentes das etapas. CLAUDE.md é um adaptador opcional para Claude Code; AGENTS.md permanece portátil para Ollama/Continue. Se já houver CLAUDE.md, mescle manualmente. Revise git diff antes de aprovar. Nenhum comando de build foi executado, pois o código atual não foi fornecido.

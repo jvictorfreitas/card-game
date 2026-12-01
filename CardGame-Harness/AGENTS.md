@@ -1,2 +1,7 @@
-# Instruções obrigatórias
-Leia docs/GAME_DESIGN.md, MVP_SCOPE.md, ARCHITECTURE.md, OPEN_DECISIONS.md e os documentos da tarefa. Não invente regras; solicite decisão quando houver lacuna. Execute somente a etapa pedida. Antes de editar: plano curto, arquivos afetados e critérios. Depois: compile, teste, informe comandos/resultados reais e limitações, atualize TASKS.md. Não alegue execução sem evidência. Não instale dependências, apague arquivos ou faça commits sem autorização. Preserve alterações do usuário. Core independente de Godot. Use IDs e RNG determinísticos. Consulte .ai/skills/implement-feature.md. Arquivos .ai são instruções manuais, não agentes executáveis automaticamente.
+# CardGame — contrato de desenvolvimento v1.1
+
+Ponto de entrada para qualquer agente. Leia TASKS.md, .ai/rules/guardrails.md, .ai/rules/coding-standards.md, .ai/skills/implement-feature.md, .ai/skills/run-tests.md e docs/DEFINITION_OF_DONE.md antes de editar. Consulte docs/CONTEXT_MAP.md para carregar somente a documentação da etapa. Leia sempre docs/OPEN_DECISIONS.md e docs/ARCHITECTURE.md.
+
+A tarefa explícita do usuário define o escopo; regras aprovadas nos docs definem o comportamento. Propostas em OPEN_DECISIONS não são regras. Em conflito, não escolha silenciosamente: cite arquivos e solicite decisão. Código existente não substitui regras aprovadas.
+
+Use a skill implement-feature como workflow obrigatório. Agents em .ai/agents são papéis consultivos, não processos autônomos. Não avance de etapa sem autorização. Não presuma que arquivos foram carregados automaticamente: confirme leitura. Se faltar acesso, solicite os arquivos.
