@@ -1,0 +1,295 @@
+# UI Interactions — Card Game MVP
+
+Fluxos de interação aprovados. Decisões: DEC-UI-003, DEC-UI-004, DEC-UI-005, DEC-UI-006, DEC-UI-007.
+Este documento descreve apenas o comportamento da interface; regras de negócio residem exclusivamente no Game Core.
+
+---
+
+## 1. Princípios gerais
+
+- Toda ação de gameplay é enviada como `GameCommand` ao `TurnEngine`; a UI nunca implementa regras.
+- Prévias e consultas de validade utilizam `FusionResolver.Validate` ou `CombatResolver.GetValidTargets` **sem mutar o estado**.
+- Cancelar uma seleção visual desfaz apenas a seleção na UI; não reverte comandos já executados.
+- Cancelar uma habilidade obrigatória com alvos válidos não é permitido (DEC-UI-003, DEC-ABL-003).
+- A perspectiva visual é transformada pelo mecanismo centralizado de coordenadas (DEC-UI-004); o domínio permanece inalterado.
+
+---
+
+## 2. Fluxo de seleção
+
+```
+Estado: nenhuma seleção ativa
+
+1. Jogador clica em carta da mão ou unidade do tabuleiro
+   → Carta entra no estado "Selecionado"
+   → ActionPanel exibe ações disponíveis para aquela carta
+   → DetailPanel exibe informações completas
+
+2. Jogador clica em outra carta
+   → Seleção anterior é cancelada
+   → Nova carta entra no estado "Selecionado"
+
+3. Jogador clica no botão "Cancelar" ou clica em área vazia
+   → Seleção é cancelada
+   → Interface retorna ao estado neutro
+```
+
+---
+
+## 3. Fluxo de invocação
+
+```
+Pré-condição: fase Action, SummonOrFuseActionAvailable == true, carta na mão
+
+1. Jogador seleciona carta da mão (Base ou Advanced)
+   → ActionPanel exibe botão "Invocar"
+   → Células válidas (retaguarda própria, vazias) recebem destaque "destino válido"
+
+2. Jogador clica em célula válida
+   → UI envia SummonCommand(Player, InstanceId, BoardPosition)
+   → Se CommandResult.IsSuccess:
+       - CardView aparece na célula
+       - Carta removida da mão
+       - SummonOrFuseActionAvailable desabilitado no HUD
+       - Battle Log registra invocação
+       - Eventos OnEnter processados (escolhas pendentes, se houver)
+   → Se CommandResult.Fail:
+       - Mensagem de erro exibida brevemente
+       - Estado da interface não alterado
+
+3. Jogador pode clicar em "Cancelar" antes de selecionar a célula
+   → Seleção cancelada; carta retorna ao estado normal na mão
+```
+
+---
+
+## 4. Fluxo de fusão (DEC-UI-006)
+
+```
+Pré-condição: fase Action, SummonOrFuseActionAvailable == true
+
+4A. Seleção dos materiais
+    1. Jogador seleciona primeira carta (mão ou unidade do tabuleiro)
+       → ActionPanel exibe botão "Selecionar para Fusão"
+    2. Jogador clica em "Selecionar para Fusão"
+       → Carta entra no estado "Material 1"
+    3. Jogador seleciona segunda carta
+       → ActionPanel exibe botão "Pré-visualizar Fusão"
+    4. Jogador clica em "Pré-visualizar Fusão"
+       → FusionResolver.Validate consultado (sem mutar estado)
+
+4B. Prévia obrigatória (DEC-UI-006)
+    → Se incompatível:
+        - FusionPreview exibe mensagem de incompatibilidade
+        - Botão "Confirmar Fusão" desabilitado
+    → Se compatível:
+        - FusionPreview exibe Material 1, Material 2, carta resultante completa
+        - Células de destino válidas destacadas
+
+4C. Seleção do destino (quando necessário)
+    - Fusão mão+mão: destino é qualquer célula vazia na retaguarda
+    - Fusão com material do tabuleiro: destino é uma das posições originais (DEC-FUS-002)
+    → Jogador clica na célula de destino desejada
+    → Célula entra no estado "Destino selecionado"
+
+4D. Confirmação
+    → Jogador clica em "Confirmar Fusão"
+    → UI envia FuseCommand(Player, Material1, Material2, Target)
+    → Se CommandResult.IsSuccess:
+        - Materiais removidos das origens
+        - Carta resultante aparece no destino
+        - SummonOrFuseActionAvailable desabilitado
+        - Battle Log registra fusão
+        - Eventos OnEnter processados
+    → Se CommandResult.Fail:
+        - Mensagem de erro (não deve ocorrer se prévia foi consultada)
+
+4E. Cancelamento
+    - Em qualquer ponto antes de "Confirmar Fusão":
+      → Clique em "Cancelar" desfaz seleções de material e destino
+      → Estado da partida não alterado; ação não consumida
+```
+
+---
+
+## 5. Fluxo de movimentação
+
+```
+Pré-condição: fase Action, unidade com CanMove == true
+
+1. Jogador seleciona unidade do tabuleiro
+   → ActionPanel exibe botão "Mover"
+   → Células válidas (adjacentes ortogonalmente, vazias, território próprio) destacadas
+
+2. Jogador clica em célula válida
+   → UI envia MoveCommand(Player, From, To)
+   → Se CommandResult.IsSuccess:
+       - CardView movido para nova célula
+       - CanMove da unidade marcado como false (atualizar visualmente)
+       - Battle Log registra movimento
+   → Se CommandResult.Fail:
+       - Mensagem de erro; estado visual não alterado
+
+3. Cancelar antes de selecionar destino
+   → Seleção cancelada; destaques removidos
+```
+
+---
+
+## 6. Fluxo de combate (ataque contra unidade)
+
+```
+Pré-condição: fase Action, unidade na linha de frente, CanAttack == true, não Atordoada
+
+1. Jogador seleciona unidade atacante
+   → ActionPanel exibe botão "Atacar"
+   → Alvos válidos obtidos de CombatResolver.GetValidTargets (sem mutar)
+   → Células de alvos válidos destacadas (borda inimiga)
+
+2. Jogador clica em unidade inimiga válida
+   → UI envia AttackCommand(Player, AttackerPos, TargetPos)
+   → Se CommandResult.IsSuccess:
+       - Eventos processados em ordem:
+           CardAttackedEvent → animar/atualizar tabuleiro
+           DamageDealtToPlayerEvent → atualizar HUD de HP
+           CardDestroyedEvent → remover CardView
+           UnitStunnedEvent → aplicar indicador visual
+           UnitHealedEvent → atualizar Poder da carta
+           GameEndedEvent → abrir GameEndPanel
+       - Battle Log registra cada evento relevante
+       - CanAttack marcado como false na unidade
+   → Se CommandResult.Fail:
+       - Mensagem de erro
+```
+
+---
+
+## 7. Fluxo de ataque direto
+
+```
+Pré-condição: coluna do adversário vazia, nenhuma unidade Provocar acessível
+
+1. Jogador seleciona unidade atacante na linha de frente
+   → CombatResolver.IsDirectAttackAvailable consultado (sem mutar)
+   → Se disponível: célula correspondente do adversário destacada como alvo direto
+
+2. Jogador clica na célula do adversário (sem unidade)
+   → UI envia AttackCommand(Player, AttackerPos, DirectTargetPos)
+   → Mesmo tratamento de eventos do fluxo de combate
+```
+
+---
+
+## 8. Fluxo de escolhas pendentes
+
+```
+Trigger: CommandResult retorna eventos que definem state.PendingChoice != null
+
+1. PendingChoicePanel é exibido:
+   - Nome da habilidade ativa
+   - Instrução: "Selecione N alvo(s)"
+   - Alvos válidos destacados no tabuleiro ou na mão
+   - Contagem de seleções realizadas / necessárias
+
+2. Jogador clica em alvo válido
+   → Alvo adicionado à seleção temporária
+   → Contador atualizado
+
+3. Quando contagem efetiva atingida:
+   → Botão "Confirmar Seleção" habilitado
+   → Jogador confirma
+   → UI envia SelectTargetCommand(Player, SelectedTargets)
+   → Se Valid:
+       - Eventos processados (stun, cura, dano, descarte)
+       - PendingChoice limpa; PendingChoicePanel oculto
+       - Se nova PendingChoice gerada (ex.: Drenagem Vital 2ª etapa):
+           repetir a partir do passo 1
+   → Se Invalid (alvo fora da lista válida):
+       - Mensagem de erro; seleção não consumida
+
+4. Escolha pertencente ao jogador não ativo (DEC-UI-005):
+   → Hot Seat Overlay ativado para o jogador correto antes de exibir o painel
+```
+
+---
+
+## 9. Fluxo de passagem de turno e Hot Seat (DEC-UI-005)
+
+```
+Trigger: jogador clica em "Encerrar Turno"
+
+1. UI envia EndPhaseCommand(CurrentPlayer)
+2. Se CommandResult.Fail (escolha pendente ativa):
+   → Mensagem de erro; turno não encerrado
+
+3. Se CommandResult.IsSuccess:
+   a. Informações privadas do jogador anterior ocultadas imediatamente
+      (mão removida da view, DetailPanel limpo)
+   b. HotSeatOverlay exibido:
+      "Vez de [NomeProximoJogador]. Confirme que o jogador anterior se afastou."
+   c. Aguarda clique em "Confirmar"
+   d. Perspectiva visual invertida para o próximo jogador (DEC-UI-004)
+      → Transformação de coordenadas atualizada
+   e. Mão do próximo jogador revelada
+   f. HUD e ActionPanel atualizados para o novo jogador ativo
+   g. Battle Log registra início de turno
+```
+
+---
+
+## 10. Fluxo de encerramento e reinício
+
+```
+Trigger: CommandResult contém GameEndedEvent
+
+1. GameEndPanel exibido com resultado:
+   - "Vitória de [Jogador]" ou "Empate"
+2. Opções:
+   a. "Nova Partida":
+      → GameState anterior destruído
+      → Inscrições de eventos removidas (evitar duplicações)
+      → Nova partida inicializada com cardálogo e decks reais
+      → Retorno ao estado inicial de jogo
+   b. "Menu Principal":
+      → Retorno ao MainMenu
+      → GameState destruído
+```
+
+---
+
+## 11. Cancelamento de seleções
+
+| Situação | Comportamento |
+|---|---|
+| Cancelar seleção de carta da mão | Carta desmarcada; ActionPanel limpo |
+| Cancelar seleção de unidade | Unidade desmarcada; destaques removidos |
+| Cancelar material de fusão | Material desmarcado; prévia fechada |
+| Cancelar seleção de destino de fusão | Destino desmarcado; prévia mantida aberta |
+| Cancelar prévia de fusão | Materiais desmarcados; ação não consumida |
+| Cancelar durante escolha pendente obrigatória | **Não permitido** se existem alvos válidos (DEC-ABL-003) |
+| Cancelar seleção de alvo de ataque | Destaques removidos; unidade permanece selecionada |
+
+---
+
+## 12. Tratamento de comandos rejeitados
+
+- `CommandResult.Fail` nunca altera o estado visual da partida.
+- Exibir mensagem de erro brevemente (ex.: Label de feedback ou notificação no ActionPanel).
+- Registrar no Battle Log apenas se o erro for relevante para o jogador (ex.: "Ação já utilizada").
+- Não exibir erros técnicos internos para o jogador final.
+
+---
+
+## 13. Privacidade das informações (DEC-UI-005)
+
+| Informação | Visível para o adversário |
+|---|---|
+| Cartas na mão | Não — apenas contagem |
+| Unidades no tabuleiro | Sim — tudo visível |
+| HP do adversário | Sim |
+| Histórico do Battle Log | Sim (acontecimentos públicos) |
+| Habilidade em resolução | Sim (após ser ativada) |
+| Destino da fusão antes da confirmação | Não revelado na prévia do adversário |
+
+O painel de detalhes não deve exibir informações de cartas na mão do adversário.
+O Battle Log não deve revelar quais cartas específicas foram compradas ou descartadas da mão adversária antes de ser público.
