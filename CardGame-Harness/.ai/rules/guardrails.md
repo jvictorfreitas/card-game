@@ -26,10 +26,13 @@
 - Não marque TASKS.md se houver critérios não atendidos, falhas ou validação obrigatória ausente. Não marque etapas futuras. Use DEFINITION_OF_DONE.md.
 
 ## G05 — Balanceamento baseado em evidências
-- Mudanças de balanceamento (valores de Poder, HP, habilidades, contagens de deck) exigem autorização explícita do Game Designer antes de qualquer alteração em código, catálogo ou documentação de regras.
-- Bugs devem ser diferenciados de alterações de Game Design: comportamento que viola uma regra aprovada é bug; comportamento previsto pelas regras que produz resultado indesejado é candidato a decisão de design. Registre em KNOWN_ISSUES.md com classificação explícita antes de propor correção.
-- Toda proposta de mudança de balanceamento deve conter: valor atual (referência em BALANCE_BASELINE.md), valor proposto, hipótese verificável e critério de aceitação mensurável.
-- Comparações entre versões ou estratégias devem usar condições equivalentes: mesmo seed, mesmo deck e mesmo cenário. Não compare partidas com variáveis não controladas.
-- Resultados de simulações automatizadas não substituem playtests humanos; devem ser apresentados com suas limitações explícitas.
-- Alterações aprovadas devem atualizar BALANCE_BASELINE.md, o catálogo gerado (via CatalogGenerator), os testes pertinentes e os documentos de regras afetados, nessa ordem.
+- Mudanças de balanceamento (valores de Poder, HP, habilidades, contagens de deck) exigem autorização explícita do Game Designer antes de qualquer alteração em código, catálogo ou documentação de regras. Não ajuste automaticamente nenhum parâmetro com base em taxas de vitória simuladas (DEC-PT-004).
+- Registre o baseline antes de qualquer análise ou proposta: versão do jogo, versão do catálogo, commit git e resultado dos testes.
+- Bugs devem ser diferenciados de alterações de Game Design: comportamento que viola uma regra aprovada é bug; comportamento previsto pelas regras que produz resultado indesejado é candidato a decisão de design. Registre em KNOWN_ISSUES.md com classificação explícita e versão afetada antes de propor correção.
+- Toda proposta de mudança de balanceamento deve conter: valor atual (referência em BALANCE_BASELINE.md), valor proposto, hipótese verificável, evidências, impacto esperado, riscos e critério de aceitação mensurável (DEC-PT-004).
+- Experimentos devem ser reproduzíveis: registre seeds, configuração e sequência de ações necessária para reproduzir partidas e falhas. Preservar evidências de reprodução.
+- Comparações entre versões ou estratégias devem usar condições equivalentes: mesmo seed, mesmo deck e mesmo cenário. Não compare partidas com variáveis não controladas (DEC-PT-004).
+- Resultados de simulações automatizadas não substituem playtests humanos; devem ser apresentados com suas limitações explícitas (DEC-PT-001, DEC-PT-003).
+- Alterações aprovadas devem atualizar BALANCE_BASELINE.md, o catálogo gerado (via CatalogGenerator), os testes pertinentes e os documentos de regras afetados, nessa ordem. Executar testes de regressão após cada alteração.
 - Nenhum resultado pode ser inventado, estimado sem base em dados reais ou extrapolado de amostras insuficientes (mínimo definido em PLAYTEST_PLAN.md).
+- Hipóteses, evidências e resultados devem ser registrados em OPEN_DECISIONS.md ou KNOWN_ISSUES.md antes de qualquer implementação.

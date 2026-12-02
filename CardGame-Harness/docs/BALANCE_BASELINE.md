@@ -1,14 +1,15 @@
-# Balance Baseline — Valores Aprovados
+# Balance Baseline — Sumário de Referência
 
-Este documento registra os valores de balanceamento atualmente aprovados como hipótese de playtest.
-Fonte de verdade: documentos de domínio referenciados em cada seção.
-**Não altere este arquivo sem decisão registrada em OPEN_DECISIONS.md e aprovação do Game Designer.**
+> **Este documento é um sumário de leitura rápida, não uma segunda fonte de verdade.**
+> Em caso de conflito, os documentos de domínio referenciados em cada seção prevalecem.
+> Fonte autoritativa: GAME_RULES.md, FUSION_RULES.md, ABILITIES.md, CARD_CATALOG.md, GAME_DESIGN.md.
+> **Não altere este arquivo sem decisão registrada em OPEN_DECISIONS.md e aprovação do Game Designer (G05, DEC-PT-004).**
 
 ---
 
 ## B01 — Pontos de Vida
 
-| Parâmetro | Valor | Fonte |
+| Parâmetro | Valor | Fonte autoritativa |
 |---|---|---|
 | HP inicial por jogador | 20 | GAME_RULES.md |
 
@@ -18,7 +19,7 @@ Fonte de verdade: documentos de domínio referenciados em cada seção.
 
 ## B02 — Poder das cartas
 
-| Nível | Poder base | Fonte |
+| Nível | Poder base | Fonte autoritativa |
 |---|---|---|
 | Base | 2 | CARD_CATALOG.md |
 | Avançado | 4 | CARD_CATALOG.md |
@@ -29,7 +30,7 @@ Fonte de verdade: documentos de domínio referenciados em cada seção.
 
 ## B03 — Deck
 
-| Parâmetro | Valor | Fonte |
+| Parâmetro | Valor | Fonte autoritativa |
 |---|---|---|
 | Tamanho do deck | 40 cartas | GAME_RULES.md, CARD_CATALOG.md |
 | Cartas Base | 28 (14 definições × 2 cópias) | CARD_CATALOG.md |
@@ -42,7 +43,7 @@ Fonte de verdade: documentos de domínio referenciados em cada seção.
 
 ## B04 — Ações por turno
 
-| Ação | Limite | Fonte |
+| Ação | Limite | Fonte autoritativa |
 |---|---|---|
 | Invocação OU Fusão | 1 (compartilham) | GAME_RULES.md |
 | Movimento por unidade | 1 | GAME_RULES.md |
@@ -53,7 +54,7 @@ Fonte de verdade: documentos de domínio referenciados em cada seção.
 
 ## B05 — Habilidades (escala de poder)
 
-| Habilidade | Nível Base | Avançado | Especializado | Fonte |
+| Habilidade | Nível Base | Avançado | Especializado | Fonte autoritativa |
 |---|---|---|---|---|
 | Mago — Atordoar (quantidade de alvos) | 1 | 1 | 2 | ABILITIES.md |
 | Zumbi — Regenerar (poder restaurado) | 1 | 2 | 3 | ABILITIES.md |
@@ -61,14 +62,13 @@ Fonte de verdade: documentos de domínio referenciados em cada seção.
 | Demônio — Descartar (cartas inimigas) | 1 | 1 | 2 | ABILITIES.md |
 | Atordoamento (duração) | Até fim do próximo turno do controlador do alvo | — | — | ABILITIES.md |
 
-Habilidades híbridas (Lendários): valores fixos, sem escala de nível.
-Ver ABILITIES.md para lista completa de híbridos.
+Habilidades híbridas (Lendários): valores fixos, sem escala de nível. Ver ABILITIES.md para lista completa.
 
 ---
 
 ## B06 — Dano e combate
 
-| Parâmetro | Regra | Fonte |
+| Parâmetro | Regra | Fonte autoritativa |
 |---|---|---|
 | Dano em combate | = Poder atual do atacante | GAME_RULES.md |
 | Dano simultâneo | Capturar poderes antes de aplicar | GAME_RULES.md |
@@ -80,7 +80,7 @@ Ver ABILITIES.md para lista completa de híbridos.
 
 ## B07 — Catálogo
 
-| Parâmetro | Valor | Fonte |
+| Parâmetro | Valor | Fonte autoritativa |
 |---|---|---|
 | Total de definições | 432 | CARD_CATALOG.md |
 | Base | 48 | CARD_CATALOG.md |
@@ -96,6 +96,6 @@ Ver ABILITIES.md para lista completa de híbridos.
 
 ## Histórico de alterações
 
-| Data | Parâmetro | Anterior | Novo | Decisão |
+| Data | Parâmetro | Anterior | Novo | Decisão aprovada |
 |---|---|---|---|---|
 | (nenhuma) | — | — | — | — |
