@@ -1,0 +1,21 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/GameScene.cs" id="1_"]
+
+[node name="GameScene" type="Node"]
+script = ExtResource("1_")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.0392157, 0.0392157, 0.0705882, 1)
+
+[node name="PlaceholderLabel" type="Label" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "GameScene — Incremento 07B em progresso"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.596078, 0.596078, 0.721569, 1)

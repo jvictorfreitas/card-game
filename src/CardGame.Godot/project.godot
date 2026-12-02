@@ -1,0 +1,34 @@
+; Engine configuration file.
+; Generated for CardGame — do not edit by hand unless you know what you're doing.
+;
+; config_version=5 → Godot 4.x format
+
+config_version=5
+
+[application]
+
+config/name="Card Game"
+config/run/main_scene="res://scenes/MainMenu.tscn"
+config/features=PackedStringArray("4.7", "C#", "Compatibility")
+config/icon="res://icon.svg"
+
+[autoload]
+
+GameManager="*res://autoload/GameManager.cs"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[dotnet]
+
+project/assembly_name="CardGame.Godot"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
