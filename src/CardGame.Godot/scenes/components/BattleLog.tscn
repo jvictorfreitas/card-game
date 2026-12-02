@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/components/BattleLog.cs" id="1_"]
+
+[node name="BattleLog" type="Panel"]
+script = ExtResource("1_")
+custom_minimum_size = Vector2(0, 100)
+
+[node name="ScrollContainer" type="ScrollContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_styles/panel = null
+
+[node name="EntriesContainer" type="VBoxContainer" parent="ScrollContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 2

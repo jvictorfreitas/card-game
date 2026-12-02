@@ -2,8 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/GameScene.cs" id="1_"]
 
-[node name="GameScene" type="Node"]
+[node name="GameScene" type="Control"]
 script = ExtResource("1_")
+anchor_right = 1.0
+anchor_bottom = 1.0
 
 [node name="Background" type="ColorRect" parent="."]
 anchors_preset = 15
@@ -11,11 +13,37 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.0392157, 0.0392157, 0.0705882, 1)
 
-[node name="PlaceholderLabel" type="Label" parent="."]
+[node name="MainVBox" type="VBoxContainer" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-text = "GameScene — Incremento 07B em progresso"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_colors/font_color = Color(0.596078, 0.596078, 0.721569, 1)
+theme_override_constants/separation = 4
+
+[node name="OpponentHUDSlot" type="Control" parent="MainVBox"]
+custom_minimum_size = Vector2(0, 64)
+size_flags_horizontal = 3
+
+[node name="BattleLogSlot" type="Control" parent="MainVBox"]
+custom_minimum_size = Vector2(0, 100)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="BoardHBox" type="HBoxContainer" parent="MainVBox"]
+size_flags_horizontal = 4
+
+[node name="BoardContainer" type="GridContainer" parent="MainVBox/BoardHBox"]
+columns = 5
+size_flags_horizontal = 4
+
+[node name="ActiveHUDSlot" type="Control" parent="MainVBox"]
+custom_minimum_size = Vector2(0, 64)
+size_flags_horizontal = 3
+
+[node name="HandAreaSlot" type="HBoxContainer" parent="MainVBox"]
+custom_minimum_size = Vector2(0, 136)
+theme_override_constants/separation = 8
+size_flags_horizontal = 4
+
+[node name="ActionPanelSlot" type="Control" parent="MainVBox"]
+custom_minimum_size = Vector2(0, 52)
+size_flags_horizontal = 3

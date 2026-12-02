@@ -1,0 +1,78 @@
+using Godot;
+using CardGame.Core.Domain;
+
+namespace CardGame.Godot.Components;
+
+/// <summary>
+/// One cell of the 5×4 board grid. Owns at most one CardView child.
+/// Highlight states follow UI_DESIGN.md section 7.
+/// </summary>
+public partial class BoardCell : Panel
+{
+    private StyleBoxFlat _style = null!;
+    private CardView? _cardView;
+
+    /// <summary>Domain board position assigned by BoardCoordinates (DEC-UI-004).</summary>
+    public BoardPosition? DomainPos { get; private set; }
+
+    [Signal]
+    public delegate void CellClickedEventHandler(BoardCell cell);
+
+    public override void _Ready()
+    {
+        _style = new StyleBoxFlat();
+        _style.BgColor = UITheme.BgCard;
+        _style.SetBorderWidthAll(1);
+        _style.BorderColor = UITheme.BorderDefault;
+        _style.SetCornerRadiusAll(2);
+        AddThemeStyleboxOverride("panel", _style);
+
+        CustomMinimumSize = new Vector2(UITheme.BoardCellW, UITheme.BoardCellH);
+    }
+
+    public void SetDomainPos(BoardPosition pos) => DomainPos = pos;
+
+    /// <summary>Places a CardView inside the cell, removing any previous one.</summary>
+    public void PlaceCard(CardView cardView)
+    {
+        _cardView?.QueueFree();
+        _cardView = cardView;
+        AddChild(cardView);
+        cardView.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        cardView.OffsetLeft   = 4;
+        cardView.OffsetTop    = 4;
+        cardView.OffsetRight  = -4;
+        cardView.OffsetBottom = -4;
+    }
+
+    /// <summary>Removes and frees the current CardView, if any.</summary>
+    public void ClearCard()
+    {
+        _cardView?.QueueFree();
+        _cardView = null;
+    }
+
+    public CardView? GetCardView() => _cardView;
+
+    /// <summary>Applies a highlight border state (DEC-UI-007).</summary>
+    public void SetHighlight(CellHighlight state)
+    {
+        (_style.BorderColor, var width) = state switch
+        {
+            CellHighlight.ValidDestination => (UITheme.BorderValid,    2),
+            CellHighlight.EnemyTarget      => (UITheme.BorderEnemy,    2),
+            CellHighlight.Selected         => (UITheme.BorderSelected, 2),
+            _                              => (UITheme.BorderDefault,  1)
+        };
+        _style.SetBorderWidthAll(width);
+        AddThemeStyleboxOverride("panel", _style);
+    }
+
+    public override void _GuiInput(InputEvent @event)
+    {
+        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+            EmitSignal(SignalName.CellClicked, this);
+    }
+}
+
+public enum CellHighlight { None, ValidDestination, EnemyTarget, Selected }

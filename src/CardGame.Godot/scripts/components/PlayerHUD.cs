@@ -1,0 +1,64 @@
+using Godot;
+using CardGame.Core.Domain;
+
+namespace CardGame.Godot.Components;
+
+/// <summary>
+/// Displays one player's HP, name, and status.
+/// When isOpponent=true shows only hand count; when false shows SummonOrFuse availability.
+/// UI_DESIGN.md section 4.2 — PlayerHUD and OpponentHUD.
+/// </summary>
+public partial class PlayerHUD : Panel
+{
+    private Label _nameLabel   = null!;
+    private Label _hpLabel     = null!;
+    private Label _handLabel   = null!;
+    private Label _actionLabel = null!;
+
+    public override void _Ready()
+    {
+        _nameLabel   = GetNode<Label>("MarginContainer/HBoxContainer/NameLabel");
+        _hpLabel     = GetNode<Label>("MarginContainer/HBoxContainer/HpLabel");
+        _handLabel   = GetNode<Label>("MarginContainer/HBoxContainer/HandLabel");
+        _actionLabel = GetNode<Label>("MarginContainer/HBoxContainer/ActionLabel");
+
+        var style = new StyleBoxFlat();
+        style.BgColor = UITheme.BgPanel;
+        style.SetBorderWidthAll(1);
+        style.BorderColor = UITheme.BorderDefault;
+        AddThemeStyleboxOverride("panel", style);
+
+        foreach (var l in new[] { _nameLabel, _hpLabel, _handLabel, _actionLabel })
+        {
+            l.AddThemeColorOverride("font_color", UITheme.TextPrimary);
+            l.AddThemeFontSizeOverride("font_size", UITheme.FontSizeHud);
+        }
+    }
+
+    /// <summary>Refreshes the HUD from the current PlayerState.</summary>
+    public void Refresh(PlayerState player, bool isOpponent)
+    {
+        _nameLabel.Text = player.Id == PlayerId.Player1 ? "Jogador 1" : "Jogador 2";
+
+        float ratio = (float)player.LifePoints / PlayerState.StartingLifePoints;
+        _hpLabel.Text = $"HP: {player.LifePoints}/{PlayerState.StartingLifePoints}";
+        _hpLabel.AddThemeColorOverride("font_color",
+            ratio >= 0.5f ? UITheme.TextHpOk : UITheme.TextHpLow);
+
+        if (isOpponent)
+        {
+            // DEC-UI-005: opponent hand count only, no details
+            _handLabel.Text   = $"Mão: {player.Hand.Count}";
+            _actionLabel.Text = "";
+        }
+        else
+        {
+            _handLabel.Text   = "";
+            _actionLabel.Text = player.SummonOrFuseActionAvailable
+                ? "Invocar ✓"
+                : "Invocar ✗";
+            _actionLabel.AddThemeColorOverride("font_color",
+                player.SummonOrFuseActionAvailable ? UITheme.TextHpOk : UITheme.TextMuted);
+        }
+    }
+}

@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/components/BoardCell.cs" id="1_"]
+
+[node name="BoardCell" type="Panel"]
+script = ExtResource("1_")
+custom_minimum_size = Vector2(112, 152)

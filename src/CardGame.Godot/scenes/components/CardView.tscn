@@ -1,0 +1,55 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/components/CardView.cs" id="1_"]
+
+[node name="CardView" type="PanelContainer"]
+script = ExtResource("1_")
+custom_minimum_size = Vector2(100, 140)
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+theme_override_constants/separation = 2
+
+[node name="NameLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+text = "Card Name"
+clip_text = true
+theme_override_font_sizes/font_size = 11
+
+[node name="LevelLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+text = "Base"
+theme_override_font_sizes/font_size = 10
+
+[node name="PowerLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+text = "2"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 20
+
+[node name="FactionLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+text = "Order"
+theme_override_font_sizes/font_size = 10
+
+[node name="ArchLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+text = "Warrior"
+clip_text = true
+theme_override_font_sizes/font_size = 10
+
+[node name="AbilityLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+text = ""
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 9
+
+[node name="StunnedOverlay" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.352941, 0.290196, 0.419608, 0.65)
+visible = false
+mouse_filter = 2
