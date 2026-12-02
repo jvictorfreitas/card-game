@@ -24,3 +24,12 @@
 - Não declare compilação, testes, execução Godot ou conclusão sem evidência real. Informe comando, exit code e resultados; se não executado, diga por quê.
 - Não remova, ignore ou enfraqueça testes para obter sucesso. Alterações de expectativa exigem regra aprovada e justificativa.
 - Não marque TASKS.md se houver critérios não atendidos, falhas ou validação obrigatória ausente. Não marque etapas futuras. Use DEFINITION_OF_DONE.md.
+
+## G05 — Balanceamento baseado em evidências
+- Mudanças de balanceamento (valores de Poder, HP, habilidades, contagens de deck) exigem autorização explícita do Game Designer antes de qualquer alteração em código, catálogo ou documentação de regras.
+- Bugs devem ser diferenciados de alterações de Game Design: comportamento que viola uma regra aprovada é bug; comportamento previsto pelas regras que produz resultado indesejado é candidato a decisão de design. Registre em KNOWN_ISSUES.md com classificação explícita antes de propor correção.
+- Toda proposta de mudança de balanceamento deve conter: valor atual (referência em BALANCE_BASELINE.md), valor proposto, hipótese verificável e critério de aceitação mensurável.
+- Comparações entre versões ou estratégias devem usar condições equivalentes: mesmo seed, mesmo deck e mesmo cenário. Não compare partidas com variáveis não controladas.
+- Resultados de simulações automatizadas não substituem playtests humanos; devem ser apresentados com suas limitações explícitas.
+- Alterações aprovadas devem atualizar BALANCE_BASELINE.md, o catálogo gerado (via CatalogGenerator), os testes pertinentes e os documentos de regras afetados, nessa ordem.
+- Nenhum resultado pode ser inventado, estimado sem base em dados reais ou extrapolado de amostras insuficientes (mínimo definido em PLAYTEST_PLAN.md).
