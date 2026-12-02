@@ -31,6 +31,9 @@ public partial class BoardCell : Panel
         AddThemeStyleboxOverride("panel", _style);
 
         CustomMinimumSize = new Vector2(UITheme.BoardCellW, UITheme.BoardCellH);
+
+        MouseEntered += OnMouseEntered;
+        MouseExited  += OnMouseExited;
     }
 
     public void SetDomainPos(BoardPosition pos) => DomainPos = pos;
@@ -66,6 +69,8 @@ public partial class BoardCell : Panel
             CellHighlight.ValidDestination => (UITheme.BorderValid,    2),
             CellHighlight.EnemyTarget      => (UITheme.BorderEnemy,    2),
             CellHighlight.Selected         => (UITheme.BorderSelected, 2),
+            CellHighlight.FusionMaterial   => (UITheme.BorderMaterial, 2),
+            CellHighlight.PendingTarget    => (UITheme.TextPower,      2),
             _                              => (UITheme.BorderDefault,  1)
         };
         _style.SetBorderWidthAll(width);
@@ -77,6 +82,26 @@ public partial class BoardCell : Panel
         if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
             EmitSignal(SignalName.CellClicked, this);
     }
+
+    private void OnMouseEntered()
+    {
+        if (CurrentHighlight == CellHighlight.None)
+        {
+            _style.BorderColor = UITheme.BorderHover;
+            _style.SetBorderWidthAll(2);
+            AddThemeStyleboxOverride("panel", _style);
+        }
+    }
+
+    private void OnMouseExited()
+    {
+        if (CurrentHighlight == CellHighlight.None)
+        {
+            _style.BorderColor = UITheme.BorderDefault;
+            _style.SetBorderWidthAll(1);
+            AddThemeStyleboxOverride("panel", _style);
+        }
+    }
 }
 
-public enum CellHighlight { None, ValidDestination, EnemyTarget, Selected }
+public enum CellHighlight { None, ValidDestination, EnemyTarget, Selected, FusionMaterial, PendingTarget }

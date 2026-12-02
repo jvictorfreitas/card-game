@@ -1,16 +1,20 @@
 ; Engine configuration file.
-; Generated for CardGame — do not edit by hand unless you know what you're doing.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
 ;
-; config_version=5 → Godot 4.x format
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
 [application]
 
 config/name="Card Game"
-config/run/main_scene="res://scenes/MainMenu.tscn"
-config/features=PackedStringArray("4.7", "C#", "Compatibility")
+run/main_scene="res://scenes/MainMenu.tscn"
+config/features=PackedStringArray("4.7", "C#")
 config/icon="res://icon.svg"
+config/run/main_scene="res://scenes/MainMenu.tscn"
 
 [autoload]
 
@@ -20,9 +24,10 @@ GameManager="*res://autoload/GameManager.cs"
 
 window/size/viewport_width=1920
 window/size/viewport_height=1080
-window/size/resizable=true
+window/size/mode=3
+window/size/window_width_override=1280
+window/size/window_height_override=720
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
 
 [dotnet]
 

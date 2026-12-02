@@ -12,23 +12,30 @@ public partial class ActionPanel : Panel
 {
     private Button _endTurnButton = null!;
     private Button _cancelButton  = null!;
+    private Button _fundirButton  = null!;
     private Label  _feedbackLabel = null!;
 
     [Signal]
     public delegate void CancelRequestedEventHandler();
 
+    [Signal]
+    public delegate void FusionRequestedEventHandler();
+
     public override void _Ready()
     {
         _endTurnButton = GetNode<Button>("MarginContainer/HBoxContainer/EndTurnButton");
         _cancelButton  = GetNode<Button>("MarginContainer/HBoxContainer/CancelButton");
+        _fundirButton  = GetNode<Button>("MarginContainer/HBoxContainer/FundirButton");
         _feedbackLabel = GetNode<Label>("MarginContainer/HBoxContainer/FeedbackLabel");
 
         _endTurnButton.Pressed += OnEndTurnPressed;
         _cancelButton.Pressed  += OnCancelPressed;
+        _fundirButton.Pressed  += OnFundirPressed;
 
         // Style
         _endTurnButton.AddThemeFontSizeOverride("font_size", UITheme.FontSizeButton);
         _cancelButton.AddThemeFontSizeOverride("font_size", UITheme.FontSizeButton);
+        _fundirButton.AddThemeFontSizeOverride("font_size", UITheme.FontSizeButton);
         _feedbackLabel.AddThemeFontSizeOverride("font_size", UITheme.FontSizeLog);
         _feedbackLabel.AddThemeColorOverride("font_color", UITheme.TextMuted);
     }
@@ -55,5 +62,11 @@ public partial class ActionPanel : Panel
     {
         ClearFeedback();
         EmitSignal(SignalName.CancelRequested);
+    }
+
+    private void OnFundirPressed()
+    {
+        ClearFeedback();
+        EmitSignal(SignalName.FusionRequested);
     }
 }

@@ -28,6 +28,11 @@ text = "Cancelar"
 custom_minimum_size = Vector2(100, 0)
 size_flags_vertical = 4
 
+[node name="FundirButton" type="Button" parent="MarginContainer/HBoxContainer"]
+text = "Fundir"
+custom_minimum_size = Vector2(100, 0)
+size_flags_vertical = 4
+
 [node name="FeedbackLabel" type="Label" parent="MarginContainer/HBoxContainer"]
 size_flags_horizontal = 3
 size_flags_vertical = 4

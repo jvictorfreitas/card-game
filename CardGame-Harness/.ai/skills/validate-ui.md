@@ -1,6 +1,6 @@
 # validate-ui
 
-Checklist de validação da interface Godot contra as decisões aprovadas DEC-UI-001 a DEC-UI-007.
+Checklist de validação da interface Godot contra as decisões aprovadas DEC-UI-001 a DEC-UI-008.
 
 ## Pré-requisitos
 Leia `docs/UI_DESIGN.md` e `docs/UI_INTERACTIONS.md` antes de executar esta validação.
@@ -53,6 +53,7 @@ Execute os fluxos de `docs/UI_INTERACTIONS.md` manualmente e confirme cada passo
 - [ ] Fluxo de seleção (seção 2).
 - [ ] Fluxo de invocação (seção 3).
 - [ ] Fluxo de fusão com prévia e destino (seção 4A–4E).
+- [ ] Fluxo de fusão com carta pré-selecionada: selecionar carta → clicar "Fundir" → carta promovida a Mat1 → selecionar Mat2 → prévia obrigatória abre (DEC-UI-008).
 - [ ] Fluxo de movimentação (seção 5).
 - [ ] Fluxo de combate (seção 6).
 - [ ] Fluxo de ataque direto (seção 7).
@@ -61,5 +62,41 @@ Execute os fluxos de `docs/UI_INTERACTIONS.md` manualmente e confirme cada passo
 - [ ] Fluxo de encerramento e reinício (seção 10).
 - [ ] Comportamentos de cancelamento (seção 11).
 
+---
+
+## 9. Registro e ciclo de vida de problemas encontrados
+
+Ao identificar uma falha durante esta validação, registrar ou atualizar a entrada em `docs/KNOWN_ISSUES.md` antes de encerrar a sessão.
+
+### 9.1 Ciclo de vida obrigatório
+
+```
+Reportado → Reproduzido → Em correção → Aguardando validação manual → Validado → Encerrado
+                                                   ↑                       |
+                                                Reaberto ←─────────────────┘ (se regredir)
+```
+
+### 9.2 Regras invioláveis
+
+1. **Build verde e testes unitários aprovados não são evidência suficiente** para avançar bugs de UI, entrada do mouse, renderização ou interação com Godot além do status `Em correção`.
+2. Após qualquer correção de UI, o status passa obrigatoriamente para `Aguardando validação manual` — nunca direto para `Validado` ou `Encerrado`.
+3. Apenas o Game Designer pode confirmar explicitamente a transição para `Validado` ou `Encerrado`.
+4. Se o problema persistir ou regredir após correção:
+   - Status → `Reaberto`.
+   - **Preservar o identificador KI-NNN original. Não criar novo KI.**
+   - Documentar a tentativa anterior no campo `Histórico de correções` antes de prosseguir.
+
+### 9.3 Checklist de registro por problema encontrado
+- [ ] Entrada KI-NNN criada ou atualizada em `docs/KNOWN_ISSUES.md`.
+- [ ] Status reflete a etapa real do ciclo de vida (não apenas `Reportado` após correção aplicada).
+- [ ] Passos de reprodução suficientes para reprodução sem contexto adicional.
+- [ ] Evidência registrada (screenshot, log, teste unitário ou observação direta com data).
+- [ ] Critérios de aceitação explícitos para saída de `Aguardando validação manual`.
+- [ ] Para `Reaberto`: tentativa anterior documentada em `Histórico de correções`.
+
+---
+
 ## Resultado esperado
 Todos os itens marcados. Falhas bloqueiam a etapa 07.
+
+Nenhum problema de UI, input ou renderização pode ser marcado como `Validado` ou `Encerrado` sem confirmação explícita do Game Designer, independentemente do resultado do build ou dos testes unitários.

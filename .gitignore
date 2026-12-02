@@ -35,6 +35,7 @@ coverage*/
 # Godot
 .godot/
 *.import
+*.uid
 export_presets.cfg
 
 # Claude Code memory (local only)

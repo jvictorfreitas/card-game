@@ -1,4 +1,5 @@
 using Godot;
+using CardGame.Core.Commands;
 using CardGame.Core.Domain;
 using CardGame.Core.Events;
 using CardGame.Godot.Components;
@@ -32,10 +33,17 @@ public partial class GameScene : Control
 
     // ── Component instances ──────────────────────────────────────────────────
     private readonly BoardCell[] _cells = new BoardCell[BoardCoordinates.TotalCells];
-    private PlayerHUD _opponentHud  = null!;
-    private PlayerHUD _activeHud    = null!;
-    private BattleLog _battleLog    = null!;
-    private ActionPanel _actionPanel = null!;
+    private PlayerHUD    _opponentHud       = null!;
+    private PlayerHUD    _activeHud         = null!;
+    private BattleLog    _battleLog         = null!;
+    private ActionPanel  _actionPanel       = null!;
+
+    // ── Overlay components (created in code, added after MainVBox) ────────────
+    private HotSeatOverlay    _hotSeatOverlay    = null!;
+    private FusionPreview     _fusionPreview     = null!;
+    private PendingChoicePanel _pendingChoicePanel = null!;
+    private CardDetailsPanel  _cardDetailsPanel  = null!;
+    private GameEndPanel      _gameEndPanel      = null!;
 
     // ── Controllers ───────────────────────────────────────────────────────────
     private SelectionController _selection = null!;
@@ -66,7 +74,7 @@ public partial class GameScene : Control
         _battleLogScene   = GD.Load<PackedScene>("res://scenes/components/BattleLog.tscn");
         _actionPanelScene = GD.Load<PackedScene>("res://scenes/components/ActionPanel.tscn");
 
-        // ── Instantiate components ────────────────────────────────────────────
+        // ── Instantiate base components ───────────────────────────────────────
         _opponentHud = _playerHudScene.Instantiate<PlayerHUD>();
         _opponentHudSlot.AddChild(_opponentHud);
         _opponentHud.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -102,6 +110,53 @@ public partial class GameScene : Control
             cell.CellClicked += _selection.OnCellClicked;
 
         _actionPanel.CancelRequested += _selection.Cancel;
+        _actionPanel.FusionRequested += _selection.BeginFusion;
+
+        // ── Create overlay components (added after MainVBox → renders on top) ──
+        _hotSeatOverlay = new HotSeatOverlay();
+        AddChild(_hotSeatOverlay);
+        _hotSeatOverlay.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _hotSeatOverlay.ReadyConfirmed += OnHotSeatReady;
+
+        _fusionPreview = new FusionPreview();
+        AddChild(_fusionPreview);
+        _fusionPreview.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _fusionPreview.FusionConfirmed += OnFusionConfirmed;
+
+        // Floating panel anchored to top-right corner
+        _pendingChoicePanel = new PendingChoicePanel();
+        AddChild(_pendingChoicePanel);
+        _pendingChoicePanel.SetAnchor(Side.Left,   1.0f);
+        _pendingChoicePanel.SetAnchor(Side.Right,  1.0f);
+        _pendingChoicePanel.SetAnchor(Side.Top,    0.0f);
+        _pendingChoicePanel.SetAnchor(Side.Bottom, 0.0f);
+        _pendingChoicePanel.OffsetLeft   = -340;
+        _pendingChoicePanel.OffsetRight  = -10;
+        _pendingChoicePanel.OffsetTop    = 90;
+        _pendingChoicePanel.OffsetBottom = 190;
+
+        _gameEndPanel = new GameEndPanel();
+        AddChild(_gameEndPanel);
+        _gameEndPanel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _gameEndPanel.MainMenuRequested += OnMainMenuRequested;
+
+        _cardDetailsPanel = new CardDetailsPanel();
+        AddChild(_cardDetailsPanel);
+        _cardDetailsPanel.SetAnchor(Side.Left,   0.0f);
+        _cardDetailsPanel.SetAnchor(Side.Right,  0.0f);
+        _cardDetailsPanel.SetAnchor(Side.Top,    0.0f);
+        _cardDetailsPanel.SetAnchor(Side.Bottom, 0.0f);
+        _cardDetailsPanel.OffsetLeft   = 10;
+        _cardDetailsPanel.OffsetRight  = 260;
+        _cardDetailsPanel.OffsetTop    = 200;
+        _cardDetailsPanel.OffsetBottom = 580;
+
+        // ── Wire SelectionController C# events ────────────────────────────────
+        _selection.FusionCommandReady           += ShowFusionPreview;
+        _selection.SelectTargetCommandReady     += OnSelectTargetCommandReady;
+        _selection.PendingChoiceProgressChanged += (s, r) => _pendingChoicePanel.UpdateProgress(s, r);
+        _selection.SelectionChanged             += card => { if (card != null) _cardDetailsPanel.Present(card); else _cardDetailsPanel.Clear(); };
+        _pendingChoicePanel.ConfirmRequested    += _selection.CommitPendingChoice;
 
         // ── Subscribe and render ───────────────────────────────────────────────
         GameManager.Instance.EventsDispatched += OnEventsDispatched;
@@ -114,6 +169,9 @@ public partial class GameScene : Control
         _battleLog.AddEntry(
             $"Turno {state.TurnNumber} — {PlayerLabel(state.CurrentPlayer)} começa.",
             UITheme.LogEvent);
+
+        // Check for any pending ability choice at game start
+        CheckPendingChoice();
     }
 
     public override void _ExitTree()
@@ -128,6 +186,8 @@ public partial class GameScene : Control
     {
         foreach (var ev in events)
             ProcessEvent(ev);
+
+        CheckPendingChoice();
     }
 
     private void ProcessEvent(GameEvent ev)
@@ -171,7 +231,6 @@ public partial class GameScene : Control
             case CardFusedEvent e:
             {
                 _selection.Cancel();
-                // Clear material positions from board (if they were on the board)
                 for (int i = 0; i < BoardCoordinates.TotalCells; i++)
                 {
                     var cv = _cells[i].GetCardView();
@@ -199,13 +258,14 @@ public partial class GameScene : Control
                 break;
 
             case TurnStartedEvent e:
-                // Update perspective for new active player (DEC-UI-004 / Hot Seat)
+                // Update perspective and clear previous player's hand before showing overlay (DEC-UI-005)
                 _bottomPlayer = e.ActivePlayer;
                 _selection.Cancel();
                 _actionPanel.ClearFeedback();
                 RebuildBoardPerspective();
-                RefreshHand();
+                ClearHandArea();
                 RefreshHuds();
+                _hotSeatOverlay.ShowForPlayer(e.ActivePlayer);
                 _battleLog.AddEntry(
                     $"--- Turno {e.TurnNumber}: {PlayerLabel(e.ActivePlayer)} ---",
                     UITheme.LogEvent);
@@ -236,7 +296,7 @@ public partial class GameScene : Control
                 break;
 
             case AbilityTriggeredEvent e:
-                _battleLog.AddEntry($"Habilidade ativada: {e.AbilityId}.", UITheme.LogAbility);
+                _battleLog.AddEntry($"{AbilityNames.Get(e.AbilityId)} ativado.", UITheme.LogAbility);
                 break;
 
             case CardDiscardedEvent or CardDiscardedByAbilityEvent:
@@ -246,8 +306,71 @@ public partial class GameScene : Control
 
             case GameEndedEvent e:
                 _battleLog.AddEntry($"Fim de jogo! {e.Result}", UITheme.LogAbility);
-                // GameEndPanel handled in 07F
+                _gameEndPanel.Present(e.Result);
                 break;
+        }
+    }
+
+    // ── Overlay handlers ──────────────────────────────────────────────────────
+
+    private void OnHotSeatReady()
+    {
+        _hotSeatOverlay.Hide();
+        RefreshHand();
+    }
+
+    private void ShowFusionPreview(FuseCommand cmd)
+    {
+        var validation = GameManager.Instance.PreviewFusion(cmd);
+        _fusionPreview.Present(cmd, validation);
+    }
+
+    private void OnFusionConfirmed(FuseCommand cmd)
+    {
+        var result = GameManager.Instance.Send(cmd);
+        if (!result.IsSuccess)
+            _actionPanel.ShowFeedback(result.Error ?? "Fusão inválida.", UITheme.TextHpLow);
+    }
+
+    private void OnSelectTargetCommandReady(SelectTargetCommand cmd)
+    {
+        var result = GameManager.Instance.Send(cmd);
+        if (!result.IsSuccess)
+        {
+            _actionPanel.ShowFeedback(result.Error ?? "Seleção inválida.", UITheme.TextHpLow);
+            CheckPendingChoice();
+        }
+        // On success: OnEventsDispatched → CheckPendingChoice hides the panel
+    }
+
+    private void OnMainMenuRequested()
+    {
+        GameManager.Instance.ClearSubscriptions();
+        GetTree().ChangeSceneToFile("res://scenes/MainMenu.tscn");
+    }
+
+    // ── Pending choice ────────────────────────────────────────────────────────
+
+    private void CheckPendingChoice()
+    {
+        var state = GameManager.Instance.State;
+        if (state.PendingChoice is { } choice)
+        {
+            if (choice.ValidTargets.Count == 0)
+            {
+                // Auto-resolve when no valid targets exist (DEC-ABL-002)
+                GameManager.Instance.Send(new SelectTargetCommand(choice.ActivePlayer, []));
+            }
+            else if (!_selection.IsInPendingChoiceMode)
+            {
+                // Only initialize selection once; re-entry would reset the in-progress target list
+                _pendingChoicePanel.Present(choice);
+                _selection.BeginPendingChoice(choice);
+            }
+        }
+        else
+        {
+            _pendingChoicePanel.Hide();
         }
     }
 
@@ -280,7 +403,6 @@ public partial class GameScene : Control
 
     private void RebuildBoardPerspective()
     {
-        // Re-assign domain positions to cells after a perspective flip
         for (int i = 0; i < BoardCoordinates.TotalCells; i++)
             _cells[i].SetDomainPos(BoardCoordinates.DomainPosition(i, _bottomPlayer));
 
@@ -305,16 +427,19 @@ public partial class GameScene : Control
 
     // ── Hand helpers ──────────────────────────────────────────────────────────
 
-    private void RefreshHand()
+    private void ClearHandArea()
     {
-        // Clear existing
         foreach (var child in _handAreaSlot.GetChildren())
             child.QueueFree();
+    }
+
+    private void RefreshHand()
+    {
+        ClearHandArea();
 
         var state        = GameManager.Instance.State;
         var activePlayer = state.GetPlayer(state.CurrentPlayer);
 
-        // Active player's hand (revealed) — DEC-UI-005: opponent hand shows only count in HUD
         foreach (var card in activePlayer.Hand)
         {
             var view = _cardViewScene.Instantiate<CardView>();
@@ -323,7 +448,6 @@ public partial class GameScene : Control
             _handAreaSlot.AddChild(view);
             view.Bind(card);
 
-            // Wire hand card click to selection controller
             var captured = card;
             view.CardClicked += _ => _selection.OnHandCardClicked(captured);
         }

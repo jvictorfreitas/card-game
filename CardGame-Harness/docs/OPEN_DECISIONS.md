@@ -24,6 +24,7 @@
 - DEC-UI-005: Tela intermediária de passagem de controle Hot Seat. Ocultar informações privadas antes da confirmação. Inclui escolhas pendentes do jogador não ativo. Transferência temporária de controle para habilidade não altera jogador ativo nem executa mudança de turno.
 - DEC-UI-006: Prévia obrigatória antes de toda fusão. Exibe materiais, compatibilidade, carta resultante completa e destinos válidos. Consultas exclusivamente ao Game Core. Prévia não modifica estado da partida. Cancelar prévia não consome recursos. Preserva DEC-FUS-001 a DEC-FUS-005.
 - DEC-UI-007: Feedback visual simples. Permitidos: destaques de seleção, destaque de alvos válidos, indicadores de estados, alterações visuais de Poder e HP, mensagens de erro e sucesso, transições simples, Battle Log. Sem animações complexas nem partículas elaboradas. Nenhum efeito visual determina resultados de gameplay.
+- DEC-UI-008: Fluxo de fusão com carta pré-selecionada. Quando o jogador clica em "Fundir" com uma carta da mão ou unidade do tabuleiro já selecionada, essa carta é automaticamente promovida a primeiro material de fusão, saltando a etapa intermediária de seleção. Sem carta selecionada, o fluxo anterior é preservado (seleção de material 1 a partir do zero). O botão "Fundir" permanece sempre visível no ActionPanel.
 
 ## Decisões de Playtest e Balanceamento (Etapa 08)
 
