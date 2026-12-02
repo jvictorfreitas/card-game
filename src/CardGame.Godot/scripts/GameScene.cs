@@ -24,19 +24,24 @@ public partial class GameScene : Control
     private Control       _actionPanelSlot = null!;
 
     // ── Loaded PackedScenes ──────────────────────────────────────────────────
-    private PackedScene _cardViewScene  = null!;
-    private PackedScene _boardCellScene = null!;
-    private PackedScene _playerHudScene = null!;
-    private PackedScene _battleLogScene = null!;
+    private PackedScene _cardViewScene    = null!;
+    private PackedScene _boardCellScene   = null!;
+    private PackedScene _playerHudScene   = null!;
+    private PackedScene _battleLogScene   = null!;
+    private PackedScene _actionPanelScene = null!;
 
     // ── Component instances ──────────────────────────────────────────────────
     private readonly BoardCell[] _cells = new BoardCell[BoardCoordinates.TotalCells];
-    private PlayerHUD _opponentHud = null!;
-    private PlayerHUD _activeHud   = null!;
-    private BattleLog _battleLog   = null!;
+    private PlayerHUD _opponentHud  = null!;
+    private PlayerHUD _activeHud    = null!;
+    private BattleLog _battleLog    = null!;
+    private ActionPanel _actionPanel = null!;
+
+    // ── Controllers ───────────────────────────────────────────────────────────
+    private SelectionController _selection = null!;
 
     // ── Perspective tracking (DEC-UI-004) ────────────────────────────────────
-    private PlayerId _bottomPlayer; // updated on TurnStartedEvent (07E: HotSeat)
+    private PlayerId _bottomPlayer; // updated on TurnStartedEvent (HotSeat)
 
     // ─────────────────────────────────────────────────────────────────────────
 
@@ -55,10 +60,11 @@ public partial class GameScene : Control
         _boardContainer.AddThemeConstantOverride("v_separation", UITheme.Gutter / 2);
 
         // Load component scenes
-        _cardViewScene  = GD.Load<PackedScene>("res://scenes/components/CardView.tscn");
-        _boardCellScene = GD.Load<PackedScene>("res://scenes/components/BoardCell.tscn");
-        _playerHudScene = GD.Load<PackedScene>("res://scenes/components/PlayerHUD.tscn");
-        _battleLogScene = GD.Load<PackedScene>("res://scenes/components/BattleLog.tscn");
+        _cardViewScene    = GD.Load<PackedScene>("res://scenes/components/CardView.tscn");
+        _boardCellScene   = GD.Load<PackedScene>("res://scenes/components/BoardCell.tscn");
+        _playerHudScene   = GD.Load<PackedScene>("res://scenes/components/PlayerHUD.tscn");
+        _battleLogScene   = GD.Load<PackedScene>("res://scenes/components/BattleLog.tscn");
+        _actionPanelScene = GD.Load<PackedScene>("res://scenes/components/ActionPanel.tscn");
 
         // ── Instantiate components ────────────────────────────────────────────
         _opponentHud = _playerHudScene.Instantiate<PlayerHUD>();
@@ -73,14 +79,9 @@ public partial class GameScene : Control
         _battleLogSlot.AddChild(_battleLog);
         _battleLog.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-        // ActionPanel placeholder (replaced by real buttons in 07C)
-        var actionPlaceholder = new Label();
-        actionPlaceholder.Text = "[Painel de Ações — Incremento 07C]";
-        actionPlaceholder.AddThemeColorOverride("font_color", UITheme.TextMuted);
-        actionPlaceholder.HorizontalAlignment = HorizontalAlignment.Center;
-        actionPlaceholder.VerticalAlignment   = VerticalAlignment.Center;
-        _actionPanelSlot.AddChild(actionPlaceholder);
-        actionPlaceholder.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _actionPanel = _actionPanelScene.Instantiate<ActionPanel>();
+        _actionPanelSlot.AddChild(_actionPanel);
+        _actionPanel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
         // ── Set perspective ────────────────────────────────────────────────────
         _bottomPlayer = GameManager.Instance.State.CurrentPlayer;
@@ -94,6 +95,13 @@ public partial class GameScene : Control
             _cells[i] = cell;
             _boardContainer.AddChild(cell);
         }
+
+        // ── Wire SelectionController ───────────────────────────────────────────
+        _selection = new SelectionController(_cells);
+        foreach (var cell in _cells)
+            cell.CellClicked += _selection.OnCellClicked;
+
+        _actionPanel.CancelRequested += _selection.Cancel;
 
         // ── Subscribe and render ───────────────────────────────────────────────
         GameManager.Instance.EventsDispatched += OnEventsDispatched;
@@ -130,6 +138,7 @@ public partial class GameScene : Control
         {
             case CardSummonedEvent e:
             {
+                _selection.Cancel();
                 var card = state.Board.GetAt(e.Position);
                 if (card != null) PlaceCardOnBoard(card, e.Position);
                 RefreshHand();
@@ -140,6 +149,7 @@ public partial class GameScene : Control
 
             case CardMovedEvent e:
             {
+                _selection.Cancel();
                 var fromIdx = BoardCoordinates.CellIndex(e.From, _bottomPlayer);
                 var toIdx   = BoardCoordinates.CellIndex(e.To,   _bottomPlayer);
                 _cells[fromIdx].ClearCard();
@@ -151,6 +161,7 @@ public partial class GameScene : Control
 
             case CardDestroyedEvent e:
             {
+                _selection.Cancel();
                 var idx = BoardCoordinates.CellIndex(e.Position, _bottomPlayer);
                 _cells[idx].ClearCard();
                 _battleLog.AddEntry($"Carta destruída em {e.Position}.", UITheme.LogDamage);
@@ -159,6 +170,7 @@ public partial class GameScene : Control
 
             case CardFusedEvent e:
             {
+                _selection.Cancel();
                 // Clear material positions from board (if they were on the board)
                 for (int i = 0; i < BoardCoordinates.TotalCells; i++)
                 {
@@ -187,8 +199,10 @@ public partial class GameScene : Control
                 break;
 
             case TurnStartedEvent e:
-                // Update perspective for new active player (DEC-UI-004 / Hot Seat in 07E)
+                // Update perspective for new active player (DEC-UI-004 / Hot Seat)
                 _bottomPlayer = e.ActivePlayer;
+                _selection.Cancel();
+                _actionPanel.ClearFeedback();
                 RebuildBoardPerspective();
                 RefreshHand();
                 RefreshHuds();
@@ -308,6 +322,10 @@ public partial class GameScene : Control
             view.CustomMinimumSize = new Vector2(UITheme.CardWidthHand, UITheme.CardHeightHand);
             _handAreaSlot.AddChild(view);
             view.Bind(card);
+
+            // Wire hand card click to selection controller
+            var captured = card;
+            view.CardClicked += _ => _selection.OnHandCardClicked(captured);
         }
     }
 

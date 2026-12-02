@@ -15,6 +15,9 @@ public partial class BoardCell : Panel
     /// <summary>Domain board position assigned by BoardCoordinates (DEC-UI-004).</summary>
     public BoardPosition? DomainPos { get; private set; }
 
+    /// <summary>Current highlight state — read by SelectionController on cell click.</summary>
+    public CellHighlight CurrentHighlight { get; private set; } = CellHighlight.None;
+
     [Signal]
     public delegate void CellClickedEventHandler(BoardCell cell);
 
@@ -57,6 +60,7 @@ public partial class BoardCell : Panel
     /// <summary>Applies a highlight border state (DEC-UI-007).</summary>
     public void SetHighlight(CellHighlight state)
     {
+        CurrentHighlight = state;
         (_style.BorderColor, var width) = state switch
         {
             CellHighlight.ValidDestination => (UITheme.BorderValid,    2),

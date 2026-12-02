@@ -95,6 +95,56 @@ public partial class GameManager : Node
     public FusionValidation PreviewFusion(FuseCommand cmd) =>
         _fusionResolver.Validate(State, cmd);
 
+    // ── Pure board queries (no mutation) ──────────────────────────────────────
+
+    /// <summary>Returns empty back-row positions available for the active player to summon.</summary>
+    public IReadOnlyList<BoardPosition> GetValidSummonPositions()
+    {
+        var player = State.CurrentPlayer;
+        var result = new List<BoardPosition>();
+        for (int col = 0; col < 5; col++)
+        {
+            var pos = new BoardPosition(player, 0, col);
+            if (State.Board.IsEmpty(pos)) result.Add(pos);
+        }
+        return result;
+    }
+
+    /// <summary>Returns orthogonally adjacent empty positions within the active player's territory.</summary>
+    public IReadOnlyList<BoardPosition> GetValidMoveDestinations(BoardPosition from)
+    {
+        var card = State.Board.GetAt(from);
+        if (card is null || !card.CanMove || card.IsStunned)
+            return Array.Empty<BoardPosition>();
+
+        var result = new List<BoardPosition>();
+        int[] dr = { -1, 0, 0,  1 };
+        int[] dc = {  0, -1, 1, 0 };
+        for (int d = 0; d < 4; d++)
+        {
+            int r = from.Row + dr[d], c = from.Column + dc[d];
+            if (!BoardPosition.IsValid(r, c)) continue;
+            var to = new BoardPosition(from.Player, r, c);
+            if (State.Board.IsEmpty(to)) result.Add(to);
+        }
+        return result;
+    }
+
+    /// <summary>Returns valid attack targets for the given front-row unit.</summary>
+    public IReadOnlyList<BoardPosition> GetValidAttackTargets(BoardPosition attackerPos) =>
+        _queryResolver.GetValidTargets(State, attackerPos);
+
+    /// <summary>Returns true if a direct attack is available from the given front-row position.</summary>
+    public bool IsDirectAttackAvailable(BoardPosition attackerPos) =>
+        _queryResolver.IsDirectAttackAvailable(State, attackerPos);
+
+    // ── Lazy query resolver (pure, no game-RNG state) ─────────────────────────
+    private CombatResolver? _queryResolverBacking;
+    private CombatResolver _queryResolver =>
+        _queryResolverBacking ??= new CombatResolver(new AbilityResolver(new SeededRng(0)));
+
+    // ── Subscriptions ─────────────────────────────────────────────────────────
+
     /// <summary>
     /// Removes all external event subscriptions. Must be called before switching
     /// scenes to prevent duplicate handlers when a new game starts (UI_INTERACTIONS §10).
