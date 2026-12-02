@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "decks": [
+    {
+      "id": "starter-order",
+      "name": "Order Starter Deck",
+      "faction": "Order",
+      "entries": [
+        {
+          "definitionId": "base-Order-Warrior-Fire",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Order-Warrior-Water",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Order-Warrior-Air",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Order-Mage-Water",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Order-Mage-Earth",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Order-Mage-Fire",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Order-Dragon-Fire",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Order-Dragon-Air",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Order-Zombie-Water",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Order-Zombie-Earth",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Order-Fairy-Fire",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Order-Fairy-Air",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Order-Demon-Water",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Order-Demon-Earth",
+          "copies": 2
+        },
+        {
+          "definitionId": "adv-Order-Warrior-Fire",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Order-Warrior-Water",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Order-Mage-Water",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Order-Mage-Earth",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Order-Dragon-Fire",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Order-Dragon-Air",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Order-Zombie-Water",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Order-Zombie-Earth",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Order-Fairy-Fire",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Order-Fairy-Air",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Order-Demon-Water",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Order-Demon-Earth",
+          "copies": 1
+        }
+      ]
+    },
+    {
+      "id": "starter-destruction",
+      "name": "Destruction Starter Deck",
+      "faction": "Destruction",
+      "entries": [
+        {
+          "definitionId": "base-Destruction-Warrior-Fire",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Destruction-Warrior-Water",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Destruction-Warrior-Air",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Destruction-Mage-Water",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Destruction-Mage-Earth",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Destruction-Mage-Fire",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Destruction-Dragon-Fire",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Destruction-Dragon-Air",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Destruction-Zombie-Water",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Destruction-Zombie-Earth",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Destruction-Fairy-Fire",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Destruction-Fairy-Air",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Destruction-Demon-Water",
+          "copies": 2
+        },
+        {
+          "definitionId": "base-Destruction-Demon-Earth",
+          "copies": 2
+        },
+        {
+          "definitionId": "adv-Destruction-Warrior-Fire",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Destruction-Warrior-Water",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Destruction-Mage-Water",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Destruction-Mage-Earth",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Destruction-Dragon-Fire",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Destruction-Dragon-Air",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Destruction-Zombie-Water",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Destruction-Zombie-Earth",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Destruction-Fairy-Fire",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Destruction-Fairy-Air",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Destruction-Demon-Water",
+          "copies": 1
+        },
+        {
+          "definitionId": "adv-Destruction-Demon-Earth",
+          "copies": 1
+        }
+      ]
+    }
+  ]
+}

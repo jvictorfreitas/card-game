@@ -1,3 +1,4 @@
+using CardGame.Core.Catalog;
 using CardGame.Core.Domain;
 using CardGame.Core.Events;
 using CardGame.Core.Infrastructure;
@@ -41,6 +42,15 @@ public sealed class GameInitializer
         events.Add(new TurnStartedEvent(firstPlayer, state.TurnNumber));
 
         return (state, events);
+    }
+
+    // ── Convenience overload: start a game with the catalog starter decks ────────
+
+    public (GameState State, IReadOnlyList<GameEvent> Events) Initialize(CardCatalog catalog, IRng rng)
+    {
+        var deck1 = StarterDeckFactory.BuildDeck(catalog, Faction.Order);
+        var deck2 = StarterDeckFactory.BuildDeck(catalog, Faction.Destruction);
+        return Initialize(deck1, deck2, rng);
     }
 
     private static void DrawInitialHand(PlayerState player, List<GameEvent> events)

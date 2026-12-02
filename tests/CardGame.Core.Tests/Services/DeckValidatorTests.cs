@@ -72,7 +72,7 @@ public class DeckValidatorTests
     }
 
     [Fact]
-    public void DeckWithWrongBaseAdvancedRatio_ReturnsFalse()
+    public void DeckWithCustomBaseAdvancedRatio_ReturnsTrue()
     {
         // 27 Base + 13 Advanced = 40, all unique definitions (max 1 copy each)
         var cards = new List<CardDefinition>();
@@ -81,7 +81,7 @@ public class DeckValidatorTests
         for (var i = 0; i < 13; i++)
             cards.Add(TestDeckFactory.CreateDefinition(CardLevel.Advanced, $"a-{i}"));
 
-        Assert.False(_sut.Validate(cards, out _));
+        Assert.True(_sut.Validate(cards, out _));
     }
 
     [Fact]

@@ -5,4 +5,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/CardGame.Core.Tests/CardGame.Core.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/CardGame.CatalogGenerator/CardGame.CatalogGenerator.csproj" />
+  </Folder>
 </Solution>

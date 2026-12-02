@@ -1,14 +1,20 @@
+using CardGame.Core.Catalog;
 using CardGame.Core.Domain;
 
 namespace CardGame.Core.Services;
 
+/// <summary>
+/// Validates deck construction rules.
+/// Universal rules: exactly 40 cards, no Legendaries, max 3 copies per definition.
+/// The 28 Base / 12 Advanced distribution is specific to the starter decks (DEC-CAT-001),
+/// not a universal constraint.
+/// </summary>
 public sealed class DeckValidator
 {
     private const int RequiredTotal = 40;
-    private const int RequiredBase = 28;
-    private const int RequiredAdvanced = 12;
-    private const int MaxCopies = 3;
+    private const int MaxCopies     = 3;
 
+    /// <summary>Validates universal deck rules (no catalog reference check).</summary>
     public bool Validate(IReadOnlyList<CardDefinition> definitions, out string? error)
     {
         if (definitions.Count != RequiredTotal)
@@ -17,7 +23,6 @@ public sealed class DeckValidator
             return false;
         }
 
-        int baseCount = 0, advancedCount = 0;
         var copies = new Dictionary<string, int>(definitions.Count);
 
         foreach (var def in definitions)
@@ -34,15 +39,25 @@ public sealed class DeckValidator
                 error = $"Card '{def.Name}' exceeds the {MaxCopies}-copy limit.";
                 return false;
             }
-
-            if (def.Level == CardLevel.Base) baseCount++;
-            else advancedCount++;
         }
 
-        if (baseCount != RequiredBase || advancedCount != RequiredAdvanced)
-        {
-            error = $"Deck must have exactly {RequiredBase} Base and {RequiredAdvanced} Advanced cards; found {baseCount} and {advancedCount}.";
+        error = null;
+        return true;
+    }
+
+    /// <summary>Validates universal rules AND checks that every definition exists in the catalog.</summary>
+    public bool Validate(IReadOnlyList<CardDefinition> definitions, CardCatalog catalog, out string? error)
+    {
+        if (!Validate(definitions, out error))
             return false;
+
+        foreach (var def in definitions)
+        {
+            if (catalog.GetById(def.Id) is null)
+            {
+                error = $"Card '{def.Id}' is not present in the catalog.";
+                return false;
+            }
         }
 
         error = null;

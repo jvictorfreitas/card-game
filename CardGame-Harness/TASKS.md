@@ -5,6 +5,6 @@
 - [x] 03 fusion-system
 - [x] 04 combat-system
 - [x] 05 ability-system
-- [ ] 06 card-catalog
+- [x] 06 card-catalog
 - [ ] 07 godot-ui
 - [ ] 08 playtest

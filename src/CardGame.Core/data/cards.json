@@ -1,0 +1,6462 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "cards": [
+    {
+      "id": "base-Order-Warrior-Water",
+      "name": "Warrior Water",
+      "level": "Base",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "base-Order-Warrior-Earth",
+      "name": "Warrior Earth",
+      "level": "Base",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "base-Order-Warrior-Fire",
+      "name": "Warrior Fire",
+      "level": "Base",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "base-Order-Warrior-Air",
+      "name": "Warrior Air",
+      "level": "Base",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "base-Order-Mage-Water",
+      "name": "Mage Water",
+      "level": "Base",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "base-Order-Mage-Earth",
+      "name": "Mage Earth",
+      "level": "Base",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "base-Order-Mage-Fire",
+      "name": "Mage Fire",
+      "level": "Base",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "base-Order-Mage-Air",
+      "name": "Mage Air",
+      "level": "Base",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "base-Order-Dragon-Water",
+      "name": "Dragon Water",
+      "level": "Base",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "base-Order-Dragon-Earth",
+      "name": "Dragon Earth",
+      "level": "Base",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "base-Order-Dragon-Fire",
+      "name": "Dragon Fire",
+      "level": "Base",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "base-Order-Dragon-Air",
+      "name": "Dragon Air",
+      "level": "Base",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "base-Order-Zombie-Water",
+      "name": "Zombie Water",
+      "level": "Base",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "base-Order-Zombie-Earth",
+      "name": "Zombie Earth",
+      "level": "Base",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "base-Order-Zombie-Fire",
+      "name": "Zombie Fire",
+      "level": "Base",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "base-Order-Zombie-Air",
+      "name": "Zombie Air",
+      "level": "Base",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "base-Order-Fairy-Water",
+      "name": "Fairy Water",
+      "level": "Base",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "base-Order-Fairy-Earth",
+      "name": "Fairy Earth",
+      "level": "Base",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "base-Order-Fairy-Fire",
+      "name": "Fairy Fire",
+      "level": "Base",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "base-Order-Fairy-Air",
+      "name": "Fairy Air",
+      "level": "Base",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "base-Order-Demon-Water",
+      "name": "Demon Water",
+      "level": "Base",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "base-Order-Demon-Earth",
+      "name": "Demon Earth",
+      "level": "Base",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "base-Order-Demon-Fire",
+      "name": "Demon Fire",
+      "level": "Base",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "base-Order-Demon-Air",
+      "name": "Demon Air",
+      "level": "Base",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 2,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "adv-Order-Warrior-Water",
+      "name": "Warrior Water",
+      "level": "Advanced",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "adv-Order-Warrior-Earth",
+      "name": "Warrior Earth",
+      "level": "Advanced",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "adv-Order-Warrior-Fire",
+      "name": "Warrior Fire",
+      "level": "Advanced",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "adv-Order-Warrior-Air",
+      "name": "Warrior Air",
+      "level": "Advanced",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "adv-Order-Mage-Water",
+      "name": "Mage Water",
+      "level": "Advanced",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "adv-Order-Mage-Earth",
+      "name": "Mage Earth",
+      "level": "Advanced",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "adv-Order-Mage-Fire",
+      "name": "Mage Fire",
+      "level": "Advanced",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "adv-Order-Mage-Air",
+      "name": "Mage Air",
+      "level": "Advanced",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "adv-Order-Dragon-Water",
+      "name": "Dragon Water",
+      "level": "Advanced",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "adv-Order-Dragon-Earth",
+      "name": "Dragon Earth",
+      "level": "Advanced",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "adv-Order-Dragon-Fire",
+      "name": "Dragon Fire",
+      "level": "Advanced",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "adv-Order-Dragon-Air",
+      "name": "Dragon Air",
+      "level": "Advanced",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "adv-Order-Zombie-Water",
+      "name": "Zombie Water",
+      "level": "Advanced",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "adv-Order-Zombie-Earth",
+      "name": "Zombie Earth",
+      "level": "Advanced",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "adv-Order-Zombie-Fire",
+      "name": "Zombie Fire",
+      "level": "Advanced",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "adv-Order-Zombie-Air",
+      "name": "Zombie Air",
+      "level": "Advanced",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "adv-Order-Fairy-Water",
+      "name": "Fairy Water",
+      "level": "Advanced",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "adv-Order-Fairy-Earth",
+      "name": "Fairy Earth",
+      "level": "Advanced",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "adv-Order-Fairy-Fire",
+      "name": "Fairy Fire",
+      "level": "Advanced",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "adv-Order-Fairy-Air",
+      "name": "Fairy Air",
+      "level": "Advanced",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "adv-Order-Demon-Water",
+      "name": "Demon Water",
+      "level": "Advanced",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "adv-Order-Demon-Earth",
+      "name": "Demon Earth",
+      "level": "Advanced",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "adv-Order-Demon-Fire",
+      "name": "Demon Fire",
+      "level": "Advanced",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "adv-Order-Demon-Air",
+      "name": "Demon Air",
+      "level": "Advanced",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 4,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Order-Warrior-Water",
+      "name": "Warrior Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Order-Warrior-Earth",
+      "name": "Warrior Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Order-Warrior-Fire",
+      "name": "Warrior Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Order-Warrior-Air",
+      "name": "Warrior Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Order-Warrior-Water\u002BEarth",
+      "name": "Warrior Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Order-Warrior-Earth\u002BFire",
+      "name": "Warrior Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Order-Warrior-Water\u002BAir",
+      "name": "Warrior Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Order-Warrior-Fire\u002BAir",
+      "name": "Warrior Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Order-Mage-Water",
+      "name": "Mage Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Order-Mage-Earth",
+      "name": "Mage Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Order-Mage-Fire",
+      "name": "Mage Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Order-Mage-Air",
+      "name": "Mage Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Order-Mage-Water\u002BEarth",
+      "name": "Mage Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Order-Mage-Earth\u002BFire",
+      "name": "Mage Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Order-Mage-Water\u002BAir",
+      "name": "Mage Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Order-Mage-Fire\u002BAir",
+      "name": "Mage Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Order-Dragon-Water",
+      "name": "Dragon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Order-Dragon-Earth",
+      "name": "Dragon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Order-Dragon-Fire",
+      "name": "Dragon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Order-Dragon-Air",
+      "name": "Dragon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Order-Dragon-Water\u002BEarth",
+      "name": "Dragon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Order-Dragon-Earth\u002BFire",
+      "name": "Dragon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Order-Dragon-Water\u002BAir",
+      "name": "Dragon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Order-Dragon-Fire\u002BAir",
+      "name": "Dragon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Order-Zombie-Water",
+      "name": "Zombie Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Order-Zombie-Earth",
+      "name": "Zombie Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Order-Zombie-Fire",
+      "name": "Zombie Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Order-Zombie-Air",
+      "name": "Zombie Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Order-Zombie-Water\u002BEarth",
+      "name": "Zombie Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Order-Zombie-Earth\u002BFire",
+      "name": "Zombie Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Order-Zombie-Water\u002BAir",
+      "name": "Zombie Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Order-Zombie-Fire\u002BAir",
+      "name": "Zombie Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Order-Fairy-Water",
+      "name": "Fairy Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Order-Fairy-Earth",
+      "name": "Fairy Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Order-Fairy-Fire",
+      "name": "Fairy Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Order-Fairy-Air",
+      "name": "Fairy Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Order-Fairy-Water\u002BEarth",
+      "name": "Fairy Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Order-Fairy-Earth\u002BFire",
+      "name": "Fairy Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Order-Fairy-Water\u002BAir",
+      "name": "Fairy Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Order-Fairy-Fire\u002BAir",
+      "name": "Fairy Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Order-Demon-Water",
+      "name": "Demon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Order-Demon-Earth",
+      "name": "Demon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Order-Demon-Fire",
+      "name": "Demon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Order-Demon-Air",
+      "name": "Demon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Order-Demon-Water\u002BEarth",
+      "name": "Demon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Order-Demon-Earth\u002BFire",
+      "name": "Demon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Order-Demon-Water\u002BAir",
+      "name": "Demon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Order-Demon-Fire\u002BAir",
+      "name": "Demon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BMage-Water",
+      "name": "Warrior Mage Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BMage-Earth",
+      "name": "Warrior Mage Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BMage-Fire",
+      "name": "Warrior Mage Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BMage-Air",
+      "name": "Warrior Mage Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BMage-Water\u002BEarth",
+      "name": "Warrior Mage Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BMage-Earth\u002BFire",
+      "name": "Warrior Mage Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BMage-Water\u002BAir",
+      "name": "Warrior Mage Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BMage-Fire\u002BAir",
+      "name": "Warrior Mage Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDragon-Water",
+      "name": "Warrior Dragon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDragon-Earth",
+      "name": "Warrior Dragon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDragon-Fire",
+      "name": "Warrior Dragon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDragon-Air",
+      "name": "Warrior Dragon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDragon-Water\u002BEarth",
+      "name": "Warrior Dragon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDragon-Earth\u002BFire",
+      "name": "Warrior Dragon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDragon-Water\u002BAir",
+      "name": "Warrior Dragon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDragon-Fire\u002BAir",
+      "name": "Warrior Dragon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BZombie-Water",
+      "name": "Warrior Zombie Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BZombie-Earth",
+      "name": "Warrior Zombie Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BZombie-Fire",
+      "name": "Warrior Zombie Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BZombie-Air",
+      "name": "Warrior Zombie Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BZombie-Water\u002BEarth",
+      "name": "Warrior Zombie Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BZombie-Earth\u002BFire",
+      "name": "Warrior Zombie Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BZombie-Water\u002BAir",
+      "name": "Warrior Zombie Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BZombie-Fire\u002BAir",
+      "name": "Warrior Zombie Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BFairy-Water",
+      "name": "Warrior Fairy Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BFairy-Earth",
+      "name": "Warrior Fairy Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BFairy-Fire",
+      "name": "Warrior Fairy Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BFairy-Air",
+      "name": "Warrior Fairy Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BFairy-Water\u002BEarth",
+      "name": "Warrior Fairy Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BFairy-Earth\u002BFire",
+      "name": "Warrior Fairy Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BFairy-Water\u002BAir",
+      "name": "Warrior Fairy Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BFairy-Fire\u002BAir",
+      "name": "Warrior Fairy Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDemon-Water",
+      "name": "Warrior Demon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDemon-Earth",
+      "name": "Warrior Demon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDemon-Fire",
+      "name": "Warrior Demon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDemon-Air",
+      "name": "Warrior Demon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDemon-Water\u002BEarth",
+      "name": "Warrior Demon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDemon-Earth\u002BFire",
+      "name": "Warrior Demon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDemon-Water\u002BAir",
+      "name": "Warrior Demon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Order-Warrior\u002BDemon-Fire\u002BAir",
+      "name": "Warrior Demon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDragon-Water",
+      "name": "Mage Dragon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDragon-Earth",
+      "name": "Mage Dragon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDragon-Fire",
+      "name": "Mage Dragon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDragon-Air",
+      "name": "Mage Dragon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDragon-Water\u002BEarth",
+      "name": "Mage Dragon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDragon-Earth\u002BFire",
+      "name": "Mage Dragon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDragon-Water\u002BAir",
+      "name": "Mage Dragon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDragon-Fire\u002BAir",
+      "name": "Mage Dragon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BZombie-Water",
+      "name": "Mage Zombie Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Order-Mage\u002BZombie-Earth",
+      "name": "Mage Zombie Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Order-Mage\u002BZombie-Fire",
+      "name": "Mage Zombie Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Order-Mage\u002BZombie-Air",
+      "name": "Mage Zombie Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Order-Mage\u002BZombie-Water\u002BEarth",
+      "name": "Mage Zombie Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Order-Mage\u002BZombie-Earth\u002BFire",
+      "name": "Mage Zombie Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Order-Mage\u002BZombie-Water\u002BAir",
+      "name": "Mage Zombie Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Order-Mage\u002BZombie-Fire\u002BAir",
+      "name": "Mage Zombie Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Order-Mage\u002BFairy-Water",
+      "name": "Mage Fairy Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Order-Mage\u002BFairy-Earth",
+      "name": "Mage Fairy Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Order-Mage\u002BFairy-Fire",
+      "name": "Mage Fairy Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Order-Mage\u002BFairy-Air",
+      "name": "Mage Fairy Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Order-Mage\u002BFairy-Water\u002BEarth",
+      "name": "Mage Fairy Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Order-Mage\u002BFairy-Earth\u002BFire",
+      "name": "Mage Fairy Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Order-Mage\u002BFairy-Water\u002BAir",
+      "name": "Mage Fairy Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Order-Mage\u002BFairy-Fire\u002BAir",
+      "name": "Mage Fairy Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDemon-Water",
+      "name": "Mage Demon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDemon-Earth",
+      "name": "Mage Demon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDemon-Fire",
+      "name": "Mage Demon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDemon-Air",
+      "name": "Mage Demon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDemon-Water\u002BEarth",
+      "name": "Mage Demon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDemon-Earth\u002BFire",
+      "name": "Mage Demon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDemon-Water\u002BAir",
+      "name": "Mage Demon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Order-Mage\u002BDemon-Fire\u002BAir",
+      "name": "Mage Demon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BZombie-Water",
+      "name": "Dragon Zombie Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BZombie-Earth",
+      "name": "Dragon Zombie Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BZombie-Fire",
+      "name": "Dragon Zombie Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BZombie-Air",
+      "name": "Dragon Zombie Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BZombie-Water\u002BEarth",
+      "name": "Dragon Zombie Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BZombie-Earth\u002BFire",
+      "name": "Dragon Zombie Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BZombie-Water\u002BAir",
+      "name": "Dragon Zombie Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BZombie-Fire\u002BAir",
+      "name": "Dragon Zombie Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BFairy-Water",
+      "name": "Dragon Fairy Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BFairy-Earth",
+      "name": "Dragon Fairy Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BFairy-Fire",
+      "name": "Dragon Fairy Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BFairy-Air",
+      "name": "Dragon Fairy Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BFairy-Water\u002BEarth",
+      "name": "Dragon Fairy Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BFairy-Earth\u002BFire",
+      "name": "Dragon Fairy Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BFairy-Water\u002BAir",
+      "name": "Dragon Fairy Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BFairy-Fire\u002BAir",
+      "name": "Dragon Fairy Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BDemon-Water",
+      "name": "Dragon Demon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BDemon-Earth",
+      "name": "Dragon Demon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BDemon-Fire",
+      "name": "Dragon Demon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BDemon-Air",
+      "name": "Dragon Demon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BDemon-Water\u002BEarth",
+      "name": "Dragon Demon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BDemon-Earth\u002BFire",
+      "name": "Dragon Demon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BDemon-Water\u002BAir",
+      "name": "Dragon Demon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Order-Dragon\u002BDemon-Fire\u002BAir",
+      "name": "Dragon Demon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BFairy-Water",
+      "name": "Zombie Fairy Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BFairy-Earth",
+      "name": "Zombie Fairy Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BFairy-Fire",
+      "name": "Zombie Fairy Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BFairy-Air",
+      "name": "Zombie Fairy Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BFairy-Water\u002BEarth",
+      "name": "Zombie Fairy Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BFairy-Earth\u002BFire",
+      "name": "Zombie Fairy Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BFairy-Water\u002BAir",
+      "name": "Zombie Fairy Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BFairy-Fire\u002BAir",
+      "name": "Zombie Fairy Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BDemon-Water",
+      "name": "Zombie Demon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BDemon-Earth",
+      "name": "Zombie Demon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BDemon-Fire",
+      "name": "Zombie Demon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BDemon-Air",
+      "name": "Zombie Demon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BDemon-Water\u002BEarth",
+      "name": "Zombie Demon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BDemon-Earth\u002BFire",
+      "name": "Zombie Demon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BDemon-Water\u002BAir",
+      "name": "Zombie Demon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Order-Zombie\u002BDemon-Fire\u002BAir",
+      "name": "Zombie Demon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Order-Fairy\u002BDemon-Water",
+      "name": "Fairy Demon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "leg-Order-Fairy\u002BDemon-Earth",
+      "name": "Fairy Demon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "leg-Order-Fairy\u002BDemon-Fire",
+      "name": "Fairy Demon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "leg-Order-Fairy\u002BDemon-Air",
+      "name": "Fairy Demon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "leg-Order-Fairy\u002BDemon-Water\u002BEarth",
+      "name": "Fairy Demon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "leg-Order-Fairy\u002BDemon-Earth\u002BFire",
+      "name": "Fairy Demon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "leg-Order-Fairy\u002BDemon-Water\u002BAir",
+      "name": "Fairy Demon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "leg-Order-Fairy\u002BDemon-Fire\u002BAir",
+      "name": "Fairy Demon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Order",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "base-Destruction-Warrior-Water",
+      "name": "Warrior Water",
+      "level": "Base",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "base-Destruction-Warrior-Earth",
+      "name": "Warrior Earth",
+      "level": "Base",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "base-Destruction-Warrior-Fire",
+      "name": "Warrior Fire",
+      "level": "Base",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "base-Destruction-Warrior-Air",
+      "name": "Warrior Air",
+      "level": "Base",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "base-Destruction-Mage-Water",
+      "name": "Mage Water",
+      "level": "Base",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "base-Destruction-Mage-Earth",
+      "name": "Mage Earth",
+      "level": "Base",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "base-Destruction-Mage-Fire",
+      "name": "Mage Fire",
+      "level": "Base",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "base-Destruction-Mage-Air",
+      "name": "Mage Air",
+      "level": "Base",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "base-Destruction-Dragon-Water",
+      "name": "Dragon Water",
+      "level": "Base",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "base-Destruction-Dragon-Earth",
+      "name": "Dragon Earth",
+      "level": "Base",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "base-Destruction-Dragon-Fire",
+      "name": "Dragon Fire",
+      "level": "Base",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "base-Destruction-Dragon-Air",
+      "name": "Dragon Air",
+      "level": "Base",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "base-Destruction-Zombie-Water",
+      "name": "Zombie Water",
+      "level": "Base",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "base-Destruction-Zombie-Earth",
+      "name": "Zombie Earth",
+      "level": "Base",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "base-Destruction-Zombie-Fire",
+      "name": "Zombie Fire",
+      "level": "Base",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "base-Destruction-Zombie-Air",
+      "name": "Zombie Air",
+      "level": "Base",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "base-Destruction-Fairy-Water",
+      "name": "Fairy Water",
+      "level": "Base",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "base-Destruction-Fairy-Earth",
+      "name": "Fairy Earth",
+      "level": "Base",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "base-Destruction-Fairy-Fire",
+      "name": "Fairy Fire",
+      "level": "Base",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "base-Destruction-Fairy-Air",
+      "name": "Fairy Air",
+      "level": "Base",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "base-Destruction-Demon-Water",
+      "name": "Demon Water",
+      "level": "Base",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "base-Destruction-Demon-Earth",
+      "name": "Demon Earth",
+      "level": "Base",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "base-Destruction-Demon-Fire",
+      "name": "Demon Fire",
+      "level": "Base",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "base-Destruction-Demon-Air",
+      "name": "Demon Air",
+      "level": "Base",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 2,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "adv-Destruction-Warrior-Water",
+      "name": "Warrior Water",
+      "level": "Advanced",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "adv-Destruction-Warrior-Earth",
+      "name": "Warrior Earth",
+      "level": "Advanced",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "adv-Destruction-Warrior-Fire",
+      "name": "Warrior Fire",
+      "level": "Advanced",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "adv-Destruction-Warrior-Air",
+      "name": "Warrior Air",
+      "level": "Advanced",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "adv-Destruction-Mage-Water",
+      "name": "Mage Water",
+      "level": "Advanced",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "adv-Destruction-Mage-Earth",
+      "name": "Mage Earth",
+      "level": "Advanced",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "adv-Destruction-Mage-Fire",
+      "name": "Mage Fire",
+      "level": "Advanced",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "adv-Destruction-Mage-Air",
+      "name": "Mage Air",
+      "level": "Advanced",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "adv-Destruction-Dragon-Water",
+      "name": "Dragon Water",
+      "level": "Advanced",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "adv-Destruction-Dragon-Earth",
+      "name": "Dragon Earth",
+      "level": "Advanced",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "adv-Destruction-Dragon-Fire",
+      "name": "Dragon Fire",
+      "level": "Advanced",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "adv-Destruction-Dragon-Air",
+      "name": "Dragon Air",
+      "level": "Advanced",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "adv-Destruction-Zombie-Water",
+      "name": "Zombie Water",
+      "level": "Advanced",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "adv-Destruction-Zombie-Earth",
+      "name": "Zombie Earth",
+      "level": "Advanced",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "adv-Destruction-Zombie-Fire",
+      "name": "Zombie Fire",
+      "level": "Advanced",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "adv-Destruction-Zombie-Air",
+      "name": "Zombie Air",
+      "level": "Advanced",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "adv-Destruction-Fairy-Water",
+      "name": "Fairy Water",
+      "level": "Advanced",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "adv-Destruction-Fairy-Earth",
+      "name": "Fairy Earth",
+      "level": "Advanced",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "adv-Destruction-Fairy-Fire",
+      "name": "Fairy Fire",
+      "level": "Advanced",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "adv-Destruction-Fairy-Air",
+      "name": "Fairy Air",
+      "level": "Advanced",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "adv-Destruction-Demon-Water",
+      "name": "Demon Water",
+      "level": "Advanced",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "adv-Destruction-Demon-Earth",
+      "name": "Demon Earth",
+      "level": "Advanced",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "adv-Destruction-Demon-Fire",
+      "name": "Demon Fire",
+      "level": "Advanced",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "adv-Destruction-Demon-Air",
+      "name": "Demon Air",
+      "level": "Advanced",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 4,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Destruction-Warrior-Water",
+      "name": "Warrior Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Destruction-Warrior-Earth",
+      "name": "Warrior Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Destruction-Warrior-Fire",
+      "name": "Warrior Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Destruction-Warrior-Air",
+      "name": "Warrior Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Destruction-Warrior-Water\u002BEarth",
+      "name": "Warrior Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Destruction-Warrior-Earth\u002BFire",
+      "name": "Warrior Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Destruction-Warrior-Water\u002BAir",
+      "name": "Warrior Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Destruction-Warrior-Fire\u002BAir",
+      "name": "Warrior Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-warrior"
+    },
+    {
+      "id": "leg-Destruction-Mage-Water",
+      "name": "Mage Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Destruction-Mage-Earth",
+      "name": "Mage Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Destruction-Mage-Fire",
+      "name": "Mage Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Destruction-Mage-Air",
+      "name": "Mage Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Destruction-Mage-Water\u002BEarth",
+      "name": "Mage Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Destruction-Mage-Earth\u002BFire",
+      "name": "Mage Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Destruction-Mage-Water\u002BAir",
+      "name": "Mage Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Destruction-Mage-Fire\u002BAir",
+      "name": "Mage Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-mage"
+    },
+    {
+      "id": "leg-Destruction-Dragon-Water",
+      "name": "Dragon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Destruction-Dragon-Earth",
+      "name": "Dragon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Destruction-Dragon-Fire",
+      "name": "Dragon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Destruction-Dragon-Air",
+      "name": "Dragon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Destruction-Dragon-Water\u002BEarth",
+      "name": "Dragon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Destruction-Dragon-Earth\u002BFire",
+      "name": "Dragon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Destruction-Dragon-Water\u002BAir",
+      "name": "Dragon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Destruction-Dragon-Fire\u002BAir",
+      "name": "Dragon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-dragon"
+    },
+    {
+      "id": "leg-Destruction-Zombie-Water",
+      "name": "Zombie Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Destruction-Zombie-Earth",
+      "name": "Zombie Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Destruction-Zombie-Fire",
+      "name": "Zombie Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Destruction-Zombie-Air",
+      "name": "Zombie Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Destruction-Zombie-Water\u002BEarth",
+      "name": "Zombie Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Destruction-Zombie-Earth\u002BFire",
+      "name": "Zombie Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Destruction-Zombie-Water\u002BAir",
+      "name": "Zombie Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Destruction-Zombie-Fire\u002BAir",
+      "name": "Zombie Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-zombie"
+    },
+    {
+      "id": "leg-Destruction-Fairy-Water",
+      "name": "Fairy Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Destruction-Fairy-Earth",
+      "name": "Fairy Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Destruction-Fairy-Fire",
+      "name": "Fairy Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Destruction-Fairy-Air",
+      "name": "Fairy Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Destruction-Fairy-Water\u002BEarth",
+      "name": "Fairy Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Destruction-Fairy-Earth\u002BFire",
+      "name": "Fairy Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Destruction-Fairy-Water\u002BAir",
+      "name": "Fairy Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Destruction-Fairy-Fire\u002BAir",
+      "name": "Fairy Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-fairy"
+    },
+    {
+      "id": "leg-Destruction-Demon-Water",
+      "name": "Demon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Destruction-Demon-Earth",
+      "name": "Demon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Destruction-Demon-Fire",
+      "name": "Demon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Destruction-Demon-Air",
+      "name": "Demon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Destruction-Demon-Water\u002BEarth",
+      "name": "Demon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Destruction-Demon-Earth\u002BFire",
+      "name": "Demon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Destruction-Demon-Water\u002BAir",
+      "name": "Demon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Destruction-Demon-Fire\u002BAir",
+      "name": "Demon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Demon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 6,
+      "abilityId": "ability-demon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BMage-Water",
+      "name": "Warrior Mage Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BMage-Earth",
+      "name": "Warrior Mage Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BMage-Fire",
+      "name": "Warrior Mage Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BMage-Air",
+      "name": "Warrior Mage Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BMage-Water\u002BEarth",
+      "name": "Warrior Mage Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BMage-Earth\u002BFire",
+      "name": "Warrior Mage Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BMage-Water\u002BAir",
+      "name": "Warrior Mage Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BMage-Fire\u002BAir",
+      "name": "Warrior Mage Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Mage"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-mage"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDragon-Water",
+      "name": "Warrior Dragon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDragon-Earth",
+      "name": "Warrior Dragon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDragon-Fire",
+      "name": "Warrior Dragon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDragon-Air",
+      "name": "Warrior Dragon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDragon-Water\u002BEarth",
+      "name": "Warrior Dragon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDragon-Earth\u002BFire",
+      "name": "Warrior Dragon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDragon-Water\u002BAir",
+      "name": "Warrior Dragon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDragon-Fire\u002BAir",
+      "name": "Warrior Dragon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Dragon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-dragon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BZombie-Water",
+      "name": "Warrior Zombie Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BZombie-Earth",
+      "name": "Warrior Zombie Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BZombie-Fire",
+      "name": "Warrior Zombie Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BZombie-Air",
+      "name": "Warrior Zombie Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BZombie-Water\u002BEarth",
+      "name": "Warrior Zombie Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BZombie-Earth\u002BFire",
+      "name": "Warrior Zombie Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BZombie-Water\u002BAir",
+      "name": "Warrior Zombie Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BZombie-Fire\u002BAir",
+      "name": "Warrior Zombie Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Zombie"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-zombie"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BFairy-Water",
+      "name": "Warrior Fairy Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BFairy-Earth",
+      "name": "Warrior Fairy Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BFairy-Fire",
+      "name": "Warrior Fairy Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BFairy-Air",
+      "name": "Warrior Fairy Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BFairy-Water\u002BEarth",
+      "name": "Warrior Fairy Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BFairy-Earth\u002BFire",
+      "name": "Warrior Fairy Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BFairy-Water\u002BAir",
+      "name": "Warrior Fairy Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BFairy-Fire\u002BAir",
+      "name": "Warrior Fairy Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-fairy"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDemon-Water",
+      "name": "Warrior Demon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDemon-Earth",
+      "name": "Warrior Demon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDemon-Fire",
+      "name": "Warrior Demon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDemon-Air",
+      "name": "Warrior Demon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDemon-Water\u002BEarth",
+      "name": "Warrior Demon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDemon-Earth\u002BFire",
+      "name": "Warrior Demon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDemon-Water\u002BAir",
+      "name": "Warrior Demon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Destruction-Warrior\u002BDemon-Fire\u002BAir",
+      "name": "Warrior Demon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Warrior",
+        "Demon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-warrior-demon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDragon-Water",
+      "name": "Mage Dragon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDragon-Earth",
+      "name": "Mage Dragon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDragon-Fire",
+      "name": "Mage Dragon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDragon-Air",
+      "name": "Mage Dragon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDragon-Water\u002BEarth",
+      "name": "Mage Dragon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDragon-Earth\u002BFire",
+      "name": "Mage Dragon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDragon-Water\u002BAir",
+      "name": "Mage Dragon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDragon-Fire\u002BAir",
+      "name": "Mage Dragon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Dragon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-dragon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BZombie-Water",
+      "name": "Mage Zombie Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BZombie-Earth",
+      "name": "Mage Zombie Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BZombie-Fire",
+      "name": "Mage Zombie Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BZombie-Air",
+      "name": "Mage Zombie Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BZombie-Water\u002BEarth",
+      "name": "Mage Zombie Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BZombie-Earth\u002BFire",
+      "name": "Mage Zombie Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BZombie-Water\u002BAir",
+      "name": "Mage Zombie Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BZombie-Fire\u002BAir",
+      "name": "Mage Zombie Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Zombie"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-zombie"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BFairy-Water",
+      "name": "Mage Fairy Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BFairy-Earth",
+      "name": "Mage Fairy Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BFairy-Fire",
+      "name": "Mage Fairy Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BFairy-Air",
+      "name": "Mage Fairy Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BFairy-Water\u002BEarth",
+      "name": "Mage Fairy Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BFairy-Earth\u002BFire",
+      "name": "Mage Fairy Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BFairy-Water\u002BAir",
+      "name": "Mage Fairy Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BFairy-Fire\u002BAir",
+      "name": "Mage Fairy Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-fairy"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDemon-Water",
+      "name": "Mage Demon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDemon-Earth",
+      "name": "Mage Demon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDemon-Fire",
+      "name": "Mage Demon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDemon-Air",
+      "name": "Mage Demon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDemon-Water\u002BEarth",
+      "name": "Mage Demon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDemon-Earth\u002BFire",
+      "name": "Mage Demon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDemon-Water\u002BAir",
+      "name": "Mage Demon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Destruction-Mage\u002BDemon-Fire\u002BAir",
+      "name": "Mage Demon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Mage",
+        "Demon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-mage-demon"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BZombie-Water",
+      "name": "Dragon Zombie Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BZombie-Earth",
+      "name": "Dragon Zombie Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BZombie-Fire",
+      "name": "Dragon Zombie Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BZombie-Air",
+      "name": "Dragon Zombie Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BZombie-Water\u002BEarth",
+      "name": "Dragon Zombie Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BZombie-Earth\u002BFire",
+      "name": "Dragon Zombie Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BZombie-Water\u002BAir",
+      "name": "Dragon Zombie Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BZombie-Fire\u002BAir",
+      "name": "Dragon Zombie Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Zombie"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-zombie"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BFairy-Water",
+      "name": "Dragon Fairy Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BFairy-Earth",
+      "name": "Dragon Fairy Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BFairy-Fire",
+      "name": "Dragon Fairy Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BFairy-Air",
+      "name": "Dragon Fairy Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BFairy-Water\u002BEarth",
+      "name": "Dragon Fairy Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BFairy-Earth\u002BFire",
+      "name": "Dragon Fairy Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BFairy-Water\u002BAir",
+      "name": "Dragon Fairy Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BFairy-Fire\u002BAir",
+      "name": "Dragon Fairy Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-fairy"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BDemon-Water",
+      "name": "Dragon Demon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BDemon-Earth",
+      "name": "Dragon Demon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BDemon-Fire",
+      "name": "Dragon Demon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BDemon-Air",
+      "name": "Dragon Demon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BDemon-Water\u002BEarth",
+      "name": "Dragon Demon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BDemon-Earth\u002BFire",
+      "name": "Dragon Demon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BDemon-Water\u002BAir",
+      "name": "Dragon Demon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Destruction-Dragon\u002BDemon-Fire\u002BAir",
+      "name": "Dragon Demon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Dragon",
+        "Demon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-dragon-demon"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BFairy-Water",
+      "name": "Zombie Fairy Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BFairy-Earth",
+      "name": "Zombie Fairy Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BFairy-Fire",
+      "name": "Zombie Fairy Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BFairy-Air",
+      "name": "Zombie Fairy Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BFairy-Water\u002BEarth",
+      "name": "Zombie Fairy Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BFairy-Earth\u002BFire",
+      "name": "Zombie Fairy Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BFairy-Water\u002BAir",
+      "name": "Zombie Fairy Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BFairy-Fire\u002BAir",
+      "name": "Zombie Fairy Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Fairy"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-fairy"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BDemon-Water",
+      "name": "Zombie Demon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BDemon-Earth",
+      "name": "Zombie Demon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BDemon-Fire",
+      "name": "Zombie Demon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BDemon-Air",
+      "name": "Zombie Demon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BDemon-Water\u002BEarth",
+      "name": "Zombie Demon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BDemon-Earth\u002BFire",
+      "name": "Zombie Demon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BDemon-Water\u002BAir",
+      "name": "Zombie Demon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Destruction-Zombie\u002BDemon-Fire\u002BAir",
+      "name": "Zombie Demon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Zombie",
+        "Demon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-zombie-demon"
+    },
+    {
+      "id": "leg-Destruction-Fairy\u002BDemon-Water",
+      "name": "Fairy Demon Water",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Water"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "leg-Destruction-Fairy\u002BDemon-Earth",
+      "name": "Fairy Demon Earth",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "leg-Destruction-Fairy\u002BDemon-Fire",
+      "name": "Fairy Demon Fire",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "leg-Destruction-Fairy\u002BDemon-Air",
+      "name": "Fairy Demon Air",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "leg-Destruction-Fairy\u002BDemon-Water\u002BEarth",
+      "name": "Fairy Demon Water\u002BEarth",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Earth"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "leg-Destruction-Fairy\u002BDemon-Earth\u002BFire",
+      "name": "Fairy Demon Earth\u002BFire",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Earth",
+        "Fire"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "leg-Destruction-Fairy\u002BDemon-Water\u002BAir",
+      "name": "Fairy Demon Water\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Water",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    },
+    {
+      "id": "leg-Destruction-Fairy\u002BDemon-Fire\u002BAir",
+      "name": "Fairy Demon Fire\u002BAir",
+      "level": "Legendary",
+      "archetypes": [
+        "Fairy",
+        "Demon"
+      ],
+      "elements": [
+        "Fire",
+        "Air"
+      ],
+      "faction": "Destruction",
+      "basePower": 7,
+      "abilityId": "ability-fairy-demon"
+    }
+  ]
+}
