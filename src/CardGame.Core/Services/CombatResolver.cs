@@ -6,6 +6,10 @@ namespace CardGame.Core.Services;
 
 public sealed class CombatResolver
 {
+    private readonly AbilityResolver _abilities;
+
+    public CombatResolver(AbilityResolver abilities) => _abilities = abilities;
+
     // -------------------------------------------------------------------------
     // Movement
     // -------------------------------------------------------------------------
@@ -63,9 +67,7 @@ public sealed class CombatResolver
     // -------------------------------------------------------------------------
 
     /// <summary>
-    /// Returns all valid attack targets for an attacker at <paramref name="attackerPos"/>.
-    /// An empty list means no unit targets are available; check <see cref="IsDirectAttackAvailable"/>
-    /// separately for direct attacks.
+    /// Returns valid attack targets. Integrates Provocar (Taunt) and Alcance (Range) continuous abilities.
     /// Does not mutate state.
     /// </summary>
     public IReadOnlyList<BoardPosition> GetValidTargets(GameState state, BoardPosition attackerPos)
@@ -74,8 +76,9 @@ public sealed class CombatResolver
         if (card is null || !attackerPos.IsFrontRow)
             return Array.Empty<BoardPosition>();
 
-        var opponent = attackerPos.Player == PlayerId.Player1 ? PlayerId.Player2 : PlayerId.Player1;
-        var targets = new List<BoardPosition>();
+        bool hasRange = _abilities.HasRange(card);
+        var opponent  = attackerPos.Player == PlayerId.Player1 ? PlayerId.Player2 : PlayerId.Player1;
+        var targets   = new List<BoardPosition>();
 
         for (var col = 0; col < 5; col++)
         {
@@ -86,28 +89,52 @@ public sealed class CombatResolver
             var backPos  = new BoardPosition(opponent, 0, col);
 
             if (!state.Board.IsEmpty(frontPos))
+            {
                 targets.Add(frontPos);
+                // With Range, can also target back row even when front row is occupied
+                if (hasRange && !state.Board.IsEmpty(backPos))
+                    targets.Add(backPos);
+            }
             else if (!state.Board.IsEmpty(backPos))
-                targets.Add(backPos); // back row exposed when front is empty
+            {
+                targets.Add(backPos);
+            }
         }
+
+        // Provocar (Taunt): if any valid target has Taunt, restrict to those targets
+        var tauntTargets = targets
+            .Where(p => { var c = state.Board.GetAt(p); return c is not null && _abilities.HasTaunt(c); })
+            .ToList();
+        if (tauntTargets.Count > 0)
+            return tauntTargets;
 
         return targets;
     }
 
-    /// <summary>
-    /// Returns true when both positions in the attacker's column on the opponent's side are empty,
-    /// allowing a direct attack against the opponent player.
-    /// </summary>
     public bool IsDirectAttackAvailable(GameState state, BoardPosition attackerPos)
     {
-        if (!attackerPos.IsFrontRow)
-            return false;
+        if (!attackerPos.IsFrontRow) return false;
 
         var opponent = attackerPos.Player == PlayerId.Player1 ? PlayerId.Player2 : PlayerId.Player1;
-        var col = attackerPos.Column;
+        var col      = attackerPos.Column;
 
-        return state.Board.IsEmpty(new BoardPosition(opponent, 1, col))
-            && state.Board.IsEmpty(new BoardPosition(opponent, 0, col));
+        bool columnEmpty = state.Board.IsEmpty(new BoardPosition(opponent, 1, col))
+                        && state.Board.IsEmpty(new BoardPosition(opponent, 0, col));
+        if (!columnEmpty) return false;
+
+        // Provocar blocks direct attack if any opponent unit with Taunt is in range
+        for (var c = 0; c < 5; c++)
+        {
+            if (Math.Abs(attackerPos.Column - c) > 1) continue;
+            for (var row = 0; row < 2; row++)
+            {
+                var candidate = state.Board.GetAt(new BoardPosition(opponent, row, c));
+                if (candidate is not null && _abilities.HasTaunt(candidate))
+                    return false;
+            }
+        }
+
+        return true;
     }
 
     // -------------------------------------------------------------------------
@@ -116,7 +143,6 @@ public sealed class CombatResolver
 
     public CommandResult ResolveAttack(GameState state, AttackCommand cmd)
     {
-        // --- Basic validations ---
         if (state.Phase != TurnPhase.Action)
             return CommandResult.Fail("Attacks are only allowed during the Action phase.");
 
@@ -130,7 +156,7 @@ public sealed class CombatResolver
         if (attacker.Owner != cmd.Player)
             return CommandResult.Fail("The attacking unit does not belong to the active player.");
 
-        if (!attacker.IsFrontRow(cmd.Attacker))
+        if (!cmd.Attacker.IsFrontRow)
             return CommandResult.Fail("Only units in the front row can attack.");
 
         if (!attacker.CanAttack)
@@ -141,41 +167,46 @@ public sealed class CombatResolver
 
         var opponent = cmd.Player == PlayerId.Player1 ? PlayerId.Player2 : PlayerId.Player1;
 
-        // --- Direct attack ---
         if (cmd.Target.Player == cmd.Player)
             return CommandResult.Fail("Attack target must belong to the opponent.");
 
-        // Check if target is the opponent player (direct attack sentinel: Row=-1 not applicable)
-        // We distinguish direct attack by checking if target position has no unit.
         var defender = state.Board.GetAt(cmd.Target);
 
         if (defender is null)
         {
-            // Direct attack: both column positions of attacker's column must be empty
             if (!IsDirectAttackAvailable(state, cmd.Attacker))
                 return CommandResult.Fail("Direct attack is not available; the opponent's column is not empty.");
 
-            // Target column must match attacker column (direct attack is in own column only)
             if (cmd.Target.Column != cmd.Attacker.Column || cmd.Target.Player != opponent)
                 return CommandResult.Fail("Direct attack must target the opponent's column matching the attacker.");
 
             return ExecuteDirectAttack(state, cmd, attacker, opponent);
         }
 
-        // --- Unit attack ---
         if (cmd.Target.Player != opponent)
             return CommandResult.Fail("Attack target must belong to the opponent.");
 
         if (Math.Abs(cmd.Attacker.Column - cmd.Target.Column) > 1)
             return CommandResult.Fail("Target is out of lateral range (max 1 column distance).");
 
-        // Back row protection: if target is back row and opponent has a unit in front row of same column
-        if (cmd.Target.IsBackRow)
+        bool attackerHasRange = _abilities.HasRange(attacker);
+
+        if (cmd.Target.IsBackRow && !attackerHasRange)
         {
             var protectorPos = new BoardPosition(opponent, 1, cmd.Target.Column);
             if (!state.Board.IsEmpty(protectorPos))
                 return CommandResult.Fail("The target is protected by the front row unit in the same column.");
         }
+
+        // Provocar: if a Taunt unit is reachable, must target it
+        var validTargets = GetValidTargets(state, cmd.Attacker);
+        bool hasTauntTarget = validTargets.Any(p =>
+        {
+            var c = state.Board.GetAt(p);
+            return c is not null && _abilities.HasTaunt(c);
+        });
+        if (hasTauntTarget && !_abilities.HasTaunt(defender))
+            return CommandResult.Fail("A Taunt unit must be attacked first.");
 
         return ExecuteUnitAttack(state, cmd, attacker, defender, opponent);
     }
@@ -183,15 +214,11 @@ public sealed class CombatResolver
     private CommandResult ExecuteDirectAttack(
         GameState state, AttackCommand cmd, CardInstance attacker, PlayerId opponent)
     {
-        var attackerPower = attacker.CurrentPower;
-        var targetPlayer  = state.GetPlayer(opponent);
-
-        // No retaliation for direct attacks
-        // Hook point: OnAttack (Etapa 05)
-
+        // OnAttack hook (Fúria Dracônica doesn't apply to direct — no unit target)
+        int attackerPower    = attacker.CurrentPower;
+        var targetPlayer     = state.GetPlayer(opponent);
         targetPlayer.LifePoints -= attackerPower;
-
-        attacker.CanAttack = false;
+        attacker.CanAttack   = false;
 
         var events = new List<GameEvent>
         {
@@ -200,7 +227,6 @@ public sealed class CombatResolver
         };
 
         EvaluateGameResult(state, events);
-
         return CommandResult.Ok(events.ToArray());
     }
 
@@ -208,39 +234,51 @@ public sealed class CombatResolver
         GameState state, AttackCommand cmd,
         CardInstance attacker, CardInstance defender, PlayerId opponent)
     {
-        // Hook point: OnAttack (Etapa 05)
+        // OnAttack modifier (Fúria Dracônica)
+        int attackBonus   = _abilities.GetAttackModifier(attacker);
 
-        // Step 1 — Determine retaliation eligibility
-        var canRetaliate = !defender.IsStunned
+        bool canRetaliate = !defender.IsStunned
             && Math.Abs(cmd.Attacker.Column - cmd.Target.Column) <= 1;
 
-        // Step 2 — Capture powers before damage
-        var attackerPower  = attacker.CurrentPower;
-        var defenderPower  = defender.CurrentPower;
+        // Capture powers before damage
+        int attackerPower = attacker.CurrentPower + attackBonus;
+        int defenderPower = defender.CurrentPower;
 
-        // Step 3 — Apply damage simultaneously
+        // Apply damage simultaneously
         defender.AccumulatedDamage += attackerPower;
         if (canRetaliate)
             attacker.AccumulatedDamage += defenderPower;
 
-        // Step 4 — Calculate excess damage (using captured powers)
-        var defenderExcess = Math.Max(0, attackerPower  - defenderPower);
-        var attackerExcess = canRetaliate ? Math.Max(0, defenderPower - attackerPower) : 0;
+        // Calculate excess (using captured powers, before BeforeDestroy)
+        int defenderExcess = Math.Max(0, attackerPower - defenderPower);
+        int attackerExcess = canRetaliate ? Math.Max(0, defenderPower - attackerPower) : 0;
 
-        // Step 5 — Resolve destruction (hook: BeforeDestroy for Regenerate in Etapa 05)
-        var events = new List<GameEvent>
-        {
-            new CardAttackedEvent(cmd.Player, cmd.Attacker, cmd.Target)
-        };
+        var events     = new List<GameEvent> { new CardAttackedEvent(cmd.Player, cmd.Attacker, cmd.Target) };
+        var attackerPos = cmd.Attacker;
+        var defenderPos = cmd.Target;
 
-        var attackerPos   = cmd.Attacker;
-        var defenderPos   = cmd.Target;
-        var attackerOwner = cmd.Player;
-
+        // BeforeDestroy — Regenerar / prevention abilities
         bool attackerDestroyed = attacker.CurrentPower <= 0;
         bool defenderDestroyed = defender.CurrentPower <= 0;
 
-        // Step 6 — Send destroyed units to graveyard simultaneously
+        if (defenderDestroyed)
+        {
+            var (prevented, bdEvents) = _abilities.BeforeDestroy(state, defender, defenderPos);
+            events.AddRange(bdEvents);
+            if (prevented) defenderDestroyed = false;
+        }
+
+        if (attackerDestroyed)
+        {
+            var (prevented, bdEvents) = _abilities.BeforeDestroy(state, attacker, attackerPos);
+            events.AddRange(bdEvents);
+            if (prevented) attackerDestroyed = false;
+        }
+
+        // Resolve destruction simultaneously
+        bool attackerActuallyKilled = defenderDestroyed;  // attacker killed defender
+        bool defenderActuallyKilled = attackerDestroyed;  // defender killed attacker (via retaliation)
+
         if (defenderDestroyed)
         {
             state.Board.Remove(defenderPos);
@@ -251,43 +289,104 @@ public sealed class CombatResolver
         if (attackerDestroyed)
         {
             state.Board.Remove(attackerPos);
-            state.GetPlayer(attackerOwner).Graveyard.Add(attacker);
+            state.GetPlayer(cmd.Player).Graveyard.Add(attacker);
             events.Add(new CardDestroyedEvent(attacker.InstanceId, attackerPos));
         }
 
-        // Step 7 — Apply excess damage to players
+        // Excess damage to players
         if (defenderExcess > 0)
         {
-            var targetPlayer = state.GetPlayer(opponent);
-            targetPlayer.LifePoints -= defenderExcess;
-            events.Add(new DamageDealtToPlayerEvent(opponent, defenderExcess, targetPlayer.LifePoints));
+            state.GetPlayer(opponent).LifePoints -= defenderExcess;
+            events.Add(new DamageDealtToPlayerEvent(opponent, defenderExcess, state.GetPlayer(opponent).LifePoints));
         }
 
         if (attackerExcess > 0)
         {
-            var attackerPlayer = state.GetPlayer(attackerOwner);
-            attackerPlayer.LifePoints -= attackerExcess;
-            events.Add(new DamageDealtToPlayerEvent(attackerOwner, attackerExcess, attackerPlayer.LifePoints));
+            state.GetPlayer(cmd.Player).LifePoints -= attackerExcess;
+            events.Add(new DamageDealtToPlayerEvent(cmd.Player, attackerExcess, state.GetPlayer(cmd.Player).LifePoints));
         }
 
-        // Step 8 — Hook point: OnKill / AfterCombat (Etapa 05)
-
-        // Step 9 — Consume attack action
+        // Consume attack action
         if (!attackerDestroyed)
             attacker.CanAttack = false;
 
-        // Step 10 — Evaluate game result
+        // Post-combat trigger queue — ordered by DEC-ABL-006/007
+        // Priority: OnDestroyed → OnKill → AfterCombat; attacker before defender within category
+        var triggers = BuildTriggerQueue(
+            state, cmd,
+            attacker, attackerPos, attackerDestroyed,
+            defender, defenderPos, defenderDestroyed,
+            attackerActuallyKilled, defenderActuallyKilled,
+            canRetaliate);
+
+        foreach (var (triggerEvents, _) in triggers)
+            events.AddRange(triggerEvents);
+
         EvaluateGameResult(state, events);
 
         return CommandResult.Ok(events.ToArray());
     }
 
+    private List<(IReadOnlyList<GameEvent> Events, bool CreatedChoice)> BuildTriggerQueue(
+        GameState state, AttackCommand cmd,
+        CardInstance attacker, BoardPosition attackerPos, bool attackerDestroyed,
+        CardInstance defender, BoardPosition defenderPos, bool defenderDestroyed,
+        bool attackerKilledDefender, bool defenderKilledAttacker,
+        bool canRetaliate)
+    {
+        var queue = new List<(IReadOnlyList<GameEvent>, bool)>();
+
+        // 1. OnDestroyed — attacker first if both destroyed
+        if (attackerDestroyed)
+        {
+            var evts = _abilities.OnDestroyed(state, attacker, attackerPos);
+            if (evts.Count > 0) queue.Add((evts, state.PendingChoice is not null));
+        }
+        if (defenderDestroyed)
+        {
+            var evts = _abilities.OnDestroyed(state, defender, defenderPos);
+            if (evts.Count > 0) queue.Add((evts, state.PendingChoice is not null));
+        }
+
+        // 2. OnKill — attacker killed defender? defender killed attacker (via retaliation)?
+        if (attackerKilledDefender)  // attacker caused defender destruction
+        {
+            var evts = _abilities.OnKill(state, attacker, attackerPos, defender, defenderPos);
+            if (evts.Count > 0) queue.Add((evts, state.PendingChoice is not null));
+        }
+        if (defenderKilledAttacker && canRetaliate)  // defender caused attacker destruction
+        {
+            var evts = _abilities.OnKill(state, defender, defenderPos, attacker, attackerPos);
+            if (evts.Count > 0) queue.Add((evts, state.PendingChoice is not null));
+        }
+
+        // 3. AfterCombat — attacker first
+        if (!attackerDestroyed)
+        {
+            var evts = _abilities.AfterCombat(state, attacker, attackerPos,
+                survived: true, wasAttacker: true,
+                defender, defenderPos);
+            if (evts.Count > 0) queue.Add((evts, false));
+        }
+        if (!defenderDestroyed)
+        {
+            var evts = _abilities.AfterCombat(state, defender, defenderPos,
+                survived: true, wasAttacker: false,
+                attacker, attackerPos);
+            if (evts.Count > 0) queue.Add((evts, false));
+        }
+
+        return queue;
+    }
+
     // -------------------------------------------------------------------------
-    // Game result evaluation (reused by both attack paths)
+    // Game result
     // -------------------------------------------------------------------------
 
     private static void EvaluateGameResult(GameState state, List<GameEvent> events)
     {
+        if (state.Result != GameResult.Ongoing) return;
+
         var p1Hp = state.GetPlayer(PlayerId.Player1).LifePoints;
         var p2Hp = state.GetPlayer(PlayerId.Player2).LifePoints;
 
@@ -307,10 +406,4 @@ public sealed class CombatResolver
             events.Add(new GameEndedEvent(GameResult.Player1Wins));
         }
     }
-}
-
-// Small extension to avoid passing BoardPosition separately everywhere
-file static class CardInstanceExtensions
-{
-    public static bool IsFrontRow(this CardInstance _, BoardPosition pos) => pos.IsFrontRow;
 }

@@ -1,13 +1,22 @@
 using CardGame.Core.Commands;
 using CardGame.Core.Domain;
 using CardGame.Core.Events;
+using CardGame.Core.Infrastructure;
 
 namespace CardGame.Core.Services;
 
 public sealed class TurnEngine
 {
-    private readonly FusionResolver  _fusionResolver  = new();
-    private readonly CombatResolver  _combatResolver  = new();
+    private readonly FusionResolver  _fusionResolver;
+    private readonly CombatResolver  _combatResolver;
+    private readonly AbilityResolver _abilityResolver;
+
+    public TurnEngine(IRng? rng = null)
+    {
+        var effectiveRng = rng ?? new Infrastructure.SeededRng(0);
+        _fusionResolver  = new FusionResolver();
+        _combatResolver  = new CombatResolver(_abilityResolver = new AbilityResolver(effectiveRng));
+    }
 
     public CommandResult Execute(GameState state, GameCommand command)
     {
@@ -16,17 +25,56 @@ public sealed class TurnEngine
 
         return command switch
         {
-            SummonCommand summon     => ExecuteSummon(state, summon),
-            EndPhaseCommand endPhase => ExecuteEndPhase(state, endPhase),
-            FuseCommand fuse         => ExecuteFuse(state, fuse),
-            MoveCommand move         => _combatResolver.ResolveMove(state, move),
-            AttackCommand attack     => _combatResolver.ResolveAttack(state, attack),
-            _                        => CommandResult.Fail($"Unknown command: {command.GetType().Name}.")
+            SummonCommand summon           => ExecuteSummon(state, summon),
+            EndPhaseCommand endPhase       => ExecuteEndPhase(state, endPhase),
+            FuseCommand fuse               => ExecuteFuse(state, fuse),
+            MoveCommand move               => ExecuteMove(state, move),
+            AttackCommand attack           => ExecuteAttack(state, attack),
+            SelectTargetCommand selectTarget => ExecuteSelectTarget(state, selectTarget),
+            _                              => CommandResult.Fail($"Unknown command: {command.GetType().Name}.")
         };
     }
 
-    private static CommandResult ExecuteSummon(GameState state, SummonCommand cmd)
+    // ── Gameplay commands block while PendingChoice is active ─────────────────
+
+    private static bool HasPendingChoiceBlocking(GameState state, GameCommand cmd)
     {
+        if (state.PendingChoice is null) return false;
+        // SelectTargetCommand is the only allowed command during a pending choice
+        return cmd is not SelectTargetCommand;
+    }
+
+    private CommandResult ExecuteMove(GameState state, MoveCommand cmd)
+    {
+        if (HasPendingChoiceBlocking(state, cmd))
+            return CommandResult.Fail("A pending target selection must be resolved first.");
+        return _combatResolver.ResolveMove(state, cmd);
+    }
+
+    private CommandResult ExecuteAttack(GameState state, AttackCommand cmd)
+    {
+        if (HasPendingChoiceBlocking(state, cmd))
+            return CommandResult.Fail("A pending target selection must be resolved first.");
+        return _combatResolver.ResolveAttack(state, cmd);
+    }
+
+    private CommandResult ExecuteSelectTarget(GameState state, SelectTargetCommand cmd)
+    {
+        if (state.PendingChoice is null)
+            return CommandResult.Fail("There is no pending target selection.");
+        var (events, valid) = _abilityResolver.ResolveSelection(state, cmd);
+        if (!valid)
+            return CommandResult.Fail("Invalid target selection.");
+        return CommandResult.Ok(events.ToArray());
+    }
+
+    // ── Summon ────────────────────────────────────────────────────────────────
+
+    private CommandResult ExecuteSummon(GameState state, SummonCommand cmd)
+    {
+        if (HasPendingChoiceBlocking(state, cmd))
+            return CommandResult.Fail("A pending target selection must be resolved first.");
+
         if (cmd.Player != state.CurrentPlayer)
             return CommandResult.Fail("Only the active player can summon.");
 
@@ -54,18 +102,29 @@ public sealed class TurnEngine
         if (!state.Board.IsEmpty(cmd.Target))
             return CommandResult.Fail("The target position is already occupied.");
 
-        // All validations passed — execute atomically
+        // Execute atomically
         player.Hand.Remove(instance);
         state.Board.TryPlace(cmd.Target, instance);
         instance.CanMove = true;
         instance.CanAttack = false;
         player.SummonOrFuseActionAvailable = false;
 
-        return CommandResult.Ok(new CardSummonedEvent(cmd.Player, instance.InstanceId, cmd.Target));
+        var events = new List<GameEvent> { new CardSummonedEvent(cmd.Player, instance.InstanceId, cmd.Target) };
+
+        // OnEnter trigger
+        var enterEvents = _abilityResolver.OnEnter(state, instance, cmd.Target);
+        events.AddRange(enterEvents);
+
+        return CommandResult.Ok(events.ToArray());
     }
+
+    // ── Fuse ──────────────────────────────────────────────────────────────────
 
     private CommandResult ExecuteFuse(GameState state, FuseCommand cmd)
     {
+        if (HasPendingChoiceBlocking(state, cmd))
+            return CommandResult.Fail("A pending target selection must be resolved first.");
+
         var validation = _fusionResolver.Validate(state, cmd);
         if (!validation.IsValid)
             return CommandResult.Fail(validation.Error!);
@@ -76,7 +135,7 @@ public sealed class TurnEngine
         var resDef  = validation.ResultDefinition!;
         var resPos  = validation.ResultPosition!.Value;
 
-        // Remove materials from their zones → FusionZone (DEC-FUS-004)
+        // Remove materials → FusionZone (DEC-ABL-005: not destruction)
         if (cmd.Material1.BoardPosition.HasValue)
             state.Board.Remove(cmd.Material1.BoardPosition.Value);
         else
@@ -94,22 +153,29 @@ public sealed class TurnEngine
         var result = CardInstance.Create(resDef, cmd.Player);
         result.CanMove   = !validation.AnyMaterialFromBoard;
         result.CanAttack = false;
-        // HasUsedRegenerate defaults to false → Regenerate starts available (DEC-FUS-005)
 
         state.Board.TryPlace(resPos, result);
         player.SummonOrFuseActionAvailable = false;
 
-        // OnEnter hook point for Etapa 05
-        return CommandResult.Ok(new CardFusedEvent(
-            cmd.Player,
-            mat1.InstanceId,
-            mat2.InstanceId,
-            result.InstanceId,
-            resPos));
+        var events = new List<GameEvent>
+        {
+            new CardFusedEvent(cmd.Player, mat1.InstanceId, mat2.InstanceId, result.InstanceId, resPos)
+        };
+
+        // OnEnter trigger for resulting unit (DEC-ABL-005: materials not destroyed, no trigger for them)
+        var enterEvents = _abilityResolver.OnEnter(state, result, resPos);
+        events.AddRange(enterEvents);
+
+        return CommandResult.Ok(events.ToArray());
     }
+
+    // ── EndPhase ──────────────────────────────────────────────────────────────
 
     private static CommandResult ExecuteEndPhase(GameState state, EndPhaseCommand cmd)
     {
+        if (state.PendingChoice is not null)
+            return CommandResult.Fail("A pending target selection must be resolved first.");
+
         if (cmd.Player != state.CurrentPlayer)
             return CommandResult.Fail("Only the active player can end the turn.");
 
@@ -119,16 +185,26 @@ public sealed class TurnEngine
         var events = new List<GameEvent> { new TurnEndedEvent(cmd.Player) };
         state.Phase = TurnPhase.Final;
 
-        // Advance to next player
         var nextPlayer = cmd.Player == PlayerId.Player1 ? PlayerId.Player2 : PlayerId.Player1;
         state.CurrentPlayer = nextPlayer;
         state.TurnNumber++;
 
-        // Initial phase for next player
+        // Clear expired stuns for all board units (DEC-ABL-009: stun expiry)
+        foreach (var player in new[] { PlayerId.Player1, PlayerId.Player2 })
+        foreach (var (_, card) in state.Board.GetPlayerCards(player))
+        {
+            if (card.IsStunned && card.StunExpiresTurnNumber > 0 && card.StunExpiresTurnNumber <= state.TurnNumber)
+            {
+                card.IsStunned = false;
+                card.StunExpiresTurnNumber = 0;
+                events.Add(new StunExpiredEvent(card.InstanceId));
+            }
+        }
+
+        // Restore next player's units
         var nextState = state.GetPlayer(nextPlayer);
         nextState.SummonOrFuseActionAvailable = true;
 
-        // Restore board units for next player (stunned units keep their state)
         foreach (var (_, card) in state.Board.GetPlayerCards(nextPlayer))
         {
             if (!card.IsStunned)
@@ -138,7 +214,7 @@ public sealed class TurnEngine
             }
         }
 
-        // Draw to 5 — game ends immediately on attempt to draw from empty deck
+        // Draw to 5
         while (nextState.Hand.Count < 5)
         {
             if (nextState.Deck.Count == 0)
@@ -156,7 +232,6 @@ public sealed class TurnEngine
             events.Add(new CardDrawnEvent(nextPlayer, card.InstanceId));
         }
 
-        // Transition to action phase
         state.Phase = TurnPhase.Action;
         events.Add(new TurnStartedEvent(nextPlayer, state.TurnNumber));
 

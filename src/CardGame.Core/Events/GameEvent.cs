@@ -56,3 +56,11 @@ public sealed record CardFusedEvent(
     Guid Material2InstanceId,
     Guid ResultInstanceId,
     BoardPosition ResultPosition) : GameEvent;
+
+public sealed record UnitStunnedEvent(Guid InstanceId, int ExpiresAtTurn) : GameEvent;
+public sealed record StunExpiredEvent(Guid InstanceId) : GameEvent;
+public sealed record UnitHealedEvent(Guid InstanceId, int Amount, int NewAccumulatedDamage) : GameEvent;
+public sealed record AbilityDamageDealtEvent(Guid TargetInstanceId, int Amount) : GameEvent;
+public sealed record CardDiscardedByAbilityEvent(PlayerId Player, Guid InstanceId) : GameEvent;
+public sealed record TargetSelectedEvent(PlayerId Player, Guid AbilitySourceId, IReadOnlyList<Guid> Targets) : GameEvent;
+public sealed record AbilityTriggeredEvent(Guid SourceInstanceId, string AbilityId, TriggerType Trigger) : GameEvent;

@@ -11,6 +11,9 @@ public sealed class GameState
     public int TurnNumber { get; set; }
     public GameResult Result { get; set; }
 
+    /// <summary>Pending player target selection. Blocks incompatible commands while set (DEC-ABL-003).</summary>
+    public PendingChoice? PendingChoice { get; set; }
+
     public GameState()
     {
         Player1 = new PlayerState(PlayerId.Player1);

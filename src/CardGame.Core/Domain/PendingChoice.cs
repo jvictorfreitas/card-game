@@ -1,0 +1,21 @@
+using CardGame.Core.Events;
+
+namespace CardGame.Core.Domain;
+
+/// <summary>
+/// Represents a pending player selection required by an ability.
+/// Stored on GameState; blocks incompatible gameplay commands (DEC-ABL-003).
+/// </summary>
+public sealed class PendingChoice
+{
+    public required PlayerId ActivePlayer { get; init; }
+    public required string AbilityId { get; init; }
+    public required IReadOnlyList<BoardPosition> ValidTargets { get; init; }
+    public required int RequiredCount { get; init; }
+
+    /// <summary>
+    /// Continuation: given the selected target InstanceIds, returns new events and
+    /// an optional next PendingChoice (for multi-step abilities like Drenagem Vital).
+    /// </summary>
+    public required Func<GameState, IReadOnlyList<Guid>, (IReadOnlyList<GameEvent> Events, PendingChoice? Next)> Continue { get; init; }
+}

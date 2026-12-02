@@ -8,9 +8,9 @@ Sempre: AGENTS.md, TASKS.md, guardrails, coding-standards, implement-feature, ru
 | 02 turn-system | GAME_RULES, CARD_CATALOG, FUSION_RULES | — |
 | 03 fusion-system | FUSION_RULES, GAME_RULES, CARD_CATALOG, ABILITIES | validate-fusion |
 | 04 combat-system | GAME_RULES, ABILITIES | — |
-| 05 ability-system | ABILITIES, GAME_RULES, FUSION_RULES | — |
-| 06 card-catalog | CARD_CATALOG, FUSION_RULES, ABILITIES | create-card |
-| 07 godot-ui | GAME_RULES, ABILITIES, FUSION_RULES, MVP_SCOPE | create-scene |
-| 08 playtest | todos os docs de domínio | — |
+| 05 ability-system | ABILITIES, GAME_RULES, FUSION_RULES | implement-ability, validate-ability-interactions |
+| 06 card-catalog | CARD_CATALOG, FUSION_RULES, ABILITIES | create-card, validate-ability-interactions |
+| 07 godot-ui | GAME_RULES, ABILITIES, FUSION_RULES, MVP_SCOPE | create-scene, validate-ability-interactions |
+| 08 playtest | todos os docs de domínio | validate-ability-interactions |
 
 Leia outros arquivos somente quando houver dependência concreta. Não copie todo o GDD para o prompt; cite caminhos e seções. Se o contexto for truncado, releia regras relevantes antes de editar.

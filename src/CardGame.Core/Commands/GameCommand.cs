@@ -33,3 +33,9 @@ public sealed record FuseCommand(
     : GameCommand(Player);
 
 public sealed record EndPhaseCommand(PlayerId Player) : GameCommand(Player);
+
+/// <summary>Resolves a pending ability target selection.</summary>
+public sealed record SelectTargetCommand(
+    PlayerId Player,
+    IReadOnlyList<Guid> SelectedTargets)
+    : GameCommand(Player);

@@ -1,6 +1,7 @@
 using CardGame.Core.Commands;
 using CardGame.Core.Domain;
 using CardGame.Core.Events;
+using CardGame.Core.Infrastructure;
 using CardGame.Core.Services;
 using CardGame.Core.Tests.Helpers;
 using Xunit;
@@ -9,7 +10,9 @@ namespace CardGame.Core.Tests.Services;
 
 public class CombatResolverTests
 {
-    private readonly CombatResolver _sut = new();
+    private static CombatResolver MakeSut() =>
+        new(new AbilityResolver(new SeededRng(0)));
+    private readonly CombatResolver _sut = new(new AbilityResolver(new SeededRng(0)));
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
 

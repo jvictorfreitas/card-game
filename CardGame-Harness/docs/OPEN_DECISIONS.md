@@ -7,14 +7,19 @@
 - DEC-FUS-003: Atordoamento não impede fusão; materiais atordoados podem ser utilizados, inclusive dois simultaneamente.
 - DEC-FUS-004: A nova instância resultante não herda dano acumulado, buffs, debuffs, atordoamento nem identificador de instância dos materiais; Poder base integral.
 - DEC-FUS-005: Habilidades de prevenção de destruição de utilização única (Regenerar e equivalentes) iniciam disponíveis na nova instância; estados de utilização dos materiais não são transferidos.
+- DEC-ABL-001: Curar da Fada convencional não permite selecionar a própria unidade de origem; apenas outras unidades aliadas. Não sobrescreve habilidades híbridas com autocura explícita (ex.: Guardião Sagrado).
+- DEC-ABL-002: Quando uma habilidade exige N alvos e existem menos válidos, utiliza a quantidade disponível (mínimo entre N e alvos válidos). Zero alvos: efeito dependente não executado; partida não bloqueada.
+- DEC-ABL-003: Habilidades obrigatórias não podem ser ignoradas quando existem alvos válidos; jogador deve selecionar a quantidade efetiva. Escolhas pendentes bloqueiam comandos de gameplay incompatíveis.
+- DEC-ABL-004: OnKill ativa quando uma unidade causa a destruição efetiva de outra em combate, mesmo que a unidade responsável seja destruída simultaneamente. Sobrevivência não é condição de OnKill. Destruições prevenidas não ativam OnKill.
+- DEC-ABL-005: Consumir materiais em fusão não constitui destruição. Materiais vão à zona de fusão; não ativam BeforeDestroy, OnDestroyed nem OnKill. OnEnter da unidade resultante ativa normalmente.
+- DEC-ABL-006: Prioridade de gatilhos após resolução simultânea de dano, prevenção e destruição: 1. OnDestroyed; 2. OnKill; 3. AfterCombat. Resultado definitivo da partida avaliado ao concluir a resolução aplicável, não antes.
+- DEC-ABL-007: Dentro da mesma categoria de gatilho, atacante resolve antes do defensor. Ordem completa: OnDestroyed atacante → OnDestroyed defensor → OnKill atacante → OnKill defensor → AfterCombat atacante → AfterCombat defensor. Gatilhos com condições não satisfeitas são ignorados. Ordem preservada durante escolhas pendentes.
+- DEC-ABL-008: Drenagem Vital — dano efetivo = min(dano nominal, Poder positivo do alvo imediatamente antes do dano); Regenerar não altera esse cálculo; cura aliado selecionado = min(dano efetivo, dano acumulado do aliado); não produz Overflow.
+- DEC-ABL-009: Atordoar em unidade já atordoada renova duração sem acumular múltiplas instâncias. Remoção ou expiração de Atordoar não restaura ações consumidas nem elimina restrições de invocação ou fusão.
 
 ## Pendentes (revisar antes de implementar)
 
 - Retaliação: verificar alcance e proteção a partir do defensor; ignorar Provocar e disponibilidade de ação voluntária, mas respeitar atordoamento. Defensor convencional na retaguarda não retalia. Dragão na retaguarda pode retaliar se alvo alcançável.
-- Alvos de entrada: qualquer unidade da relação indicada, sem restrição de alcance; cura pode selecionar a própria unidade. Até N alvos distintos disponíveis. Descarte até quantidade disponível. Efeitos independentes de uma habilidade continuam mesmo sem alvo para outro efeito.
-- Dano efetivo de Drenagem Vital: mínimo entre dano nominal e poder positivo anterior do alvo; Regenerar não altera essa medida.
-- Ordem de resolução proposta: validar comando e alvos, capturar poderes, aplicar modificadores, aplicar dano simultâneo e excesso, resolver prevenção de destruição, remover destruídos, enfileirar gatilhos posteriores (atacante antes de defensor; desempate por coordenada/ID), resolver fila e verificar fim de partida. Se ambos PV <=0 na mesma resolução, empate. Sem novos comandos enquanto houver seleção pendente. Definir explicitamente se gatilhos após dano letal ao jogador ainda resolvem; proposta: encerrar após resolução atômica de dano e prevenção, antes dos gatilhos posteriores.
-- OnKill: só quando inimigo realmente destruído; proposta: gatilho de morte pode resolver mesmo se fonte saiu do campo, usando snapshot. Cura e atordoamento posteriores exigem alvo vivo.
 - Decks exatos e nomes de cartas provisórios; validar em playtest. Hot Seat: tela de passagem esconde mão anterior. Interface clique-seleção, sem drag-and-drop obrigatório.
 
 Estas decisões pendentes não foram explicitamente aprovadas; agente deve pedir confirmação antes de implementar comportamento afetado.

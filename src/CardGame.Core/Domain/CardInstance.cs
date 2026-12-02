@@ -21,6 +21,8 @@ public sealed class CardInstance
         Math.Max(0, Definition.BasePower + PowerBuffs - PowerDebuffs - AccumulatedDamage);
 
     public bool IsStunned { get; set; }
+    /// <summary>Turn number at which stun clears (0 = not stunned). Set to TurnNumber+2 when stunned.</summary>
+    public int StunExpiresTurnNumber { get; set; }
     public bool HasUsedRegenerate { get; set; }
     public bool CanMove { get; set; }
     public bool CanAttack { get; set; }
