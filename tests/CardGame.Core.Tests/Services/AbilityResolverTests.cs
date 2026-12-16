@@ -99,8 +99,9 @@ public class AbilityResolverTests
     // ─── Alcance (Range) ──────────────────────────────────────────────────────
 
     [Fact]
-    public void Range_AllowsAttackingProtectedBackRow()
+    public void Range_DoesNotIgnoreProtection()
     {
+        // DEC-ABL-010: Alcance não ignora proteção
         var state = ActionState();
         PlaceCard(state, PlayerId.Player1, 1, 2, "ability-dragon");
         PlaceUnit(state, PlayerId.Player2, 1, 2); // front row protects back
@@ -110,7 +111,21 @@ public class AbilityResolverTests
         var targets = resolver.GetValidTargets(state, Front(PlayerId.Player1, 2));
 
         Assert.Contains(Front(PlayerId.Player2, 2), targets);
-        Assert.Contains(Back(PlayerId.Player2, 2), targets);
+        Assert.DoesNotContain(Back(PlayerId.Player2, 2), targets);
+    }
+
+    [Fact]
+    public void Range_AllowsAttackingFromOwnBackRow()
+    {
+        // DEC-ABL-010: Dragão ataca a partir da própria retaguarda
+        var state = ActionState();
+        PlaceCard(state, PlayerId.Player1, 0, 2, "ability-dragon");
+        PlaceUnit(state, PlayerId.Player2, 1, 2);
+
+        var resolver = new CombatResolver(new AbilityResolver(new SeededRng(0)));
+        var targets = resolver.GetValidTargets(state, Back(PlayerId.Player1, 2));
+
+        Assert.Contains(Front(PlayerId.Player2, 2), targets);
     }
 
     [Fact]

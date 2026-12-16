@@ -83,6 +83,19 @@ public partial class E2EScenario : Node
         return "direct + stunned ready";
     }
 
+    /// <summary>
+    /// P1 active. DEC-ABL-010: Order Dragon Base (Alcance) in P1's own back row at P1[0,2];
+    /// enemy Mage at P2[1,2] (reachable) protecting enemy Mage at P2[0,2] (not a target).
+    /// </summary>
+    public string SetupRangeDragonBackRow()
+    {
+        var s = Reset();
+        Place(s, new BoardPosition(P1, 0, 2), Def(Faction.Order, CardLevel.Base, "ability-dragon"));
+        Place(s, new BoardPosition(P2, 1, 2), Def(Faction.Destruction, CardLevel.Base, "ability-mage"));
+        Place(s, new BoardPosition(P2, 0, 2), Def(Faction.Destruction, CardLevel.Base, "ability-mage"));
+        return "range dragon ready";
+    }
+
     /// <summary>P1 active. Hand: two identical Order Warriors Base. P1[0,0] occupied (first free back-row column = 1).</summary>
     public string SetupHandHandFusion()
     {

@@ -18,7 +18,7 @@ Aprovação final pelo Game Designer após todos os itens verificados.
 ## R02 — Regras do jogo
 
 - [ ] Todos os critérios de ACCEPTANCE_CRITERIA.md verificados (testes ou evidência manual).
-- [ ] Decisão pendente de retaliação (KNOWN_ISSUES KI-001 / OPEN_DECISIONS §Pendentes) resolvida ou descoped explicitamente.
+- [x] Decisão pendente de retaliação (KNOWN_ISSUES KI-001 / OPEN_DECISIONS §Pendentes) resolvida ou descoped explicitamente. — Resolvida: DEC-ABL-014 (2026-12-16).
 - [ ] Nenhuma regra implementada diverge de GAME_RULES.md, FUSION_RULES.md ou ABILITIES.md sem decisão aprovada em OPEN_DECISIONS.md.
 - [ ] KNOWN_ISSUES.md sem bugs `bloqueante` ou `crítico` abertos.
 

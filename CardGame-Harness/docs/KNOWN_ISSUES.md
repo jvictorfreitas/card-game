@@ -52,13 +52,18 @@ Bugs de interface, entrada do mouse, renderização e interação com Godot exig
 ## Decisões pendentes conhecidas
 
 ### KI-001 — Retaliação: alcance e proteção para defensor convencional na retaguarda
-- Classificação: decisão de design pendente
+- Classificação: decisão de design pendente → decidida em 2026-12-16 (DEC-ABL-014)
 - Severidade: moderado
-- Status: Reportado — aguardando decisão de design (registrado em OPEN_DECISIONS.md §Pendentes)
-- Versão afetada: todas as versões até resolução
+- Status: Aguardando validação manual — decisão aprovada e correção aplicada no Core em 2026-12-16 (issue GitHub #2); testes unitários e E2E headless aprovados
+- Versão afetada: v0.1.0-alpha, commit b8b2996
 - Detectado em: análise de regras pré-implementação
-- Descrição: A regra atual não especifica explicitamente se defensor convencional na retaguarda pode ou não retaliar; Dragão na retaguarda com Alcance pode retaliar se o alvo for alcançável.
-- Referência de regra: GAME_RULES.md, OPEN_DECISIONS.md §Pendentes
+- Descrição: A regra não especificava se defensor convencional na retaguarda pode retaliar. O Core permitia que qualquer defensor não atordoado na mesma coluna ou adjacente retaliasse, inclusive na retaguarda, sem verificar a linha do defensor nem a proteção do atacante. Esperado (DEC-ABL-014): o defensor só retalia se alcançar o atacante como num ataque — da linha de frente, ou da retaguarda com Alcance; mesma coluna ou adjacente; atacante não protegido.
+- Passos de reprodução: atacante Poder 2 na frente P1[1,2]; defensor convencional Poder 5 em P2[0,2] com P2[1,2] vazio; atacar. Antes: atacante destruído por retaliação e excesso 3 ao P1. Esperado: atacante sem dano.
+- Evidência: `CombatResolverTests` §"Retaliation — row and reach" (falham no código anterior, aprovados após a correção).
+- Referência de regra: GAME_RULES.md ("Retaliação ... exceto atordoadas ou fora do alcance"); DEC-ABL-010; DEC-ABL-014.
+- Histórico de correções:
+  - 2026-12-16 (branch `fix/ki-001-retaliacao-alcance`): `CombatResolver.ExecuteUnitAttack` calcula a retaliação com `CanAttackFromPosition` + `IsReachable` a partir do defensor. Testes: `Retaliation_BackRowConventionalDefender_DoesNotRetaliate`, `Retaliation_BackRowRangeDefender_Retaliates`, `Retaliation_BackRowRangeDefender_AdjacentColumn_Retaliates`, `Retaliation_BackRowRangeDefender_Stunned_DoesNotRetaliate`, `Retaliation_AgainstUnprotectedBackRowAttacker_DefenderRetaliates`, `Retaliation_AgainstProtectedBackRowAttacker_NoRetaliation`, `Retaliation_ProtectedBackRowAttacker_AdjacentColumnProtectorCounts`, `Retaliation_BackRowDragonVsBackRowDragon_Retaliates`, `Retaliation_DefenderThatCannotAttackThisTurn_StillRetaliates`.
+- Critérios de aceitação: em partida, atacar defensor convencional exposto na retaguarda não causa dano ao atacante; atacar Dragão na retaguarda causa retaliação; Dragão atacando da retaguarda protegido por aliado não sofre retaliação; confirmação do Game Designer.
 - Resolução: —
 
 ---
@@ -314,6 +319,21 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 - Histórico de correções:
   - 2026-12-16 (não commitada): `SelectionController.TrySelectBoardCard` exibe os detalhes da unidade inimiga (célula marcada, sem modo de ação). Evidência: `e2e/playtest_fixes.tscn` (cenário KI-011).
 - Critérios de aceitação: clicar em unidade inimiga exibe seus detalhes sem oferecer ações; confirmação do Game Designer.
+- Resolução: —
+
+### KI-012 — Alcance do Dragão diverge de DEC-ABL-010 no Core
+- Classificação: bug
+- Severidade: crítico
+- Status: Aguardando validação manual — correção aplicada no Core em 2026-12-16 (issue GitHub #2); testes unitários e E2E headless aprovados
+- Versão afetada: v0.1.0-alpha, commit b8b2996
+- Detectado em: análise do KI-001 (2026-12-16)
+- Descrição: DEC-ABL-010 (aprovada em 2026-12-03) não estava implementada no Core. (1) Dragão na própria retaguarda não atacava: `GetValidTargets` retornava vazio e `ResolveAttack` rejeitava com "Only units in the front row can attack.". (2) Dragão na linha de frente atacava unidade da retaguarda protegida pela frente inimiga, ignorando a proteção. Esperado: atacar da própria retaguarda com os mesmos alvos da linha de frente, respeitando a proteção; sem ataque direto da retaguarda.
+- Passos de reprodução: (1) Dragão em P1[0,2], inimigo em P2[1,2]; selecionar o Dragão → nenhum alvo. (2) Dragão em P1[1,2], inimigos em P2[1,2] e P2[0,2]; P2[0,2] aparece como alvo e o ataque é aceito.
+- Evidência: teste `Range_AllowsAttackingProtectedBackRow` (validava o comportamento incorreto); `reports/playtests/interaction-state-machine-plan.md` §BUG-PT-009.
+- Referência de regra: ABILITIES.md (Dragão); DEC-ABL-010.
+- Histórico de correções:
+  - 2026-12-16 (branch `fix/ki-001-retaliacao-alcance`): `CombatResolver` com `CanAttackFromPosition` (frente, ou retaguarda com Alcance) e `IsReachable` (coluna ±1, proteção sem exceção para Alcance), usados por `GetValidTargets`, `ResolveAttack` e retaliação. Simulador (`ActionHelper.GetValidAttacks`) deixou de filtrar a linha e usa as consultas do Core. Testes: `Range_BackRowAttacker_HasSameTargetsAsFrontRow`, `Range_BackRowAttacker_AttackSucceeds_AndConsumesAttack`, `Range_DoesNotIgnoreProtection_AttackFails`, `Range_BackRowAttacker_NoDirectAttack`, `Range_BackRowAttacker_Stunned_Fails`, `Range_BackRowAttacker_CanAttackFalse_Fails`, `Range_BackRowAttacker_TauntStillRestrictsTargets`, `Range_DoesNotIgnoreProtection` (substitui `Range_AllowsAttackingProtectedBackRow`), `Range_AllowsAttackingFromOwnBackRow`. E2E: `e2e/playtest_fixes.tscn` (cenário DEC-ABL-010; falha no Core anterior).
+- Critérios de aceitação: em partida, Dragão na retaguarda mostra e ataca os alvos da frente; alvo protegido não aparece; ataque direto da retaguarda indisponível; confirmação do Game Designer.
 - Resolução: —
 
 ---
