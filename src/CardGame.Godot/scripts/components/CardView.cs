@@ -25,8 +25,18 @@ public partial class CardView : PanelContainer
 
     public CardInstance? Instance { get; private set; }
 
-    /// <summary>True when the card is in the hand area (uses hand sizes, no state overlay).</summary>
-    public bool IsHandCard { get; set; }
+    /// <summary>True when the card is in the hand area (uses hand sizes, no state overlay).
+    /// Also defines input routing: only hand cards receive clicks (see ApplyInputRouting).</summary>
+    public bool IsHandCard
+    {
+        get => _isHandCard;
+        set
+        {
+            _isHandCard = value;
+            if (IsNodeReady()) ApplyInputRouting();
+        }
+    }
+    private bool _isHandCard;
 
     [Signal]
     public delegate void CardClickedEventHandler(CardView card);
@@ -57,6 +67,32 @@ public partial class CardView : PanelContainer
 
         MouseEntered += OnMouseEntered;
         MouseExited  += OnMouseExited;
+
+        ApplyInputRouting();
+    }
+
+    /// <summary>
+    /// F2 (KI-003…KI-006, interaction-audit S1): the BoardCell is the single input entry
+    /// point for the board. A non-hand CardView (board, previews) must not consume clicks,
+    /// otherwise BoardCell only receives clicks on its 4 px margin. Hand cards keep the
+    /// default PanelContainer behavior (STOP) and emit CardClicked.
+    /// </summary>
+    private void ApplyInputRouting()
+    {
+        // Hand: root STOP receives the click whether children are PASS (default) or IGNORE.
+        MouseFilter = _isHandCard ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
+        if (!_isHandCard)
+            SetSubtreeMouseFilterIgnore(this);
+    }
+
+    private static void SetSubtreeMouseFilterIgnore(Node node)
+    {
+        foreach (var child in node.GetChildren())
+        {
+            if (child is Control control)
+                control.MouseFilter = MouseFilterEnum.Ignore;
+            SetSubtreeMouseFilterIgnore(child);
+        }
     }
 
     /// <summary>Binds a revealed card instance (hand or board).</summary>
@@ -143,7 +179,11 @@ public partial class CardView : PanelContainer
     public override void _GuiInput(InputEvent @event)
     {
         if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+        {
+            InteractionTrace.Input("CardView",
+                $"{(IsHandCard ? "hand" : "board")} card={(Instance is null ? "hidden" : InteractionTrace.Id(Instance.InstanceId))}");
             EmitSignal(SignalName.CardClicked, this);
+        }
     }
 
     private void OnMouseEntered()

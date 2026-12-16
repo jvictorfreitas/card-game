@@ -87,8 +87,14 @@ Pré-condição: fase Action, SummonOrFuseActionAvailable == true
         - Células de destino válidas destacadas
 
 4C. Seleção do destino (quando necessário)
-    - Fusão mão+mão: destino é qualquer célula vazia na retaguarda
-    - Fusão com material do tabuleiro: destino é uma das posições originais (DEC-FUS-002)
+    - Fusão mão+mão: destino é qualquer célula vazia na retaguarda (DEC-UI-009)
+        → a prévia (4B) é validada com a primeira posição livre da retaguarda,
+          colunas 0 → 4, pulando posições ocupadas
+        → após "Confirmar Fusão" o jogador clica no destino desejado;
+          o Game Core revalida o comando no envio
+        → sem posição livre: prévia inválida, confirmação desabilitada
+    - Fusão campo+campo: jogador escolhe uma das duas posições originais (DEC-FUS-002, DEC-UI-010)
+    - Fusão mão+campo: destino é a posição do material em campo
     → Jogador clica na célula de destino desejada
     → Célula entra no estado "Destino selecionado"
 
@@ -145,6 +151,9 @@ Pré-condição: fase Action, unidade na linha de frente, CanAttack == true, nã
    → ActionPanel exibe botão "Atacar"
    → Alvos válidos obtidos de CombatResolver.GetValidTargets (sem mutar)
    → Células de alvos válidos destacadas (borda inimiga)
+   → Unidade atordoada ou que já atacou (decisão do Game Designer, 2026-12-16):
+     alvos exibidos como destaque informativo, para planejar o próximo turno;
+     clicar neles não envia ataque (o Game Core também rejeita)
 
 2. Jogador clica em unidade inimiga válida
    → UI envia AttackCommand(Player, AttackerPos, TargetPos)
@@ -171,7 +180,8 @@ Pré-condição: coluna do adversário vazia, nenhuma unidade Provocar acessíve
 
 1. Jogador seleciona unidade atacante na linha de frente
    → CombatResolver.IsDirectAttackAvailable consultado (sem mutar)
-   → Se disponível: célula correspondente do adversário destacada como alvo direto
+   → Se disponível: célula da vanguarda do adversário na coluna do atacante
+     destacada como alvo direto (confirmado pelo Game Designer, 2026-12-16)
 
 2. Jogador clica na célula do adversário (sem unidade)
    → UI envia AttackCommand(Player, AttackerPos, DirectTargetPos)

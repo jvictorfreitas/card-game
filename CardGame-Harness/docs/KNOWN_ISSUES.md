@@ -163,6 +163,161 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 
 ---
 
+> **Causa estrutural comum de KI-003 a KI-006 (S1, `reports/playtests/interaction-audit.md`):** a `CardView` de cartas do tabuleiro (raiz `PanelContainer`, `mouse_filter = STOP` por padrão) consumia o clique e a `BoardCell` só recebia cliques na margem de 4 px. Confirmada por probe Godot 4.7.2 headless (evidência E1). O Game Core foi verificado independentemente nos cenários REG-001…REG-008 sem falhas (evidência E2). Correção F2 aplicada em 2026-12-03 (ver Histórico de cada KI).
+
+### KI-003 — Unidades em campo não podem ser selecionadas para movimentação (BUG-PT-003)
+- Classificação: bug
+- Severidade: bloqueante
+- Status: Validado — Game Designer, validação manual de 2026-12-03 (seleção após troca de turno, movimento logo após invocação, movimento de múltiplas unidades, limite individual de movimento, renovação de movimento). Melhoria pendente fora deste KI: feedback de comando rejeitado (F3).
+- Versão afetada: v0.1.0-alpha, até commit 7ff266f
+- Detectado em: etapa 08C — playtest humano (3 rodadas)
+- Descrição: Unidades já em campo não podem ser selecionadas ao retornar o turno; após mover uma unidade, outras não podem ser movidas. Esperado: cada unidade com `CanMove` pode ser selecionada e movida, independentemente das demais (GAME_RULES §2–3).
+- Passos de reprodução: (1) Invocar uma unidade. (2) Clicar no centro da carta invocada. (3) Observar que nenhum destino é destacado. (4) Clicar na borda da célula (fora da carta) — seleção funciona.
+- Evidência: `reports/playtests/interaction-audit.md` §0.1 (E1), §0.2 (E2), §1 BUG-PT-003; §9 E4 (jogo real headless: antes de F2 o clique no centro da unidade não chegava à `BoardCell`; depois de F2 seleção e `MoveCommand` OK).
+- Referência de regra: GAME_RULES §2–3; UI_INTERACTIONS §2, §5.
+- Histórico de correções:
+  - 7ff266f (2026-12-02): declarado "resolvido como efeito colateral de BUG-PT-004" sem reprodução no Godot — insuficiente; problema persistiu no playtest.
+  - 2026-12-03 (F2): `CardView` de tabuleiro passa a ignorar o mouse; clique chega à `BoardCell`.
+- Critérios de aceitação: REG-001, REG-002 e REG-003 executados manualmente clicando no **centro** das cartas, em Display Scaling 100%, com sucesso; confirmação do Game Designer.
+- Resolução: —
+
+### KI-004 — Seleção de alvo do Atordoar não resolve e a partida trava (BUG-PT-004)
+- Classificação: bug
+- Severidade: bloqueante
+- Status: Aguardando validação manual — correções P1–P3 aplicadas em 2026-12-03; regressões automatizadas aprovadas (Core xUnit e E2E Godot headless)
+- Versão afetada: v0.1.0-alpha, até commit 7ff266f + F2
+- Detectado em: etapa 08C — playtest humano (3 rodadas); validação manual de 2026-12-03 (seleção e confirmação visual OK, atordoamento não aplicado)
+- Descrição: Após invocar Mago e confirmar o alvo, o atordoamento não é aplicado, a PendingChoice não é concluída e a partida não continua. Três causas na camada de interação; o Game Core está correto.
+  - **C0 (corrigida por F2):** clique sobre a unidade alvo era consumido pela `CardView`.
+  - **C1 (causa raiz remanescente, confirmada por execução):** `SelectionController.CommitPendingChoiceImpl` cria o comando com `_selectedTargets.AsReadOnly()` — uma *view* sobre a mesma lista — e em seguida executa `_selectedTargets.Clear()` antes de disparar `SelectTargetCommandReady`. O Core recebe `SelectTarget(targets=[])`, rejeita por contagem (`ResolveSelection`: `SelectedTargets.Count != RequiredCount` → "Invalid target selection."), a PendingChoice permanece, `GameScene.OnSelectTargetCommandReady` chama `CheckPendingChoice` e o painel reabre em 0/1. Ciclo sem saída: `EndPhase` e demais comandos rejeitados.
+  - **C2 (confirmada por leitura):** clicar em carta da mão durante a escolha leva o controlador para `HandCardSelected` (ramo `default` de `OnHandCardClicked`), abandonando o modo `PendingChoice` enquanto o Core mantém a escolha → deadlock.
+  - **C3 (confirmada por leitura, menor):** sem limite de seleção em `RequiredCount`; cliques extras geram contagem incompatível e rejeição.
+- Passos de reprodução: (1) Unidade inimiga em campo. (2) Invocar Mago Base. (3) Clicar no centro do inimigo → 1/1, "Confirmar" habilitado. (4) Confirmar → mensagem "Invalid target selection.", painel volta a 0/1, inimigo sem atordoamento. (5) "Encerrar Turno" → rejeitado.
+- Evidência:
+  - E5 — jogo real headless (cenário determinístico Mago Base × Guerreiro inimigo, trace F1): `CMD >> SelectTarget(player=Player1 targets=[])` → `CMD << SelectTarget REJECTED reason="Invalid target selection." | pending(after)=ability-mage`; `EndPhase REJECTED`. Mesma execução com C1 corrigido apenas na cópia de teste: `SelectTarget(targets=[90517a4d]) OK events=[TargetSelected,UnitStunned] | pending(after)=none`, overlay de atordoamento visível, movimento seguinte OK, `StunExpired` no fim do turno 2. Ver `reports/playtests/interaction-audit.md` §11.
+  - E6 — probe do Core via `TurnEngine`: 13 passos do fluxo do Mago Base, Mago Avançado, Lendário especializado (2 alvos), alvos insuficientes, ausência de alvos, rejeições (lista vazia, aliado, jogador errado, duplicado, contagem parcial), renovação (DEC-ABL-009), Fada, Ruptura Mental e Drenagem Vital (2 etapas) — todos aprovados.
+- Referência de regra: ABILITIES (Mago: 1/1/2 alvos, até o fim do próximo turno do controlador do alvo; impede mover, atacar e retaliar); DEC-ABL-002, DEC-ABL-003, DEC-ABL-009; UI_INTERACTIONS §8.
+- Histórico de correções:
+  - 7ff266f (2026-12-02): botão "Confirmar Seleção" e remoção do auto-envio — insuficiente; clique no alvo nunca chegava ao controlador, e o próprio `CommitPendingChoice` introduzido nessa correção contém C1.
+  - 2026-12-03 (F2): clique no alvo chega à `BoardCell` (C0) — validado manualmente: seleção e confirmação visual OK; atordoamento não aplicado (C1).
+  - 2026-12-03 (P1–P3, `SelectionController.cs`): P1 comando criado com cópia dos alvos (`ToArray()`); P2 clique na mão ignorado durante PendingChoice; P3 seleção limitada a `RequiredCount` e clique repetido desmarca. Testes: `tests/CardGame.Core.Tests/Integration/StunFlowRegressionTests.cs` (12 testes) e `src/CardGame.Godot/e2e/stun_flow.tscn` (34 verificações; falha com exit 1 quando P1–P3 são revertidos).
+- Critérios de aceitação: cenário Mago Base manual — confirmar o alvo aplica o atordoamento (overlay visível), painel fecha, partida continua (mover outra unidade, encerrar turno); unidade atordoada não move, não ataca, não retalia no turno do controlador; atordoamento expira ao fim desse turno; clicar na mão durante a escolha não abandona a escolha; confirmação do Game Designer.
+- Resolução: —
+
+### KI-005 — Fusão não abre a prévia (BUG-PT-007)
+- Classificação: bug
+- Severidade: crítico
+- Status: Aguardando validação manual — prévia antes do destino em mão+mão (DEC-UI-009), instruções, destaque do material da mão e motivos em PT-BR aplicados em 2026-12-16 (não commitados); E2E headless aprovado. Pendente: DEC-UI-010 (escolha entre as duas posições em campo+campo)
+- Versão afetada: v0.1.0-alpha, commit 7ff266f
+- Detectado em: etapa 08C — playtest humano
+- Descrição: Fluxo "selecionar carta → Fundir → selecionar segunda carta" não exibe prévia. Causas: (A) material em campo não selecionável (S1); (B) fusão mão+mão pedia destino antes da prévia, sem instrução (diverge de UI_INTERACTIONS §4B); (C) em `FusionAwaitDestination` clique na mão abandona a fusão; carta selecionada/Material 1 sem destaque visual.
+- Passos de reprodução: (A) Selecionar unidade em campo → Fundir → clicar em carta da mão: a carta vira Material 1 e nada ocorre. (B) Selecionar carta da mão → Fundir → selecionar outra carta da mão: nenhuma prévia; apenas bordas da retaguarda mudam.
+- Evidência: `reports/playtests/interaction-audit.md` §1 BUG-PT-007.
+- Referência de regra: DEC-UI-006, DEC-UI-008, DEC-UI-009, DEC-UI-010; UI_INTERACTIONS §4.
+- Histórico de correções:
+  - 7ff266f (2026-12-02): modo `FusionAwaitDestination` criado para BUG-PT-006 — introduziu a inversão destino→prévia.
+  - 2026-12-03 (F2): materiais em campo passam a receber clique.
+  - 2026-12-16 (playtest humano, sem correção): relato "fusão só com cartas da mão não funciona; parece obrigar carta na mesa". **Não reproduzido como falha funcional:** probe E2E headless temporário (dois Guerreiros Base Ordem na mão, retaguarda vazia), nos fluxos com e sem pré-seleção: prévia aberta após escolher o destino, "Confirmar Fusão" habilitado, resultado em P1[0,0], mão vazia. Com materiais incompatíveis (Mago + Guerreiro Base), confirmação desabilitada — correto pela regra Base+Base (mesmo arquétipo e elemento, FUSION_RULES). Causas prováveis da percepção, confirmadas por leitura/probe: prévia só aparece depois do destino (DEC-UI-009 aprovada, não implementada — F4); nenhuma instrução após "Fundir" nem após o 2º material; Material 1 da mão sem destaque visual; motivo da invalidez exibido em inglês (mensagem do Core, ex.: "Base+Base fusion requires matching archetypes.").
+  - 2026-12-16 (correção, não commitada): mão+mão abre a prévia logo após o 2º material, validada com a primeira posição livre da retaguarda; após "Confirmar Fusão" o jogador clica no destino e o Core revalida (`SelectionController.BeginFusionDestination`, `GameScene.OnFusionConfirmed`). Instruções passo a passo no ActionPanel; carta da mão marcada como material/selecionada; motivos de invalidez traduzidos em `ui/FusionMessages.cs`. Evidência: `src/CardGame.Godot/e2e/playtest_fixes.tscn` (cenários de fusão mão+mão, retaguarda cheia, materiais incompatíveis).
+- Critérios de aceitação: REG-005 manual nas quatro combinações de origem, com e sem pré-seleção (DEC-UI-008), conforme DEC-UI-009/010; confirmação do Game Designer.
+- Resolução: —
+
+### KI-006 — Ataques indisponíveis (BUG-PT-008)
+- Classificação: bug
+- Severidade: bloqueante
+- Status: Aguardando validação manual — ataque direto, F5 e F6 aplicados em 2026-12-16 (não commitados); E2E headless aprovado
+- Versão afetada: v0.1.0-alpha, commit 7ff266f
+- Detectado em: etapa 08C — playtest humano
+- Descrição: Não é possível atacar. Atacante e alvo ocupados não recebiam clique (S1); ataque direto não implementado na UI (`IsDirectAttackAvailable` sem uso); alvos destacados para unidades sem `CanAttack`; dano em sobreviventes não re-renderizado. Regras de combate do Core corretas (E2 REG-004).
+- Passos de reprodução: (1) Ter unidade própria na vanguarda desde o turno anterior e inimigo em alcance. (2) Clicar no centro da unidade → nada é destacado.
+- Evidência: `reports/playtests/interaction-audit.md` §1 BUG-PT-008.
+- Referência de regra: GAME_RULES §3–4; UI_INTERACTIONS §6–7.
+- Histórico de correções:
+  - 2026-12-03 (F2): atacante e alvo passam a receber clique.
+  - 2026-12-16 (playtest humano, sem correção): pendências confirmadas pelo Game Designer. (a) Poder exibido não muda após combate; só é atualizado quando a unidade é curada. Causa confirmada por leitura: `GameScene.ProcessEvent` não trata `CardAttackedEvent`; o Core não emite evento de dano por unidade em combate, então sobreviventes nunca são re-renderizados (`UnitHealedEvent` e `AbilityDamageDealtEvent` re-renderizam, por isso a cura atualiza). O escurecimento do atacante sem ações também não é atualizado. (b) Ataque direto indisponível: `SelectionController.TrySelectBoardCard` destaca apenas `GetValidAttackTargets` (unidades); `GameManager.IsDirectAttackAvailable` nunca é chamado, então a célula vazia do adversário não vira alvo. O Core aceita `AttackCommand` com alvo vazio na coluna do atacante (`CombatResolver.ResolveAttack`).
+  - 2026-12-16 (correção, não commitada): (F6) `GameScene` trata `CardAttackedEvent` e re-renderiza atacante e alvo sobreviventes (Poder e escurecimento). (Ataque direto) com `IsDirectAttackAvailable`, a célula da vanguarda adversária na coluna do atacante vira alvo clicável. (F5, decisão do Game Designer) unidade atordoada ou que já atacou mostra seus alvos com o destaque informativo `AttackPreview`; clicar nele não envia ataque. Evidência: `e2e/playtest_fixes.tscn` — com o tratamento de `CardAttackedEvent` revertido, falha exatamente como no playtest (rótulo 4 = Poder base, Core 2); com a correção, aprovado. `e2e/stun_flow.tscn` atualizado e aprovado.
+- Critérios de aceitação: REG-004 e REG-008 manuais, incluindo ataque direto; HP/Poder atualizados após o ataque; confirmação do Game Designer.
+- Resolução: —
+
+### KI-007 — Prévia de fusão inválida exibia resultado vazio (BUG-PT-002)
+- Classificação: bug
+- Severidade: cosmético
+- Status: Validado — Game Designer, validação manual de 2026-12-03 (representação de fusão inválida com ✕)
+- Versão afetada: v0.1.0-alpha, antes de 7ff266f
+- Detectado em: etapa 08C — playtest humano
+- Descrição: Prévia de fusão incompatível exibia slot de resultado vazio. Esperado: indicação de resultado inválido (DEC-UI-006).
+- Passos de reprodução: Selecionar dois materiais incompatíveis → prévia.
+- Evidência: commit 7ff266f (placeholder ✕); não validado manualmente.
+- Referência de regra: DEC-UI-006.
+- Histórico de correções:
+  - 7ff266f (2026-12-02): `FusionPreview.PopulateInvalidResult`.
+- Critérios de aceitação: prévia incompatível exibe placeholder vermelho com ✕ e confirmação desabilitada; confirmação do Game Designer.
+- Resolução: —
+
+### KI-008 — Fusão mão+mão sempre na posição mais à esquerda (BUG-PT-006)
+- Classificação: bug
+- Severidade: moderado
+- Status: Aguardando validação manual — escolha de destino pelo jogador aprovada na validação de 2026-12-03; "prévia antes da escolha" (DEC-UI-009) aplicada em 2026-12-16 (ver KI-005)
+- Versão afetada: v0.1.0-alpha, antes de 7ff266f
+- Detectado em: etapa 08C — playtest humano
+- Descrição: Resultado de fusão mão+mão era colocado automaticamente na posição livre mais à esquerda. Esperado: jogador escolhe a célula vazia da retaguarda (UI_INTERACTIONS §4C).
+- Passos de reprodução: Fundir duas cartas da mão com várias posições livres na retaguarda.
+- Evidência: commit 7ff266f; não validado manualmente. A correção introduziu a inversão destino→prévia registrada em KI-005.
+- Referência de regra: UI_INTERACTIONS §4C; DEC-UI-009.
+- Histórico de correções:
+  - 7ff266f (2026-12-02): modo `FusionAwaitDestination`.
+- Critérios de aceitação: destino escolhido pelo jogador respeitado, com prévia exibida antes da escolha (DEC-UI-009); confirmação do Game Designer.
+- Resolução: —
+
+### KI-009 — Dano de habilidade não destrói unidades com Poder ≤ 0
+- Classificação: bug
+- Severidade: crítico
+- Status: Aguardando validação manual — correção aplicada no Core em 2026-12-16 (não commitada); testes unitários aprovados
+- Versão afetada: v0.1.0-alpha, commit 7ff266f
+- Detectado em: revisão de código de `AbilityResolver.BeforeDestroy` (2026-12-16)
+- Descrição: A destruição só é verificada em `CombatResolver.ExecuteUnitAttack`. `AbilityResolver.ApplyAbilityDamage` apenas incrementa `AccumulatedDamage`, sem verificar Poder ≤ 0. Unidades atingidas por Sopro da Morte, Chamas Abissais ou Drenagem Vital permanecem no tabuleiro com Poder 0; BeforeDestroy, OnDestroyed e OnKill não são ativados. Esperado: destruição em Poder ≤ 0 salvo Regenerar (GAME_RULES), com os gatilhos de DEC-ABL-012.
+- Passos de reprodução: Unidade inimiga de Poder 2 na mesma coluna; entrar com unidade "ability-dragon-zombie" (Sopro da Morte, dano 2 na coluna) e chamar `AbilityResolver.OnEnter`. Resultado: inimigo com `CurrentPower == 0`, ainda em `Board`, cemitério vazio.
+- Evidência: teste exploratório xUnit executado em 2026-12-16 (aprovado, confirmando o comportamento incorreto); removido após a verificação.
+- Referência de regra: GAME_RULES.md ("Destruição em poder <=0 salvo Regenerar"); DEC-ABL-012.
+- Histórico de correções: —
+- Critérios de aceitação: testes do Core cobrindo destruição por habilidade automática e com escolha, prevenção por Regenerar, OnDestroyed e OnKill.
+- Histórico de correções:
+  - 2026-12-16 (não commitada): `AbilityResolver.ResolveAbilityDestruction` chamado após o dano de Sopro da Morte, Chamas Abissais e Drenagem Vital. Testes: `AbilityDamage_ReducingPowerToZero_DestroysUnit`, `AbilityDamage_LethalOnRegenerar_IsPrevented`, `AbilityDamage_AreaKills_OnDestroyedResolveFrontBeforeBack_ChoicesQueued`, `ChamasAbissais_Kill_DestructionResolvesBeforeDiscard`, `DrenagemVital_KillingMaldicaoEterna_StunChoiceResolvesBeforeAllyChoice`.
+  - Limitação: OnKill por dano de habilidade está implementado, mas hoje nenhuma carta reúne habilidade de dano e OnKill (uma habilidade por carta); sem teste com dados reais.
+- Resolução: —
+
+### KI-010 — Escolha pendente de gatilho sobrescreve outra escolha pendente
+- Classificação: bug
+- Severidade: crítico
+- Status: Aguardando validação manual — correção aplicada no Core em 2026-12-16 (não commitada); testes unitários aprovados
+- Versão afetada: v0.1.0-alpha, commit 7ff266f
+- Detectado em: análise para KI-009 (2026-12-16)
+- Descrição: `GameState.PendingChoice` comportava uma única escolha e cada gatilho a sobrescrevia. Em combate, OnKill com escolha (Sopro Vital) apagava a escolha de OnDestroyed (Maldição Eterna), violando DEC-ABL-007 ("ordem preservada durante escolhas pendentes"). Esperado: as duas escolhas resolvidas em ordem.
+- Passos de reprodução: atacante "ability-dragon-fairy" (Poder 7) ataca defensor "ability-mage-zombie" (Poder 2) com aliado ferido em campo; após o ataque só resta a escolha de cura do Sopro Vital.
+- Evidência: teste `Combat_OnKillChoice_DoesNotOverwrite_OnDestroyedChoice`.
+- Referência de regra: DEC-ABL-006, DEC-ABL-007, DEC-ABL-013.
+- Histórico de correções:
+  - 2026-12-16 (não commitada): fila `GameState.QueuedChoices`; escolhas criadas via `AbilityResolver.OfferChoice`; `ResolveSelection` promove a próxima escolha revalidando alvos. Testes: `Combat_OnKillChoice_DoesNotOverwrite_OnDestroyedChoice`, `QueuedChoice_WithRemovedTarget_IsReducedToRemainingTargets`, `QueuedChoice_WithNoTargetsLeft_RunsWithoutTargets_AndDoesNotBlock`.
+  - Impacto na UI: escolhas do jogador não ativo (ex.: Maldição Eterna do defensor) passam a aparecer em sequência; o fluxo Hot Seat para elas segue adiado (DEC-UI-011).
+- Resolução: —
+
+### KI-011 — Detalhes de unidade inimiga não são exibidos ao clicar
+- Classificação: bug
+- Severidade: moderado
+- Status: Aguardando validação manual — correção aplicada em 2026-12-16 (não commitada); E2E headless aprovado
+- Versão afetada: v0.1.0-alpha, commit 7ff266f
+- Detectado em: playtest humano de 2026-12-16
+- Descrição: Clicar em uma unidade inimiga no tabuleiro não mostra o painel de detalhes; só unidades próprias e cartas da mão o exibem. Causa (leitura): `SelectionController.TrySelectBoardCard` retorna cedo quando `pos.Player != state.CurrentPlayer`, sem disparar `SelectionChanged`. Esperado: UI_INTERACTIONS §2 (clicar em "unidade do tabuleiro" exibe o DetailPanel) e §13 (unidades no tabuleiro são informação pública). Cartas na mão do adversário continuam ocultas.
+- Passos de reprodução: com unidade inimiga em campo e nada selecionado, clicar nela; o painel lateral não aparece.
+- Evidência: relato do Game Designer; leitura de código.
+- Referência de regra: UI_INTERACTIONS §2, §13; DEC-UI-005.
+- Histórico de correções:
+  - 2026-12-16 (não commitada): `SelectionController.TrySelectBoardCard` exibe os detalhes da unidade inimiga (célula marcada, sem modo de ação). Evidência: `e2e/playtest_fixes.tscn` (cenário KI-011).
+- Critérios de aceitação: clicar em unidade inimiga exibe seus detalhes sem oferecer ações; confirmação do Game Designer.
+- Resolução: —
+
+---
+
 ## Histórico resolvido
 
 *(Nenhum registrado.)*

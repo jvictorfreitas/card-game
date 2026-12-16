@@ -1,47 +1,57 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://ojwqeg1wfa77"]
 
-[ext_resource type="Script" path="res://scripts/MainMenu.cs" id="1_"]
+[ext_resource type="Script" uid="uid://8qtkx4jjfo1i" path="res://scripts/MainMenu.cs" id="1_"]
 
-[node name="MainMenu" type="CanvasLayer"]
+[node name="MainMenu" type="CanvasLayer" unique_id=976354936]
 script = ExtResource("1_")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1257300536]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.0392157, 0.0392157, 0.0705882, 1)
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=674281310]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 3.0
+offset_right = 3.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=2051242739]
+layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 theme_override_constants/separation = 24
 
-[node name="TitleLabel" type="Label" parent="CenterContainer/VBoxContainer"]
+[node name="TitleLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=1487430995]
 custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
 text = "Card Game"
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 48
 
-[node name="SubtitleLabel" type="Label" parent="CenterContainer/VBoxContainer"]
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=571118420]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.596078, 0.596078, 0.721569, 1)
+theme_override_font_sizes/font_size = 16
 text = "Dark Fantasy Card Game — MVP"
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.596078, 0.596078, 0.721569, 1)
 
-[node name="Spacer" type="Control" parent="CenterContainer/VBoxContainer"]
+[node name="Spacer" type="Control" parent="CenterContainer/VBoxContainer" unique_id=580531737]
 custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
 
-[node name="StartButton" type="Button" parent="CenterContainer/VBoxContainer"]
+[node name="StartButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=634690261]
 custom_minimum_size = Vector2(240, 48)
+layout_mode = 2
 text = "Iniciar Partida"
 
-[node name="QuitButton" type="Button" parent="CenterContainer/VBoxContainer"]
+[node name="QuitButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1539214984]
 custom_minimum_size = Vector2(240, 48)
+layout_mode = 2
 text = "Sair"
 
 [connection signal="pressed" from="CenterContainer/VBoxContainer/StartButton" to="." method="_OnStartButtonPressed"]

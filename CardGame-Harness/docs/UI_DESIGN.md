@@ -123,14 +123,14 @@ GameScene (Node)
   ├─ GameEndPanel (oculto por padrão)
   │
   ├─ TopArea (VBoxContainer)
-  │    ├─ OpponentHUD (HP, nome, cartas na mão ocultas)
+  │    ├─ OpponentHUD (HP, nome, "Deck: N cartas", cartas na mão ocultas)
   │    └─ BattleLog (ScrollContainer com entradas de texto)
   │
   ├─ BoardArea (GridContainer 5×4 — 2 linhas por jogador)
   │    └─ BoardCell × 20 (cada um pode conter um CardView)
   │
   ├─ BottomArea (VBoxContainer)
-  │    ├─ ActivePlayerHUD (HP, nome, ações disponíveis)
+  │    ├─ ActivePlayerHUD (HP, nome, "Deck: N cartas", ações disponíveis)
   │    ├─ HandArea (HBoxContainer com CardView)
   │    └─ ActionPanel (botões: Fundir, Encerrar Turno, Cancelar)
   │
@@ -180,7 +180,7 @@ GameEndPanel (Panel)
 |---|---|---|
 | `CardView` | `scenes/components/CardView.tscn` | Carta em qualquer contexto |
 | `BoardCell` | `scenes/components/BoardCell.tscn` | Célula do tabuleiro |
-| `PlayerHUD` | `scenes/components/PlayerHUD.tscn` | HP, nome, contagem de mão |
+| `PlayerHUD` | `scenes/components/PlayerHUD.tscn` | HP, nome, cartas restantes no deck (ambos os jogadores; contagem pública), contagem de mão |
 | `BattleLog` | `scenes/components/BattleLog.tscn` | Registro de acontecimentos |
 | `ActionPanel` | `scenes/components/ActionPanel.tscn` | Botões de ação contextual |
 | `DetailPanel` | `scenes/components/DetailPanel.tscn` | Detalhes da carta selecionada |
@@ -217,6 +217,7 @@ Representação visual provisória: retângulo colorido com texto. Sem arte indi
 | Material de fusão | Borda `color_border_material`, ícone de fusão |
 | Destino válido | Borda `color_border_valid` pulsante |
 | Alvo inimigo | Borda `color_border_enemy` pulsante |
+| Alvo inimigo informativo | Borda `color_border_enemy` fina (1 px): alvos de unidade atordoada ou que já atacou; não clicável para ataque |
 | Alvo de habilidade | Borda `color_border_valid` ou `color_border_enemy` conforme tipo |
 | Atordoado | Sobreposição semi-transparente `color_state_stunned` |
 | Sem ação disponível | Fundo escurecido, `color_text_muted` nos stats |

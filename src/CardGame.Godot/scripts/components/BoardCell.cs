@@ -68,6 +68,7 @@ public partial class BoardCell : Panel
         {
             CellHighlight.ValidDestination => (UITheme.BorderValid,    2),
             CellHighlight.EnemyTarget      => (UITheme.BorderEnemy,    2),
+            CellHighlight.AttackPreview    => (UITheme.BorderEnemy,    1),
             CellHighlight.Selected         => (UITheme.BorderSelected, 2),
             CellHighlight.FusionMaterial   => (UITheme.BorderMaterial, 2),
             CellHighlight.PendingTarget    => (UITheme.TextPower,      2),
@@ -80,7 +81,11 @@ public partial class BoardCell : Panel
     public override void _GuiInput(InputEvent @event)
     {
         if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+        {
+            UI.InteractionTrace.Input("BoardCell",
+                $"{Name} pos={UI.InteractionTrace.Pos(DomainPos)} highlight={CurrentHighlight} occupied={_cardView != null}");
             EmitSignal(SignalName.CellClicked, this);
+        }
     }
 
     private void OnMouseEntered()
@@ -104,4 +109,9 @@ public partial class BoardCell : Panel
     }
 }
 
-public enum CellHighlight { None, ValidDestination, EnemyTarget, Selected, FusionMaterial, PendingTarget }
+/// <remarks>
+/// EnemyTarget: clickable attack target (unit or, for a direct attack, the empty enemy front cell).
+/// AttackPreview: informative only — targets of a unit that cannot attack now (stunned or already
+/// attacked); clicking it never sends an attack.
+/// </remarks>
+public enum CellHighlight { None, ValidDestination, EnemyTarget, AttackPreview, Selected, FusionMaterial, PendingTarget }

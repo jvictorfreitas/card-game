@@ -25,6 +25,9 @@ text = "Jogador"
 [node name="HpLabel" type="Label" parent="MarginContainer/HBoxContainer"]
 text = "HP: 20/20"
 
+[node name="DeckLabel" type="Label" parent="MarginContainer/HBoxContainer"]
+text = "Deck: 0 cartas"
+
 [node name="HandLabel" type="Label" parent="MarginContainer/HBoxContainer"]
 size_flags_horizontal = 3
 horizontal_alignment = 1

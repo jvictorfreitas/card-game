@@ -42,6 +42,9 @@ public sealed class SelectionController
     private CardInstance?  _fusionMat2Card;
     private BoardPosition? _fusionMat2Pos; // null = material comes from hand
 
+    // Hand+hand fusion confirmed in the preview, waiting for the destination click (DEC-UI-009)
+    private FuseCommand? _pendingFusion;
+
     // Pending ability choice
     private PendingChoice?  _pendingChoice;
     private readonly List<Guid> _selectedTargets = new();
@@ -62,6 +65,15 @@ public sealed class SelectionController
     /// <summary>Raised when the selected card changes (or is cleared). Used to update DetailPanel.</summary>
     public event Action<CardInstance?>? SelectionChanged;
 
+    /// <summary>Raised when the hand+hand fusion destination is chosen. GameScene sends the command (Core revalidates).</summary>
+    public event Action<FuseCommand>? FusionDestinationChosen;
+
+    /// <summary>Step-by-step instruction for the current mode (null = none). Shown in the ActionPanel.</summary>
+    public event Action<string?>? InstructionChanged;
+
+    /// <summary>Hand card to mark (Selected / FusionMaterial), or null to clear the hand marks.</summary>
+    public event Action<CardInstance?, CardVisualState>? HandCardMarked;
+
     // ── Constructor ───────────────────────────────────────────────────────────
 
     public SelectionController(BoardCell[] cells) => _cells = cells;
@@ -69,11 +81,73 @@ public sealed class SelectionController
     public bool IsIdle => _mode == Mode.Idle;
     public bool IsInPendingChoiceMode => _mode == Mode.PendingChoice;
 
-    // ── Entry points ──────────────────────────────────────────────────────────
+    // ── Public entry points (traced wrappers — F1 instrumentation, behavior-neutral) ──
 
     /// <summary>Called when a hand card is clicked.</summary>
-    public void OnHandCardClicked(CardInstance card)
+    public void OnHandCardClicked(CardInstance card) =>
+        Traced($"HandClick card={InteractionTrace.Id(card.InstanceId)}", () => OnHandCardClickedImpl(card));
+
+    /// <summary>Called when a board cell is clicked.</summary>
+    public void OnCellClicked(BoardCell cell) =>
+        Traced($"CellClick pos={InteractionTrace.Pos(cell.DomainPos)} highlight={cell.CurrentHighlight}",
+               () => OnCellClickedImpl(cell));
+
+    /// <summary>Resets to Idle and clears all cell highlights. Blocked while pending choice has valid targets.</summary>
+    public void Cancel() => Traced("Cancel", CancelImpl);
+
+    /// <summary>Enters fusion material selection mode (DEC-UI-008).</summary>
+    public void BeginFusion() => Traced("BeginFusion", BeginFusionImpl);
+
+    /// <summary>Enters pending-choice mode and highlights valid targets.</summary>
+    public void BeginPendingChoice(PendingChoice choice) =>
+        Traced($"BeginPendingChoice ability={choice.AbilityId}", () => BeginPendingChoiceImpl(choice));
+
+    /// <summary>Sends the pending target command. Called when the player clicks "Confirmar Seleção".</summary>
+    public void CommitPendingChoice() => Traced("CommitPendingChoice", CommitPendingChoiceImpl);
+
+    /// <summary>After a hand+hand preview is confirmed: player picks the back-row destination (DEC-UI-009).</summary>
+    public void BeginFusionDestination(FuseCommand previewed) =>
+        Traced("BeginFusionDestination", () => BeginFusionDestinationImpl(previewed));
+
+    private void Traced(string operation, Action body)
     {
+        if (!InteractionTrace.Enabled)
+        {
+            body();
+            return;
+        }
+
+        var before = _mode;
+        try
+        {
+            body();
+        }
+        finally
+        {
+            InteractionTrace.Mode(operation, before.ToString(), _mode.ToString(), DescribeSelection());
+        }
+    }
+
+    private string DescribeSelection()
+    {
+        var state = GameManager.Instance.State;
+        return $"turn={state.TurnNumber} active={state.CurrentPlayer} " +
+               $"hand={(_selectedHandCard is null ? "-" : InteractionTrace.Id(_selectedHandCard.InstanceId))} " +
+               $"board={(_selectedBoardPos is null ? "-" : InteractionTrace.Pos(_selectedBoardPos))} " +
+               $"m1={(_fusionMat1Card is null ? "-" : InteractionTrace.Id(_fusionMat1Card.InstanceId) + "@" + InteractionTrace.Pos(_fusionMat1Pos))} " +
+               $"m2={(_fusionMat2Card is null ? "-" : InteractionTrace.Id(_fusionMat2Card.InstanceId) + "@" + InteractionTrace.Pos(_fusionMat2Pos))} " +
+               $"pendingTargets={_selectedTargets.Count}/{_pendingChoice?.RequiredCount.ToString() ?? "-"}";
+    }
+
+    // ── Implementations ──────────────────────────────────────────────────────
+
+    /// <summary>Called when a hand card is clicked.</summary>
+    private void OnHandCardClickedImpl(CardInstance card)
+    {
+        // P2 (KI-004 C2): a mandatory pending choice owns the interaction (DEC-ABL-003).
+        // Hand clicks must not leave PendingChoice mode nor clear its target highlights.
+        if (_mode == Mode.PendingChoice) return;
+
         ClearHighlights();
 
         switch (_mode)
@@ -83,6 +157,8 @@ public sealed class SelectionController
                 _fusionMat1Pos  = null; // from hand
                 _mode = Mode.FusionAwaitSecond;
                 HighlightFusionCandidates();
+                HandCardMarked?.Invoke(card, CardVisualState.FusionMaterial);
+                InstructionChanged?.Invoke("Fusão: escolha o 2º material (mão ou campo).");
                 break;
 
             case Mode.FusionAwaitSecond:
@@ -101,7 +177,13 @@ public sealed class SelectionController
                 // Second click on same card → deselect
                 _mode = Mode.Idle;
                 _selectedHandCard = null;
+                HandCardMarked?.Invoke(null, CardVisualState.Normal);
                 SelectionChanged?.Invoke(null);
+                break;
+
+            case Mode.FusionAwaitDestination:
+                // Destination step: hand clicks are ignored (cancel with "Cancelar")
+                HighlightFusionDestinations();
                 break;
 
             default:
@@ -110,13 +192,15 @@ public sealed class SelectionController
                 var destinations = GameManager.Instance.GetValidSummonPositions();
                 foreach (var pos in destinations)
                     SetHighlightAt(pos, CellHighlight.ValidDestination);
+                HandCardMarked?.Invoke(card, CardVisualState.Selected);
+                InstructionChanged?.Invoke(null);
                 SelectionChanged?.Invoke(card);
                 break;
         }
     }
 
     /// <summary>Called when a board cell is clicked.</summary>
-    public void OnCellClicked(BoardCell cell)
+    private void OnCellClickedImpl(BoardCell cell)
     {
         if (cell.DomainPos is not { } clickedPos) return;
 
@@ -153,7 +237,7 @@ public sealed class SelectionController
     }
 
     /// <summary>Resets to Idle and clears all cell highlights. Blocked while pending choice has valid targets.</summary>
-    public void Cancel()
+    private void CancelImpl()
     {
         // DEC-ABL-003: cannot cancel out of a pending choice that has valid targets
         if (_mode == Mode.PendingChoice && (_pendingChoice?.ValidTargets.Count ?? 0) > 0)
@@ -166,15 +250,18 @@ public sealed class SelectionController
         _fusionMat1Pos    = null;
         _fusionMat2Card   = null;
         _fusionMat2Pos    = null;
+        _pendingFusion    = null;
         _pendingChoice    = null;
         _selectedTargets.Clear();
         ClearHighlights();
+        HandCardMarked?.Invoke(null, CardVisualState.Normal);
+        InstructionChanged?.Invoke(null);
         SelectionChanged?.Invoke(null);
     }
 
     /// <summary>Enters fusion material selection mode. No-op if a pending choice is active.
     /// If a card is already selected, it becomes the first fusion material (DEC-UI-008).</summary>
-    public void BeginFusion()
+    private void BeginFusionImpl()
     {
         if (_mode == Mode.PendingChoice && (_pendingChoice?.ValidTargets.Count ?? 0) > 0)
             return;
@@ -189,6 +276,8 @@ public sealed class SelectionController
                 _mode = Mode.FusionAwaitSecond;
                 ClearHighlights();
                 HighlightFusionCandidates();
+                HandCardMarked?.Invoke(_fusionMat1Card, CardVisualState.FusionMaterial);
+                InstructionChanged?.Invoke("Fusão: escolha o 2º material (mão ou campo).");
                 break;
 
             case Mode.BoardCardSelected when _selectedBoardPos.HasValue:
@@ -201,18 +290,20 @@ public sealed class SelectionController
                 HighlightFusionCandidates();
                 if (_fusionMat1Pos.HasValue)
                     SetHighlightAt(_fusionMat1Pos.Value, CellHighlight.Selected);
+                InstructionChanged?.Invoke("Fusão: escolha o 2º material (mão ou campo).");
                 break;
 
             default:
                 Cancel();
                 _mode = Mode.FusionFirstMaterial;
                 HighlightFusionCandidates();
+                InstructionChanged?.Invoke("Fusão: escolha o 1º material (mão ou campo).");
                 break;
         }
     }
 
     /// <summary>Enters pending-choice mode and highlights valid targets as PendingTarget.</summary>
-    public void BeginPendingChoice(PendingChoice choice)
+    private void BeginPendingChoiceImpl(PendingChoice choice)
     {
         // Don't use Cancel() here — that would be blocked if already in PendingChoice
         _mode             = Mode.PendingChoice;
@@ -253,7 +344,20 @@ public sealed class SelectionController
         var state = GameManager.Instance.State;
         var card = state.Board.GetAt(pos);
 
-        if (card is null || pos.Player != state.CurrentPlayer) return;
+        if (card is null)
+        {
+            ClearSelection();
+            return;
+        }
+
+        if (pos.Player != state.CurrentPlayer)
+        {
+            // KI-011: enemy units are public (UI_INTERACTIONS §2, §13) — show details, offer no actions.
+            ClearSelection();
+            cell.SetHighlight(CellHighlight.Selected);
+            SelectionChanged?.Invoke(card);
+            return;
+        }
 
         ClearHighlights();
         cell.SetHighlight(CellHighlight.Selected);
@@ -263,10 +367,30 @@ public sealed class SelectionController
         foreach (var dest in GameManager.Instance.GetValidMoveDestinations(pos))
             SetHighlightAt(dest, CellHighlight.ValidDestination);
 
+        // Targets are always shown for planning; they are clickable only when the unit can attack now.
+        // Stunned / already-attacked units get the informative AttackPreview (never sends a command).
+        var attackHighlight = card.CanAttack && !card.IsStunned
+            ? CellHighlight.EnemyTarget
+            : CellHighlight.AttackPreview;
+
         foreach (var target in GameManager.Instance.GetValidAttackTargets(pos))
-            SetHighlightAt(target, CellHighlight.EnemyTarget);
+            SetHighlightAt(target, attackHighlight);
+
+        // KI-006: direct attack — the empty enemy front cell in the attacker's column (UI_INTERACTIONS §7)
+        if (GameManager.Instance.IsDirectAttackAvailable(pos))
+            SetHighlightAt(DirectAttackCell(pos), attackHighlight);
 
         SelectionChanged?.Invoke(card);
+    }
+
+    private static BoardPosition DirectAttackCell(BoardPosition attackerPos) =>
+        new(attackerPos.Player == PlayerId.Player1 ? PlayerId.Player2 : PlayerId.Player1, 1, attackerPos.Column);
+
+    /// <summary>Clears an enemy-detail view or an empty-cell click without touching other modes.</summary>
+    private void ClearSelection()
+    {
+        ClearHighlights();
+        SelectionChanged?.Invoke(null);
     }
 
     // ── Mode: BoardCardSelected ───────────────────────────────────────────────
@@ -315,6 +439,7 @@ public sealed class SelectionController
         _mode = Mode.FusionAwaitSecond;
         HighlightFusionCandidates();
         cell.SetHighlight(CellHighlight.Selected);
+        InstructionChanged?.Invoke("Fusão: escolha o 2º material (mão ou campo).");
     }
 
     // ── Mode: FusionAwaitSecond ───────────────────────────────────────────────
@@ -357,28 +482,44 @@ public sealed class SelectionController
         }
         else
         {
-            // hand+hand: player must choose destination — enter FusionAwaitDestination
-            _fusionMat2Card = mat2Card;
-            _fusionMat2Pos  = null;
-            _mode = Mode.FusionAwaitDestination;
-            ClearHighlights();
-            foreach (var pos in GameManager.Instance.GetValidSummonPositions())
-                SetHighlightAt(pos, CellHighlight.ValidDestination);
+            // hand+hand (DEC-UI-009): preview first, validated with the first free back-row
+            // position (columns 0 → 4). With no free position the preview shows the fusion as
+            // invalid (Core: target occupied). The destination is chosen after "Confirmar Fusão".
+            var free   = GameManager.Instance.GetValidSummonPositions();
+            var target = free.Count > 0 ? free[0] : new BoardPosition(state.CurrentPlayer, 0, 0);
+            var cmd    = new FuseCommand(state.CurrentPlayer, mat1, mat2, target);
+            Cancel();
+            FusionCommandReady?.Invoke(cmd);
         }
     }
 
-    // ── Mode: FusionAwaitDestination ──────────────────────────────────────────
+    // ── Mode: FusionAwaitDestination (hand+hand, after the preview) ──────────
+
+    private void BeginFusionDestinationImpl(FuseCommand previewed)
+    {
+        if (_mode == Mode.PendingChoice) return;
+
+        CancelImpl();
+        _pendingFusion = previewed;
+        _mode = Mode.FusionAwaitDestination;
+        HighlightFusionDestinations();
+        InstructionChanged?.Invoke("Fusão: clique no destino na retaguarda.");
+    }
+
+    private void HighlightFusionDestinations()
+    {
+        ClearHighlights();
+        foreach (var pos in GameManager.Instance.GetValidSummonPositions())
+            SetHighlightAt(pos, CellHighlight.ValidDestination);
+    }
 
     private void HandleFusionDestinationClicked(BoardCell cell, BoardPosition pos)
     {
-        if (cell.CurrentHighlight != CellHighlight.ValidDestination) return;
+        if (_pendingFusion is null || cell.CurrentHighlight != CellHighlight.ValidDestination) return;
 
-        var state = GameManager.Instance.State;
-        var mat1  = new FusionMaterial(_fusionMat1Card!.InstanceId, _fusionMat1Pos);
-        var mat2  = new FusionMaterial(_fusionMat2Card!.InstanceId, _fusionMat2Pos);
-        var cmd   = new FuseCommand(state.CurrentPlayer, mat1, mat2, pos);
+        var cmd = _pendingFusion with { Target = pos };
         Cancel();
-        FusionCommandReady?.Invoke(cmd);
+        FusionDestinationChosen?.Invoke(cmd);
     }
 
     // ── Mode: PendingChoice ───────────────────────────────────────────────────
@@ -386,10 +527,22 @@ public sealed class SelectionController
     private void HandlePendingChoiceClick(BoardCell cell, BoardPosition pos)
     {
         if (_pendingChoice is null) return;
-        if (cell.CurrentHighlight != CellHighlight.PendingTarget) return;
 
         var card = GameManager.Instance.State.Board.GetAt(pos);
         if (card is null) return;
+
+        // P3 (KI-004 C3): clicking an already selected target deselects it.
+        if (cell.CurrentHighlight == CellHighlight.Selected && _selectedTargets.Remove(card.InstanceId))
+        {
+            cell.SetHighlight(CellHighlight.PendingTarget);
+            PendingChoiceProgressChanged?.Invoke(_selectedTargets.Count, _pendingChoice.RequiredCount);
+            return;
+        }
+
+        if (cell.CurrentHighlight != CellHighlight.PendingTarget) return;
+
+        // P3 (KI-004 C3): never select more targets than the choice requires.
+        if (_selectedTargets.Count >= _pendingChoice.RequiredCount) return;
 
         _selectedTargets.Add(card.InstanceId);
         cell.SetHighlight(CellHighlight.Selected);
@@ -400,12 +553,14 @@ public sealed class SelectionController
     }
 
     /// <summary>Sends the pending target command. Called when the player clicks "Confirmar Seleção".</summary>
-    public void CommitPendingChoice()
+    private void CommitPendingChoiceImpl()
     {
         if (_mode != Mode.PendingChoice || _pendingChoice is null) return;
         if (_selectedTargets.Count < _pendingChoice.RequiredCount) return;
 
-        var cmd = new SelectTargetCommand(_pendingChoice.ActivePlayer, _selectedTargets.AsReadOnly());
+        // P1 (KI-004 C1): snapshot the targets. AsReadOnly() is a live view over _selectedTargets,
+        // which is cleared below — the Core would receive an empty selection and reject it.
+        var cmd = new SelectTargetCommand(_pendingChoice.ActivePlayer, _selectedTargets.ToArray());
         _mode          = Mode.Idle;
         _pendingChoice = null;
         _selectedTargets.Clear();

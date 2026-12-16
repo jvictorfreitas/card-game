@@ -1,0 +1,220 @@
+extends Node
+## Headless end-to-end regression for the 2026-12-16 playtest notes:
+##   KI-006 — Power re-rendered after combat (F6); direct attack on the empty enemy front cell;
+##            attack targets of stunned / already-attacked units shown as informative only.
+##   KI-011 — enemy unit details shown on click, without actions.
+##   KI-005 — hand+hand fusion: preview BEFORE the destination (DEC-UI-009), PT-BR invalid reasons.
+##   HUD    — "Deck: N cartas" for both players.
+##
+## Run (exit code 0 = pass, 1 = fail):
+##   godot --headless --path src/CardGame.Godot res://e2e/playtest_fixes.tscn
+##
+## Cell layout with P1 at the bottom: P2[0,c]=Cell_c, P2[1,c]=Cell_5+c, P1[1,c]=Cell_10+c, P1[0,c]=Cell_15+c.
+
+const P1 := 0
+const P2 := 1
+
+var helper: Node
+var gs: Control
+var failures: Array[String] = []
+
+# ── Assertions ────────────────────────────────────────────────────────────────
+
+func check(condition: bool, label: String) -> void:
+	print(("  [OK]   " if condition else "  [FAIL] ") + label)
+	if not condition:
+		failures.append(label)
+
+# ── Input helpers ─────────────────────────────────────────────────────────────
+
+func click_at(p: Vector2) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = pressed
+		ev.position = p
+		ev.global_position = p
+		get_viewport().push_input(ev, true)
+	for i in 3:
+		await get_tree().process_frame
+
+func cell(i: int) -> Control:
+	return gs.get_node("MainVBox/BoardHBox/BoardContainer/Cell_%d" % i)
+
+func click_cell(i: int) -> void:
+	await click_at(cell(i).get_global_rect().get_center())
+
+func click_hand(i: int) -> void:
+	await click_at(gs.get_node("MainVBox/HandAreaSlot").get_child(i).get_global_rect().get_center())
+
+func button(text: String) -> Button:
+	for b in gs.find_children("*", "Button", true, false):
+		if b.text == text and b.is_visible_in_tree():
+			return b
+	return null
+
+func click_button(text: String) -> bool:
+	var b := button(text)
+	if b == null or b.disabled:
+		return false
+	await click_at(b.get_global_rect().get_center())
+	return true
+
+func button_enabled(text: String) -> bool:
+	var b := button(text)
+	return b != null and not b.disabled
+
+func visible_label(text: String) -> bool:
+	for l in gs.find_children("*", "Label", true, false):
+		if l.text == text and l.is_visible_in_tree():
+			return true
+	return false
+
+func feedback() -> String:
+	return gs.find_children("FeedbackLabel", "", true, false)[0].text
+
+func power_label(i: int) -> String:
+	var labels := cell(i).find_children("PowerLabel", "", true, false)
+	return labels[0].text if labels.size() > 0 else ""
+
+func highlights(name: String) -> int:
+	return helper.CountHighlights(gs, name)
+
+func hud_deck(slot: String) -> String:
+	return gs.get_node("MainVBox/%s" % slot).find_children("DeckLabel", "", true, false)[0].text
+
+# ── Scene lifecycle ───────────────────────────────────────────────────────────
+
+func start_scene(setup: String) -> void:
+	if gs != null:
+		gs.queue_free()
+		await get_tree().process_frame
+	get_node("/root/GameManager").StartNewGame()
+	print("E2E setup: ", helper.call(setup))
+	gs = load("res://scenes/GameScene.tscn").instantiate()
+	get_tree().root.add_child(gs)
+	for i in 5:
+		await get_tree().process_frame
+
+# ── Scenarios ─────────────────────────────────────────────────────────────────
+
+func scenario_combat_updates_power() -> void:
+	print("E2E scenario: KI-006 F6 — Power re-rendered after combat")
+	await start_scene("SetupCombatLanes")
+
+	# Lane 1: Advanced attacker survives, Base defender dies
+	await click_cell(11)
+	check(highlights("EnemyTarget") == 1, "lane 1: one attack target")
+	await click_cell(6)
+	check(not helper.IsOccupied(P2, 1, 1), "lane 1: defender destroyed")
+	check(helper.IsOccupied(P1, 1, 1), "lane 1: attacker survived")
+	check(power_label(11) == str(helper.CurrentPower(P1, 1, 1)),
+		"lane 1: attacker Power label (%s) matches Core (%d)" % [power_label(11), helper.CurrentPower(P1, 1, 1)])
+
+	# Lane 2: Base attacker dies, Advanced defender survives damaged
+	await click_cell(13)
+	await click_cell(8)
+	check(not helper.IsOccupied(P1, 1, 3), "lane 2: attacker destroyed by retaliation")
+	check(helper.IsOccupied(P2, 1, 3), "lane 2: defender survived")
+	check(power_label(8) == str(helper.CurrentPower(P2, 1, 3)),
+		"lane 2: defender Power label (%s) matches Core (%d)" % [power_label(8), helper.CurrentPower(P2, 1, 3)])
+
+	# Already attacked: targets stay visible for planning but are not clickable
+	await click_cell(11)
+	check(highlights("EnemyTarget") == 0, "attacked unit: no clickable attack target")
+
+func scenario_direct_attack_and_stunned() -> void:
+	print("E2E scenario: KI-006 — direct attack; stunned unit targets informative only")
+	await start_scene("SetupDirectAndStunned")
+
+	# Stunned unit: target shown as AttackPreview; clicking it must not attack
+	await click_cell(14)
+	check(highlights("AttackPreview") >= 1 and highlights("EnemyTarget") == 0,
+		"stunned unit: targets shown as informative only")
+	await click_cell(9)
+	check(helper.AccumulatedDamage(P2, 1, 4) == 0 and helper.CanAttack(P1, 1, 4),
+		"stunned unit: clicking the preview target does not attack")
+	await click_button("Cancelar")
+
+	# Direct attack from P1[1,0]: empty enemy column 0 → enemy front cell P2[1,0] = Cell_5
+	var hp_before: int = helper.LifePoints(P2)
+	await click_cell(10)
+	check(cell(5).CurrentHighlight == 2, "direct attack: empty enemy front cell highlighted as target")
+	await click_cell(5)
+	check(helper.LifePoints(P2) < hp_before,
+		"direct attack: enemy HP %d -> %d" % [hp_before, helper.LifePoints(P2)])
+	check(not helper.CanAttack(P1, 1, 0), "direct attack consumed the unit's attack")
+	check(visible_label("HP: %d/20" % helper.LifePoints(P2)), "opponent HUD shows the new HP")
+
+func scenario_enemy_details() -> void:
+	print("E2E scenario: KI-011 — enemy unit details")
+	await start_scene("SetupDirectAndStunned")
+	await click_cell(9)              # enemy P2[1,4]
+	check(helper.DetailsName(gs) == helper.CardName(P2, 1, 4) and helper.DetailsName(gs) != "",
+		"details panel shows the enemy unit")
+	check(highlights("ValidDestination") == 0 and highlights("EnemyTarget") == 0,
+		"enemy unit offers no actions")
+	await click_cell(10)             # own unit afterwards still works
+	check(highlights("EnemyTarget") == 1, "own unit selectable after viewing an enemy")
+
+func scenario_hand_hand_fusion() -> void:
+	print("E2E scenario: KI-005 / DEC-UI-009 — hand+hand fusion, preview before destination")
+	await start_scene("SetupHandHandFusion")
+
+	await click_hand(0)
+	check(await click_button("Fundir"), "Fundir clicked with a hand card selected")
+	check(feedback().begins_with("Fusão: escolha o 2º material"), "instruction: choose the 2nd material")
+	await click_hand(1)
+	check(button_enabled("Confirmar Fusão"), "preview shown right after the 2nd material (confirm enabled)")
+	check(highlights("ValidDestination") == 0, "no destination asked before the preview")
+	check(visible_label("Após confirmar, clique no destino na retaguarda."), "preview explains the next step")
+
+	check(await click_button("Confirmar Fusão"), "preview confirmed")
+	check(highlights("ValidDestination") == 4, "free back-row cells offered as destinations")
+	check(feedback() == "Fusão: clique no destino na retaguarda.", "instruction: pick the destination")
+	await click_cell(18)             # P1[0,3]
+	check(helper.IsOccupied(P1, 0, 3), "fusion result placed at the chosen destination P1[0,3]")
+	check(not helper.IsOccupied(P1, 0, 1), "provisional preview destination P1[0,1] not used")
+	check(helper.HandCount(P1) == 0, "both hand materials consumed")
+
+	print("E2E scenario: KI-005 — back row full / incompatible materials (PT-BR reasons)")
+	await start_scene("SetupHandHandFusionBackRowFull")
+	await click_button("Fundir")
+	await click_hand(0)
+	await click_hand(1)
+	check(not button_enabled("Confirmar Fusão") and visible_label("Não há posição livre na retaguarda."),
+		"back row full: preview invalid with PT-BR reason")
+	await click_button("Cancelar")
+
+	await start_scene("SetupMageBase")  # hand: Mago Base + Guerreiro Base
+	await click_button("Fundir")
+	await click_hand(0)
+	await click_hand(1)
+	check(not button_enabled("Confirmar Fusão") and visible_label("Base + Base exige o mesmo arquétipo."),
+		"incompatible: preview invalid with PT-BR reason")
+
+func scenario_deck_count() -> void:
+	print("E2E scenario: HUD deck count")
+	await start_scene("SetupMageBase")
+	check(hud_deck("ActiveHUDSlot") == "Deck: %d cartas" % helper.DeckCount(P1), "active HUD: " + hud_deck("ActiveHUDSlot"))
+	check(hud_deck("OpponentHUDSlot") == "Deck: %d cartas" % helper.DeckCount(P2), "opponent HUD: " + hud_deck("OpponentHUDSlot"))
+
+# ── Entry point ───────────────────────────────────────────────────────────────
+
+func _ready() -> void:
+	await get_tree().process_frame
+	helper = load("res://e2e/E2EScenario.cs").new()
+	add_child(helper)
+
+	await scenario_combat_updates_power()
+	await scenario_direct_attack_and_stunned()
+	await scenario_enemy_details()
+	await scenario_hand_hand_fusion()
+	await scenario_deck_count()
+
+	if failures.is_empty():
+		print("E2E PASS playtest_fixes")
+		get_tree().quit(0)
+	else:
+		print("E2E FAIL playtest_fixes (%d): %s" % [failures.size(), ", ".join(failures)])
+		get_tree().quit(1)

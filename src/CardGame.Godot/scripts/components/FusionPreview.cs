@@ -18,6 +18,7 @@ public partial class FusionPreview : Control
     private Control _mat2CardArea   = null!;
     private Control _resultCardArea = null!;
     private Label   _errorLabel     = null!;
+    private Label   _hintLabel      = null!;
     private Button  _confirmBtn     = null!;
     private Button  _cancelBtn      = null!;
 
@@ -99,6 +100,14 @@ public partial class FusionPreview : Control
         _errorLabel.Visible = false;
         vbox.AddChild(_errorLabel);
 
+        // Next-step hint (e.g. hand+hand: destination chosen after confirming — DEC-UI-009)
+        _hintLabel = new Label();
+        _hintLabel.HorizontalAlignment = HorizontalAlignment.Center;
+        _hintLabel.AddThemeFontSizeOverride("font_size", UITheme.FontSizeStat);
+        _hintLabel.AddThemeColorOverride("font_color", UITheme.TextSecondary);
+        _hintLabel.Visible = false;
+        vbox.AddChild(_hintLabel);
+
         // Buttons
         var btnBox = new HBoxContainer();
         btnBox.AddThemeConstantOverride("separation", 16);
@@ -121,9 +130,11 @@ public partial class FusionPreview : Control
     }
 
     /// <summary>Populates the overlay with the fusion preview and shows it.</summary>
-    public void Present(FuseCommand cmd, FusionValidation validation)
+    public void Present(FuseCommand cmd, FusionValidation validation, string? hint = null)
     {
         _pendingCmd = cmd;
+        _hintLabel.Text    = hint ?? "";
+        _hintLabel.Visible = hint != null && validation.IsValid;
 
         // Resolve instances from GameState when validation did not resolve them (e.g. early failure)
         var state = GameManager.Instance.State;
@@ -143,7 +154,7 @@ public partial class FusionPreview : Control
         else
         {
             PopulateInvalidResult(_resultCardArea);
-            _errorLabel.Text     = validation.Error ?? "Fusão inválida.";
+            _errorLabel.Text     = UI.FusionMessages.ToPortuguese(validation.Error);
             _errorLabel.Visible  = true;
             _confirmBtn.Disabled = true;
         }

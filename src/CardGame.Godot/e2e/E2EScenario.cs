@@ -1,0 +1,203 @@
+using Godot;
+using CardGame.Core.Domain;
+using CardGame.Core.Infrastructure;
+using CardGame.Core.Services;
+using CardGame.Godot.Components;
+
+namespace CardGame.Godot.E2E;
+
+/// <summary>
+/// Deterministic scenario setup and state queries for headless end-to-end regression runs
+/// (KI-004 / BUG-PT-004). Used only by res://e2e/*.tscn drivers; never referenced by game scenes.
+///
+/// Debug-only: every setup method refuses to run in release builds.
+/// Must be called after GameManager.StartNewGame() and BEFORE GameScene is added to the tree,
+/// so GameScene renders the prepared state and picks up any PendingChoice in _Ready.
+/// Exclude "e2e/*" from export presets when they are created.
+/// </summary>
+public partial class E2EScenario : Node
+{
+    private static readonly PlayerId P1 = PlayerId.Player1;
+    private static readonly PlayerId P2 = PlayerId.Player2;
+
+    // ── Setups ───────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// P1 active, turn 1. Hand: Mago Base + Guerreiro. Board: ally Guerreiro at P1[0,4];
+    /// enemy Guerreiro at P2[1,2].
+    /// </summary>
+    public string SetupMageBase()
+    {
+        var s = Reset();
+        var mage  = Hand(s, P1, Def(Faction.Order, CardLevel.Base, "ability-mage"));
+        Hand(s, P1, OrderWarrior());
+        Place(s, new BoardPosition(P1, 0, 4), OrderWarrior());
+        Place(s, new BoardPosition(P2, 1, 2), EnemyWarrior());
+        return $"mage={Short(mage)} hand={s.Player1.Hand.Count}";
+    }
+
+    /// <summary>
+    /// P1 active, turn 1. Legendary specialized Mage already on P1[0,2] with its OnEnter resolved
+    /// (PendingChoice for 2 targets). Enemies at P2[1,1], P2[1,2], P2[1,3]. Hand: Guerreiro.
+    /// </summary>
+    public string SetupMageLegendaryPending()
+    {
+        var s = Reset();
+        Hand(s, P1, OrderWarrior());
+        foreach (var col in new[] { 1, 2, 3 })
+            Place(s, new BoardPosition(P2, 1, col), EnemyWarrior());
+        var mage = Place(s, new BoardPosition(P1, 0, 2), Def(Faction.Order, CardLevel.Legendary, "ability-mage"));
+        new AbilityResolver(new SeededRng(1)).OnEnter(s, mage, new BoardPosition(P1, 0, 2));
+        return $"legendary={Short(mage)} pendingRequired={s.PendingChoice?.RequiredCount ?? 0}";
+    }
+
+    // ── Setups: playtest 2026-12-16 (KI-005, KI-006, KI-011, deck count) ────────
+
+    /// <summary>
+    /// P1 active. Combat lanes (all Warriors, Provocar): P1 Advanced at P1[1,1] vs P2 Base at P2[1,1]
+    /// (defender dies, attacker survives damaged); P1 Base at P1[1,3] vs P2 Advanced at P2[1,3]
+    /// (attacker dies, defender survives damaged).
+    /// </summary>
+    public string SetupCombatLanes()
+    {
+        var s = Reset();
+        Place(s, new BoardPosition(P1, 1, 1), Def(Faction.Order, CardLevel.Advanced, only: Archetype.Warrior));
+        Place(s, new BoardPosition(P2, 1, 1), EnemyWarrior());
+        Place(s, new BoardPosition(P1, 1, 3), OrderWarrior());
+        Place(s, new BoardPosition(P2, 1, 3), Def(Faction.Destruction, CardLevel.Advanced, only: Archetype.Warrior));
+        return "combat lanes ready";
+    }
+
+    /// <summary>
+    /// P1 active. P1 Warrior at P1[1,0] facing an empty enemy column 0 (direct attack available);
+    /// stunned P1 Warrior at P1[1,4] facing enemy Warrior at P2[1,4].
+    /// </summary>
+    public string SetupDirectAndStunned()
+    {
+        var s = Reset();
+        Place(s, new BoardPosition(P1, 1, 0), OrderWarrior());
+        var stunned = Place(s, new BoardPosition(P1, 1, 4), OrderWarrior());
+        stunned.IsStunned = true;
+        stunned.StunExpiresTurnNumber = s.TurnNumber + 2;
+        Place(s, new BoardPosition(P2, 1, 4), EnemyWarrior());
+        return "direct + stunned ready";
+    }
+
+    /// <summary>P1 active. Hand: two identical Order Warriors Base. P1[0,0] occupied (first free back-row column = 1).</summary>
+    public string SetupHandHandFusion()
+    {
+        var s = Reset();
+        Hand(s, P1, OrderWarrior());
+        Hand(s, P1, OrderWarrior());
+        Place(s, new BoardPosition(P1, 0, 0), Def(Faction.Order, CardLevel.Base, "ability-mage"));
+        return $"hand={s.Player1.Hand.Count}";
+    }
+
+    /// <summary>P1 active. Hand: two identical Order Warriors Base. P1 back row full.</summary>
+    public string SetupHandHandFusionBackRowFull()
+    {
+        var s = Reset();
+        Hand(s, P1, OrderWarrior());
+        Hand(s, P1, OrderWarrior());
+        for (var col = 0; col < 5; col++)
+            Place(s, new BoardPosition(P1, 0, col), Def(Faction.Order, CardLevel.Base, "ability-mage"));
+        return "back row full";
+    }
+
+    // ── Queries (read-only) ──────────────────────────────────────────────────
+
+    public int CurrentPower(int player, int row, int col) =>
+        State.Board.GetAt(new BoardPosition((PlayerId)player, row, col))?.CurrentPower ?? -1;
+
+    public int LifePoints(int player) => State.GetPlayer((PlayerId)player).LifePoints;
+
+    public int DeckCount(int player) => State.GetPlayer((PlayerId)player).Deck.Count;
+
+    public int HandCount(int player) => State.GetPlayer((PlayerId)player).Hand.Count;
+
+    public bool CanAttack(int player, int row, int col) =>
+        State.Board.GetAt(new BoardPosition((PlayerId)player, row, col))?.CanAttack ?? false;
+
+    /// <summary>Name shown in the CardDetailsPanel, or "" when the panel is hidden.</summary>
+    public string DetailsName(Node root)
+    {
+        var panel = root.FindChildren("*", nameof(Panel), true, false).OfType<CardDetailsPanel>().FirstOrDefault();
+        if (panel is null || !panel.Visible) return "";
+        return panel.FindChildren("*", nameof(Label), true, false).OfType<Label>().FirstOrDefault()?.Text ?? "";
+    }
+
+    public string CardName(int player, int row, int col) =>
+        State.Board.GetAt(new BoardPosition((PlayerId)player, row, col))?.Definition.Name ?? "";
+
+    public bool IsStunned(int player, int row, int col) =>
+        State.Board.GetAt(new BoardPosition((PlayerId)player, row, col))?.IsStunned ?? false;
+
+    public bool IsOccupied(int player, int row, int col) =>
+        !State.Board.IsEmpty(new BoardPosition((PlayerId)player, row, col));
+
+    public int AccumulatedDamage(int player, int row, int col) =>
+        State.Board.GetAt(new BoardPosition((PlayerId)player, row, col))?.AccumulatedDamage ?? -1;
+
+    public string PendingAbility() => State.PendingChoice?.AbilityId ?? "";
+
+    public int TurnNumber() => State.TurnNumber;
+
+    public int CurrentPlayer() => (int)State.CurrentPlayer;
+
+    /// <summary>Counts board cells under <paramref name="root"/> with the given CellHighlight name.</summary>
+    public int CountHighlights(Node root, string highlight)
+    {
+        var wanted = Enum.Parse<CellHighlight>(highlight);
+        return root.FindChildren("*", nameof(Panel), true, false)
+            .OfType<BoardCell>()
+            .Count(c => c.CurrentHighlight == wanted);
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+
+    private static GameState State => GameManager.Instance.State;
+
+    private static GameState Reset()
+    {
+        if (!OS.IsDebugBuild())
+            throw new InvalidOperationException("E2EScenario is debug-only.");
+
+        var s = State;
+        s.CurrentPlayer = P1;
+        s.Phase = TurnPhase.Action;
+        s.TurnNumber = 1;
+        s.PendingChoice = null;
+        s.Player1.SummonOrFuseActionAvailable = true;
+        s.Player1.Hand.Clear();
+        foreach (var player in new[] { P1, P2 })
+            foreach (var (pos, _) in s.Board.GetPlayerCards(player).ToList())
+                s.Board.Remove(pos);
+        return s;
+    }
+
+    private static CardDefinition Def(Faction faction, CardLevel level, string? abilityId = null, Archetype? only = null) =>
+        GameManager.Instance.Catalog.All.First(d => d.Faction == faction && d.Level == level
+            && (abilityId is null || d.AbilityId == abilityId)
+            && (only is null || d.Archetypes.SequenceEqual(new[] { only.Value })));
+
+    private static CardDefinition OrderWarrior() => Def(Faction.Order, CardLevel.Base, only: Archetype.Warrior);
+    private static CardDefinition EnemyWarrior() => Def(Faction.Destruction, CardLevel.Base, only: Archetype.Warrior);
+
+    private static CardInstance Hand(GameState s, PlayerId owner, CardDefinition def)
+    {
+        var card = CardInstance.Create(def, owner);
+        s.GetPlayer(owner).Hand.Add(card);
+        return card;
+    }
+
+    private static CardInstance Place(GameState s, BoardPosition pos, CardDefinition def)
+    {
+        var card = CardInstance.Create(def, pos.Player);
+        card.CanMove = true;
+        card.CanAttack = true;
+        s.Board.TryPlace(pos, card);
+        return card;
+    }
+
+    private static string Short(CardInstance c) => c.InstanceId.ToString("N")[..8];
+}

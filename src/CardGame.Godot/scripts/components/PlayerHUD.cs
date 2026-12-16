@@ -12,6 +12,7 @@ public partial class PlayerHUD : Panel
 {
     private Label _nameLabel   = null!;
     private Label _hpLabel     = null!;
+    private Label _deckLabel   = null!;
     private Label _handLabel   = null!;
     private Label _actionLabel = null!;
 
@@ -19,6 +20,7 @@ public partial class PlayerHUD : Panel
     {
         _nameLabel   = GetNode<Label>("MarginContainer/HBoxContainer/NameLabel");
         _hpLabel     = GetNode<Label>("MarginContainer/HBoxContainer/HpLabel");
+        _deckLabel   = GetNode<Label>("MarginContainer/HBoxContainer/DeckLabel");
         _handLabel   = GetNode<Label>("MarginContainer/HBoxContainer/HandLabel");
         _actionLabel = GetNode<Label>("MarginContainer/HBoxContainer/ActionLabel");
 
@@ -28,7 +30,7 @@ public partial class PlayerHUD : Panel
         style.BorderColor = UITheme.BorderDefault;
         AddThemeStyleboxOverride("panel", style);
 
-        foreach (var l in new[] { _nameLabel, _hpLabel, _handLabel, _actionLabel })
+        foreach (var l in new[] { _nameLabel, _hpLabel, _deckLabel, _handLabel, _actionLabel })
         {
             l.AddThemeColorOverride("font_color", UITheme.TextPrimary);
             l.AddThemeFontSizeOverride("font_size", UITheme.FontSizeHud);
@@ -44,6 +46,10 @@ public partial class PlayerHUD : Panel
         _hpLabel.Text = $"HP: {player.LifePoints}/{PlayerState.StartingLifePoints}";
         _hpLabel.AddThemeColorOverride("font_color",
             ratio >= 0.5f ? UITheme.TextHpOk : UITheme.TextHpLow);
+
+        // Cards left in the deck — public count for both players (UI_DESIGN §4.2)
+        int deck = player.Deck.Count;
+        _deckLabel.Text = $"Deck: {deck} {(deck == 1 ? "carta" : "cartas")}";
 
         if (isOpponent)
         {

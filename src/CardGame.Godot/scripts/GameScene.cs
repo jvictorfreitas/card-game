@@ -156,6 +156,13 @@ public partial class GameScene : Control
         _selection.SelectTargetCommandReady     += OnSelectTargetCommandReady;
         _selection.PendingChoiceProgressChanged += (s, r) => _pendingChoicePanel.UpdateProgress(s, r);
         _selection.SelectionChanged             += card => { if (card != null) _cardDetailsPanel.Present(card); else _cardDetailsPanel.Clear(); };
+        _selection.FusionDestinationChosen      += SendFusion;
+        _selection.InstructionChanged           += text =>
+        {
+            if (text is null) _actionPanel.ClearFeedback();
+            else _actionPanel.ShowFeedback(text, UITheme.TextSecondary);
+        };
+        _selection.HandCardMarked               += MarkHandCard;
         _pendingChoicePanel.ConfirmRequested    += _selection.CommitPendingChoice;
 
         // ── Subscribe and render ───────────────────────────────────────────────
@@ -246,6 +253,14 @@ public partial class GameScene : Control
                 break;
             }
 
+            case CardAttackedEvent e:
+                // KI-006 (F6): combat damage has no per-unit event — re-render both sides.
+                // Destroyed units are already off the board here; CardDestroyedEvent clears them.
+                UpdateBoardCardAt(e.AttackerPosition);
+                UpdateBoardCardAt(e.TargetPosition);
+                _battleLog.AddEntry($"Ataque de {e.AttackerPosition} em {e.TargetPosition}.", UITheme.LogDamage);
+                break;
+
             case DamageDealtToPlayerEvent e:
                 RefreshHuds();
                 _battleLog.AddEntry(
@@ -255,6 +270,7 @@ public partial class GameScene : Control
 
             case CardDrawnEvent:
                 RefreshHand();
+                RefreshHuds(); // deck count
                 break;
 
             case TurnStartedEvent e:
@@ -322,14 +338,40 @@ public partial class GameScene : Control
     private void ShowFusionPreview(FuseCommand cmd)
     {
         var validation = GameManager.Instance.PreviewFusion(cmd);
-        _fusionPreview.Present(cmd, validation);
+        _fusionPreview.Present(cmd, validation,
+            IsHandHandFusion(cmd) ? "Após confirmar, clique no destino na retaguarda." : null);
     }
 
     private void OnFusionConfirmed(FuseCommand cmd)
     {
+        // DEC-UI-009: hand+hand is previewed with a provisional destination; the player picks
+        // the real back-row destination after confirming.
+        if (IsHandHandFusion(cmd))
+            _selection.BeginFusionDestination(cmd);
+        else
+            SendFusion(cmd);
+    }
+
+    private void SendFusion(FuseCommand cmd)
+    {
         var result = GameManager.Instance.Send(cmd);
         if (!result.IsSuccess)
-            _actionPanel.ShowFeedback(result.Error ?? "Fusão inválida.", UITheme.TextHpLow);
+            _actionPanel.ShowFeedback(FusionMessages.ToPortuguese(result.Error), UITheme.TextHpLow);
+    }
+
+    private static bool IsHandHandFusion(FuseCommand cmd) =>
+        cmd.Material1.BoardPosition is null && cmd.Material2.BoardPosition is null;
+
+    /// <summary>Marks one hand card (selected / fusion material) and resets the others.</summary>
+    private void MarkHandCard(CardInstance? card, CardVisualState visual)
+    {
+        foreach (var child in _handAreaSlot.GetChildren())
+        {
+            if (child is CardView view && !view.IsQueuedForDeletion())
+                view.SetVisualState(card != null && view.Instance?.InstanceId == card.InstanceId
+                    ? visual
+                    : CardVisualState.Normal);
+        }
     }
 
     private void OnSelectTargetCommandReady(SelectTargetCommand cmd)
@@ -407,6 +449,15 @@ public partial class GameScene : Control
             _cells[i].SetDomainPos(BoardCoordinates.DomainPosition(i, _bottomPlayer));
 
         RefreshBoard();
+    }
+
+    /// <summary>Re-binds the CardView at a domain position to the current Core state (if a unit is there).</summary>
+    private void UpdateBoardCardAt(BoardPosition pos)
+    {
+        var card = GameManager.Instance.State.Board.GetAt(pos);
+        var cv   = _cells[BoardCoordinates.CellIndex(pos, _bottomPlayer)].GetCardView();
+        if (card != null && cv?.Instance?.InstanceId == card.InstanceId)
+            cv.Bind(card);
     }
 
     private void UpdateBoardCard(Guid instanceId)

@@ -82,7 +82,9 @@ public partial class GameManager : Node
     /// </summary>
     public CommandResult Send(GameCommand command)
     {
+        UI.InteractionTrace.CommandBefore(State, command);
         var result = _engine.Execute(State, command);
+        UI.InteractionTrace.CommandAfter(State, command, result.IsSuccess, result.Error, result.Events);
         if (result.IsSuccess)
             EventsDispatched?.Invoke(result.Events);
         return result;
