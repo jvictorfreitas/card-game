@@ -71,8 +71,9 @@ public static class ActionHelper
 
         foreach (var (pos, card) in state.Board.GetPlayerCards(player))
         {
-            if (!pos.IsFrontRow || !card.CanAttack || card.IsStunned) continue;
+            if (!card.CanAttack || card.IsStunned) continue;
 
+            // Row rules (front row, or back row with Range — DEC-ABL-010) live in the Core queries.
             var unitTargets = _combat.GetValidTargets(state, pos);
             foreach (var target in unitTargets)
                 result.Add((pos, target, false));

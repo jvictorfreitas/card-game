@@ -26,7 +26,8 @@ public class CombatResolverTests
 
     private static CardInstance PlaceUnit(
         GameState state, PlayerId owner, int row, int col,
-        int basePower = 2, bool canMove = true, bool canAttack = true, bool stunned = false)
+        int basePower = 2, bool canMove = true, bool canAttack = true, bool stunned = false,
+        string? abilityId = null)
     {
         var def = new CardDefinition
         {
@@ -36,7 +37,8 @@ public class CombatResolverTests
             Archetypes = new[] { Archetype.Warrior },
             Elements   = new[] { Element.Fire },
             Faction    = Faction.Order,
-            BasePower  = basePower
+            BasePower  = basePower,
+            AbilityId  = abilityId
         };
         var card = CardInstance.Create(def, owner);
         card.CanMove   = canMove;
@@ -483,6 +485,246 @@ public class CombatResolverTests
         _sut.ResolveAttack(state, new AttackCommand(PlayerId.Player1, Front(PlayerId.Player1, 2), Front(PlayerId.Player2, 3)));
 
         Assert.Equal(2, attacker.AccumulatedDamage); // defender retaliated
+    }
+
+    [Fact]
+    public void Retaliation_DefenderThatCannotAttackThisTurn_StillRetaliates()
+    {
+        // Retaliation ignores the voluntary attack limit (GAME_RULES: inclusive recém-invocadas)
+        var state    = ActionState();
+        var attacker = PlaceUnit(state, PlayerId.Player1, 1, 2, basePower: 4);
+        PlaceUnit(state, PlayerId.Player2, 1, 2, basePower: 2, canAttack: false);
+
+        _sut.ResolveAttack(state, new AttackCommand(PlayerId.Player1, Front(PlayerId.Player1, 2), Front(PlayerId.Player2, 2)));
+
+        Assert.Equal(2, attacker.AccumulatedDamage);
+    }
+
+    // ─── Retaliation — row and reach (DEC-ABL-014, KI-001) ────────────────────
+
+    private const string Dragon = "ability-dragon";
+
+    [Fact]
+    public void Retaliation_BackRowConventionalDefender_DoesNotRetaliate()
+    {
+        var state    = ActionState();
+        var attacker = PlaceUnit(state, PlayerId.Player1, 1, 2, basePower: 2);
+        var defender = PlaceUnit(state, PlayerId.Player2, 0, 2, basePower: 5); // exposed back row
+
+        var result = _sut.ResolveAttack(state,
+            new AttackCommand(PlayerId.Player1, Front(PlayerId.Player1, 2), Back(PlayerId.Player2, 2)));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(2, defender.AccumulatedDamage);
+        Assert.Equal(0, attacker.AccumulatedDamage);                              // no retaliation
+        Assert.NotNull(state.Board.GetAt(Front(PlayerId.Player1, 2)));            // attacker survives
+        Assert.Equal(PlayerState.StartingLifePoints, state.Player1.LifePoints);   // no excess to attacker owner
+    }
+
+    [Fact]
+    public void Retaliation_BackRowRangeDefender_Retaliates()
+    {
+        var state    = ActionState();
+        var attacker = PlaceUnit(state, PlayerId.Player1, 1, 2, basePower: 2);
+        PlaceUnit(state, PlayerId.Player2, 0, 2, basePower: 3, abilityId: Dragon);
+
+        _sut.ResolveAttack(state,
+            new AttackCommand(PlayerId.Player1, Front(PlayerId.Player1, 2), Back(PlayerId.Player2, 2)));
+
+        Assert.Null(state.Board.GetAt(Front(PlayerId.Player1, 2)));                  // attacker destroyed
+        Assert.Contains(attacker, state.Player1.Graveyard);
+        Assert.Equal(PlayerState.StartingLifePoints - 1, state.Player1.LifePoints);  // excess 3 - 2
+    }
+
+    [Fact]
+    public void Retaliation_BackRowRangeDefender_AdjacentColumn_Retaliates()
+    {
+        var state    = ActionState();
+        var attacker = PlaceUnit(state, PlayerId.Player1, 1, 2, basePower: 4);
+        PlaceUnit(state, PlayerId.Player2, 0, 3, basePower: 2, abilityId: Dragon);
+
+        _sut.ResolveAttack(state,
+            new AttackCommand(PlayerId.Player1, Front(PlayerId.Player1, 2), Back(PlayerId.Player2, 3)));
+
+        Assert.Equal(2, attacker.AccumulatedDamage);
+    }
+
+    [Fact]
+    public void Retaliation_BackRowRangeDefender_Stunned_DoesNotRetaliate()
+    {
+        var state    = ActionState();
+        var attacker = PlaceUnit(state, PlayerId.Player1, 1, 2, basePower: 2);
+        PlaceUnit(state, PlayerId.Player2, 0, 2, basePower: 5, stunned: true, abilityId: Dragon);
+
+        _sut.ResolveAttack(state,
+            new AttackCommand(PlayerId.Player1, Front(PlayerId.Player1, 2), Back(PlayerId.Player2, 2)));
+
+        Assert.Equal(0, attacker.AccumulatedDamage);
+    }
+
+    [Fact]
+    public void Retaliation_AgainstUnprotectedBackRowAttacker_DefenderRetaliates()
+    {
+        // Dragon attacks from its back row with an empty front cell: the defender reaches it
+        var state  = ActionState();
+        var dragon = PlaceUnit(state, PlayerId.Player1, 0, 2, basePower: 4, abilityId: Dragon);
+        PlaceUnit(state, PlayerId.Player2, 1, 2, basePower: 3);
+
+        _sut.ResolveAttack(state,
+            new AttackCommand(PlayerId.Player1, Back(PlayerId.Player1, 2), Front(PlayerId.Player2, 2)));
+
+        Assert.Equal(3, dragon.AccumulatedDamage);
+    }
+
+    [Fact]
+    public void Retaliation_AgainstProtectedBackRowAttacker_NoRetaliation()
+    {
+        // An ally in the Dragon's front cell protects it: the defender cannot reach it
+        var state  = ActionState();
+        PlaceUnit(state, PlayerId.Player1, 1, 2, basePower: 2);
+        var dragon = PlaceUnit(state, PlayerId.Player1, 0, 2, basePower: 2, abilityId: Dragon);
+        PlaceUnit(state, PlayerId.Player2, 1, 2, basePower: 5);
+
+        var result = _sut.ResolveAttack(state,
+            new AttackCommand(PlayerId.Player1, Back(PlayerId.Player1, 2), Front(PlayerId.Player2, 2)));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(0, dragon.AccumulatedDamage);
+        Assert.Equal(PlayerState.StartingLifePoints, state.Player1.LifePoints);
+    }
+
+    [Fact]
+    public void Retaliation_ProtectedBackRowAttacker_AdjacentColumnProtectorCounts()
+    {
+        // Protection is checked in the attacker's own column: an ally in a different front cell does not protect it
+        var state  = ActionState();
+        PlaceUnit(state, PlayerId.Player1, 1, 3, basePower: 2);
+        var dragon = PlaceUnit(state, PlayerId.Player1, 0, 2, basePower: 4, abilityId: Dragon);
+        PlaceUnit(state, PlayerId.Player2, 1, 3, basePower: 1);
+
+        _sut.ResolveAttack(state,
+            new AttackCommand(PlayerId.Player1, Back(PlayerId.Player1, 2), Front(PlayerId.Player2, 3)));
+
+        Assert.Equal(1, dragon.AccumulatedDamage); // front cell of column 2 is empty → reachable
+    }
+
+    [Fact]
+    public void Retaliation_BackRowDragonVsBackRowDragon_Retaliates()
+    {
+        var state    = ActionState();
+        var attacker = PlaceUnit(state, PlayerId.Player1, 0, 2, basePower: 4, abilityId: Dragon);
+        PlaceUnit(state, PlayerId.Player2, 0, 2, basePower: 2, abilityId: Dragon);
+
+        _sut.ResolveAttack(state,
+            new AttackCommand(PlayerId.Player1, Back(PlayerId.Player1, 2), Back(PlayerId.Player2, 2)));
+
+        Assert.Equal(2, attacker.AccumulatedDamage);
+    }
+
+    // ─── Alcance (DEC-ABL-010) ────────────────────────────────────────────────
+
+    [Fact]
+    public void Range_BackRowAttacker_HasSameTargetsAsFrontRow()
+    {
+        var state = ActionState();
+        PlaceUnit(state, PlayerId.Player1, 0, 2, abilityId: Dragon);
+        PlaceUnit(state, PlayerId.Player2, 1, 1);
+        PlaceUnit(state, PlayerId.Player2, 1, 2);
+        PlaceUnit(state, PlayerId.Player2, 0, 2); // protected by front col 2
+        PlaceUnit(state, PlayerId.Player2, 0, 3); // exposed (front col 3 empty)
+        PlaceUnit(state, PlayerId.Player2, 1, 4); // out of lateral range
+
+        var targets = _sut.GetValidTargets(state, Back(PlayerId.Player1, 2));
+
+        Assert.Equal(3, targets.Count);
+        Assert.Contains(Front(PlayerId.Player2, 1), targets);
+        Assert.Contains(Front(PlayerId.Player2, 2), targets);
+        Assert.Contains(Back(PlayerId.Player2, 3), targets);
+    }
+
+    [Fact]
+    public void Range_BackRowAttacker_AttackSucceeds_AndConsumesAttack()
+    {
+        var state  = ActionState();
+        var dragon = PlaceUnit(state, PlayerId.Player1, 0, 2, basePower: 4, abilityId: Dragon);
+        var target = PlaceUnit(state, PlayerId.Player2, 1, 2, basePower: 2);
+
+        var result = _sut.ResolveAttack(state,
+            new AttackCommand(PlayerId.Player1, Back(PlayerId.Player1, 2), Front(PlayerId.Player2, 2)));
+
+        Assert.True(result.IsSuccess);
+        Assert.Contains(target, state.Player2.Graveyard);
+        Assert.False(dragon.CanAttack);
+    }
+
+    [Fact]
+    public void Range_DoesNotIgnoreProtection_AttackFails()
+    {
+        var state  = ActionState();
+        var dragon = PlaceUnit(state, PlayerId.Player1, 1, 2, abilityId: Dragon);
+        PlaceUnit(state, PlayerId.Player2, 1, 2);
+        PlaceUnit(state, PlayerId.Player2, 0, 2);
+
+        var result = _sut.ResolveAttack(state,
+            new AttackCommand(PlayerId.Player1, Front(PlayerId.Player1, 2), Back(PlayerId.Player2, 2)));
+
+        Assert.False(result.IsSuccess);
+        Assert.True(dragon.CanAttack);
+    }
+
+    [Fact]
+    public void Range_BackRowAttacker_NoDirectAttack()
+    {
+        var state = ActionState();
+        PlaceUnit(state, PlayerId.Player1, 0, 2, abilityId: Dragon);
+
+        Assert.False(_sut.IsDirectAttackAvailable(state, Back(PlayerId.Player1, 2)));
+
+        var result = _sut.ResolveAttack(state,
+            new AttackCommand(PlayerId.Player1, Back(PlayerId.Player1, 2), Front(PlayerId.Player2, 2)));
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(PlayerState.StartingLifePoints, state.Player2.LifePoints);
+    }
+
+    [Fact]
+    public void Range_BackRowAttacker_Stunned_Fails()
+    {
+        var state = ActionState();
+        PlaceUnit(state, PlayerId.Player1, 0, 2, stunned: true, abilityId: Dragon);
+        PlaceUnit(state, PlayerId.Player2, 1, 2);
+
+        var result = _sut.ResolveAttack(state,
+            new AttackCommand(PlayerId.Player1, Back(PlayerId.Player1, 2), Front(PlayerId.Player2, 2)));
+
+        Assert.False(result.IsSuccess);
+    }
+
+    [Fact]
+    public void Range_BackRowAttacker_CanAttackFalse_Fails()
+    {
+        var state = ActionState();
+        PlaceUnit(state, PlayerId.Player1, 0, 2, canAttack: false, abilityId: Dragon);
+        PlaceUnit(state, PlayerId.Player2, 1, 2);
+
+        var result = _sut.ResolveAttack(state,
+            new AttackCommand(PlayerId.Player1, Back(PlayerId.Player1, 2), Front(PlayerId.Player2, 2)));
+
+        Assert.False(result.IsSuccess);
+    }
+
+    [Fact]
+    public void Range_BackRowAttacker_TauntStillRestrictsTargets()
+    {
+        var state = ActionState();
+        PlaceUnit(state, PlayerId.Player1, 0, 2, abilityId: Dragon);
+        PlaceUnit(state, PlayerId.Player2, 1, 2);
+        PlaceUnit(state, PlayerId.Player2, 1, 3, abilityId: "ability-warrior"); // Provocar
+
+        var targets = _sut.GetValidTargets(state, Back(PlayerId.Player1, 2));
+
+        Assert.Single(targets);
+        Assert.Equal(Front(PlayerId.Player2, 3), targets[0]);
     }
 
     // ─── Excess damage ────────────────────────────────────────────────────────

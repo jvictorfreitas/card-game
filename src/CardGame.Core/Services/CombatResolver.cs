@@ -67,37 +67,46 @@ public sealed class CombatResolver
     // -------------------------------------------------------------------------
 
     /// <summary>
+    /// A unit attacks from the front row; with Alcance (Range) it may also attack from its own back row
+    /// (DEC-ABL-010). Stun and the per-turn attack limit are checked separately.
+    /// </summary>
+    private bool CanAttackFromPosition(CardInstance card, BoardPosition pos) =>
+        pos.IsFrontRow || _abilities.HasRange(card);
+
+    /// <summary>
+    /// Whether <paramref name="targetPos"/> is within reach of a unit at <paramref name="fromPos"/>:
+    /// same or adjacent column, and not protected by a unit in the front row of the target's column.
+    /// Range does not extend lateral reach nor ignore protection (DEC-ABL-010).
+    /// </summary>
+    private static bool IsReachable(GameState state, BoardPosition fromPos, BoardPosition targetPos)
+    {
+        if (Math.Abs(fromPos.Column - targetPos.Column) > 1)
+            return false;
+
+        return targetPos.IsFrontRow
+            || state.Board.IsEmpty(new BoardPosition(targetPos.Player, 1, targetPos.Column));
+    }
+
+    /// <summary>
     /// Returns valid attack targets. Integrates Provocar (Taunt) and Alcance (Range) continuous abilities.
     /// Does not mutate state.
     /// </summary>
     public IReadOnlyList<BoardPosition> GetValidTargets(GameState state, BoardPosition attackerPos)
     {
         var card = state.Board.GetAt(attackerPos);
-        if (card is null || !attackerPos.IsFrontRow)
+        if (card is null || !CanAttackFromPosition(card, attackerPos))
             return Array.Empty<BoardPosition>();
 
-        bool hasRange = _abilities.HasRange(card);
         var opponent  = attackerPos.Player == PlayerId.Player1 ? PlayerId.Player2 : PlayerId.Player1;
         var targets   = new List<BoardPosition>();
 
         for (var col = 0; col < 5; col++)
         {
-            if (Math.Abs(attackerPos.Column - col) > 1)
-                continue;
-
-            var frontPos = new BoardPosition(opponent, 1, col);
-            var backPos  = new BoardPosition(opponent, 0, col);
-
-            if (!state.Board.IsEmpty(frontPos))
+            for (var row = 1; row >= 0; row--)
             {
-                targets.Add(frontPos);
-                // With Range, can also target back row even when front row is occupied
-                if (hasRange && !state.Board.IsEmpty(backPos))
-                    targets.Add(backPos);
-            }
-            else if (!state.Board.IsEmpty(backPos))
-            {
-                targets.Add(backPos);
+                var pos = new BoardPosition(opponent, row, col);
+                if (!state.Board.IsEmpty(pos) && IsReachable(state, attackerPos, pos))
+                    targets.Add(pos);
             }
         }
 
@@ -156,8 +165,8 @@ public sealed class CombatResolver
         if (attacker.Owner != cmd.Player)
             return CommandResult.Fail("The attacking unit does not belong to the active player.");
 
-        if (!cmd.Attacker.IsFrontRow)
-            return CommandResult.Fail("Only units in the front row can attack.");
+        if (!CanAttackFromPosition(attacker, cmd.Attacker))
+            return CommandResult.Fail("Only units in the front row (or with Range) can attack.");
 
         if (!attacker.CanAttack)
             return CommandResult.Fail("This unit has already attacked or cannot attack this turn.");
@@ -189,14 +198,9 @@ public sealed class CombatResolver
         if (Math.Abs(cmd.Attacker.Column - cmd.Target.Column) > 1)
             return CommandResult.Fail("Target is out of lateral range (max 1 column distance).");
 
-        bool attackerHasRange = _abilities.HasRange(attacker);
-
-        if (cmd.Target.IsBackRow && !attackerHasRange)
-        {
-            var protectorPos = new BoardPosition(opponent, 1, cmd.Target.Column);
-            if (!state.Board.IsEmpty(protectorPos))
-                return CommandResult.Fail("The target is protected by the front row unit in the same column.");
-        }
+        // Protection applies to every attacker, Range included (DEC-ABL-010)
+        if (!IsReachable(state, cmd.Attacker, cmd.Target))
+            return CommandResult.Fail("The target is protected by the front row unit in the same column.");
 
         // Provocar: if a Taunt unit is reachable, must target it
         var validTargets = GetValidTargets(state, cmd.Attacker);
@@ -237,8 +241,12 @@ public sealed class CombatResolver
         // OnAttack modifier (Fúria Dracônica)
         int attackBonus   = _abilities.GetAttackModifier(attacker);
 
+        // Retaliation (DEC-ABL-014): the defender must be able to reach the attacker as if attacking it —
+        // from the front row, or the back row with Range; same/adjacent column; attacker not protected.
+        // Taunt and the per-turn attack limit are ignored; stun prevents retaliation.
         bool canRetaliate = !defender.IsStunned
-            && Math.Abs(cmd.Attacker.Column - cmd.Target.Column) <= 1;
+            && CanAttackFromPosition(defender, cmd.Target)
+            && IsReachable(state, cmd.Target, cmd.Attacker);
 
         // Capture powers before damage
         int attackerPower = attacker.CurrentPower + attackBonus;

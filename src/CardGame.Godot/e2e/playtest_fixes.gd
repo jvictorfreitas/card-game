@@ -5,6 +5,7 @@ extends Node
 ##   KI-011 — enemy unit details shown on click, without actions.
 ##   KI-005 — hand+hand fusion: preview BEFORE the destination (DEC-UI-009), PT-BR invalid reasons.
 ##   HUD    — "Deck: N cartas" for both players.
+##   DEC-ABL-010 — Dragon (Alcance) attacks from its own back row; enemy protection respected.
 ##
 ## Run (exit code 0 = pass, 1 = fail):
 ##   godot --headless --path src/CardGame.Godot res://e2e/playtest_fixes.tscn
@@ -146,6 +147,19 @@ func scenario_direct_attack_and_stunned() -> void:
 	check(not helper.CanAttack(P1, 1, 0), "direct attack consumed the unit's attack")
 	check(visible_label("HP: %d/20" % helper.LifePoints(P2)), "opponent HUD shows the new HP")
 
+func scenario_range_dragon_back_row() -> void:
+	print("E2E scenario: DEC-ABL-010 — Dragon attacks from its own back row, protection respected")
+	await start_scene("SetupRangeDragonBackRow")
+	await click_cell(17)             # P1[0,2] Dragon
+	check(highlights("EnemyTarget") == 1 and cell(7).CurrentHighlight == 2,
+		"back-row Dragon: enemy front P2[1,2] is the only target")
+	check(cell(2).CurrentHighlight == 0, "back-row Dragon: protected enemy back P2[0,2] is not a target")
+	var dmg_before: int = helper.AccumulatedDamage(P2, 1, 2)
+	await click_cell(7)
+	check(not helper.CanAttack(P1, 0, 2) or not helper.IsOccupied(P1, 0, 2), "back-row Dragon: attack resolved")
+	check(not helper.IsOccupied(P2, 1, 2) or helper.AccumulatedDamage(P2, 1, 2) > dmg_before,
+		"back-row Dragon: enemy front unit took the damage")
+
 func scenario_enemy_details() -> void:
 	print("E2E scenario: KI-011 — enemy unit details")
 	await start_scene("SetupDirectAndStunned")
@@ -208,6 +222,7 @@ func _ready() -> void:
 
 	await scenario_combat_updates_power()
 	await scenario_direct_attack_and_stunned()
+	await scenario_range_dragon_back_row()
 	await scenario_enemy_details()
 	await scenario_hand_hand_fusion()
 	await scenario_deck_count()
