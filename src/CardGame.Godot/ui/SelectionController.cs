@@ -105,6 +105,21 @@ public sealed class SelectionController
     /// <summary>Sends the pending target command. Called when the player clicks "Confirmar Seleção".</summary>
     public void CommitPendingChoice() => Traced("CommitPendingChoice", CommitPendingChoiceImpl);
 
+    /// <summary>
+    /// The Core is the source of truth: when it has no pending choice, leave PendingChoice mode.
+    /// Normally the UI leaves it on commit; this covers choices resolved by a command sent elsewhere
+    /// (e.g. the E2E match replay).
+    /// </summary>
+    public void ReleaseResolvedPendingChoice()
+    {
+        if (_mode != Mode.PendingChoice) return;
+        Traced("ReleaseResolvedPendingChoice", () =>
+        {
+            _pendingChoice = null;
+            CancelImpl();
+        });
+    }
+
     /// <summary>After a hand+hand preview is confirmed: player picks the back-row destination (DEC-UI-009).</summary>
     public void BeginFusionDestination(FuseCommand previewed) =>
         Traced("BeginFusionDestination", () => BeginFusionDestinationImpl(previewed));

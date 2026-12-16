@@ -336,6 +336,63 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 - Critérios de aceitação: em partida, Dragão na retaguarda mostra e ataca os alvos da frente; alvo protegido não aparece; ataque direto da retaguarda indisponível; confirmação do Game Designer.
 - Resolução: —
 
+### KI-013 — Jogo congela ao atingir 60 entradas no Battle Log
+- Classificação: bug
+- Severidade: bloqueante
+- Status: Aguardando validação manual — correção aplicada em 2026-12-16 (issue GitHub #13); E2E headless aprovado
+- Versão afetada: v0.1.0-alpha, commit a20baa3 (presente desde a criação do BattleLog)
+- Detectado em: playtest humano de 2026-12-16 16:13 (`match_2026-12-16_16-13-32_313.log`, seed 16666131)
+- Descrição: No turno 9, após mover o Dragão P1[0,3] → P1[0,2], o jogo parou de responder e o Game Designer precisou fechá-lo. Causa: `BattleLog.AddEntry` poda entradas antigas com `while (_entries.GetChildCount() >= MaxEntries) _entries.GetChild(0).QueueFree();`. `QueueFree` é adiado para o fim do frame, a contagem não diminui e o laço não termina: a thread principal fica presa a 100% de CPU na 61ª entrada. Esperado: o log descarta as entradas mais antigas e a partida continua.
+- Passos de reprodução: seed 16666131 com os comandos do log (replay `e2e/replay_probe.tscn`, `CARDGAME_REPLAY_LOG=<log>`): o replay executa os 33 comandos e congela logo após o último Move. Qualquer partida que gere 61 entradas no Battle Log congela.
+- Evidência: log da partida termina no `MODO Cancel` do `CardMovedEvent`, sem as linhas que sempre o seguem; replay headless em 2026-12-16 16:29 congelou no mesmo ponto (processo a 100% de CPU, 289 s de CPU, encerrado manualmente); `godot.log` da partida truncado em 16:13:32 (buffer perdido no encerramento forçado).
+- Referência de regra: UI_DESIGN §4.2 (BattleLog); DEC-UI-007.
+- Histórico de correções:
+  - 2026-12-16 (branch `fix/ki-013-battlelog-trava`): `BattleLog.AddEntry` remove a entrada do container (`RemoveChild`) antes do `QueueFree`. Replay de logs: `GameManager.StartNewGameWithSeed`, `e2e/MatchLogReplay.cs`; o log da partida foi versionado em `reports/playtests/logs/`. `GameScene.CheckPendingChoice` libera o modo de escolha pendente da UI quando o Core não tem escolha (sincronização usada pelo replay; sem efeito no fluxo normal). E2E: `e2e/playtest_replay.tscn` — 70 entradas no Battle Log e replay completo da partida até o turno 10; trava (timeout) sem a correção.
+- Critérios de aceitação: partida com mais de 60 entradas no Battle Log continua jogável; o log mantém no máximo 60 entradas; replay da partida de 2026-12-16 16:13 conclui e aceita ações; confirmação do Game Designer.
+- Resolução: —
+
+### KI-014 — Escolha pendente cheia ignora clique em outro alvo
+- Classificação: bug (comportamento proposto sujeito à aprovação do Game Designer)
+- Severidade: moderado
+- Status: Reportado
+- Versão afetada: v0.1.0-alpha, commit a20baa3
+- Detectado em: playtest humano de 2026-12-16 16:13, turno 4
+- Descrição: Atordoar do Mago Base (1 alvo). O jogador clicou no Dragão (seleção 1/1) e depois duas vezes no Demônio para trocar o alvo; os cliques foram ignorados e o Dragão foi atordoado contra a intenção do jogador. Causa: `SelectionController.HandlePendingChoiceClick` retorna sem efeito quando a quantidade exigida já foi atingida; só é possível trocar desmarcando o alvo atual, o que não é indicado na tela. Proposta: em escolhas de 1 alvo, clicar em outro alvo válido troca a seleção; em escolhas de N alvos com a seleção cheia, exibir instrução para desmarcar um alvo antes.
+- Passos de reprodução: Mago Base entra com 2 inimigos válidos; clicar no inimigo A e depois no inimigo B; a seleção permanece em A.
+- Evidência: `match_2026-12-16_16-13-32_313.log` linhas 185–191 (`pendingTargets=1/1` mantido após os cliques em P1[1,1]); relato do Game Designer.
+- Referência de regra: UI_INTERACTIONS §8; DEC-ABL-003; KI-004 (P3).
+- Histórico de correções: —
+- Critérios de aceitação: em escolha de 1 alvo, clicar em outro alvo troca a seleção; nunca seleciona mais alvos que o exigido; confirmação do Game Designer.
+- Resolução: —
+
+### KI-015 — TargetSelectedEvent sem unidade de origem e alvos ilegíveis no log
+- Classificação: bug
+- Severidade: cosmético
+- Status: Reportado
+- Versão afetada: v0.1.0-alpha, commit a20baa3
+- Detectado em: análise do log do playtest de 2026-12-16 16:13
+- Descrição: `AbilityResolver.ResolveSelection` cria `TargetSelectedEvent` com `AbilitySourceId = Guid.Empty` (placeholder: a `PendingChoice` não guarda a unidade de origem). O log da partida registra `AbilitySourceId = 00000000` e `Targets = System.Guid[]`, sem os alvos. Não altera o resultado da partida; prejudica a análise de playtests e qualquer consumidor futuro do evento.
+- Passos de reprodução: qualquer escolha de alvo (ex.: Atordoar do Mago); ver a linha `EVENTO TargetSelectedEvent` no log.
+- Evidência: `match_2026-12-16_16-13-32_313.log` linhas 193 e seguintes; `AbilityResolver.cs` (placeholder em `ResolveSelection`).
+- Referência de regra: DEC-PT-005 (relatórios reproduzíveis).
+- Histórico de correções: —
+- Critérios de aceitação: evento traz o id da unidade de origem; log mostra origem e alvos.
+- Resolução: —
+
+### KI-016 — Prévia de fusão não é registrada no log da partida
+- Classificação: bug
+- Severidade: cosmético
+- Status: Reportado
+- Versão afetada: v0.1.0-alpha, commit a20baa3
+- Detectado em: análise do log do playtest de 2026-12-16 16:13
+- Descrição: O log registra a seleção dos materiais e o comando enviado, mas não a abertura da prévia de fusão, o resultado da validação (motivo de invalidez) nem o cancelamento. No playtest, duas fusões abertas e abandonadas (turno 3: Demônio + Mago Base; turno 6: Dragão + Mago Base — ambas inválidas por Base + Base exigir o mesmo arquétipo) não puderam ser confirmadas pela análise.
+- Passos de reprodução: abrir uma prévia de fusão inválida e cancelar; o log mostra apenas `MODO Cancel: FusionAwaitSecond → Idle`.
+- Evidência: `match_2026-12-16_16-13-32_313.log` linhas 107–110.
+- Referência de regra: DEC-UI-006; .ai/skills/run-playtest.md §3.
+- Histórico de correções: —
+- Critérios de aceitação: o log registra materiais, validade e motivo da prévia, e se foi confirmada ou cancelada.
+- Resolução: —
+
 ---
 
 ## Histórico resolvido

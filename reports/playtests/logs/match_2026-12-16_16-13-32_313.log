@@ -1,0 +1,719 @@
+[16:13:32.321 +       0ms] === PARTIDA INICIADA ===
+[16:13:32.335 +      14ms] data=2026-12-16 16:13:32 commit=a20baa3 (fix/ki-001-retaliacao-alcance) catalogo=1.0.0 seed=16666131 jogador_inicial=Player1 godot=4.7.2-stable (official)
+[16:13:32.337 +      16ms] EVENTO GameStartedEvent { FirstPlayer = Player1 }
+[16:13:32.338 +      18ms] EVENTO CardDrawnEvent { Player = Player1, InstanceId = 6e5b4b1f }
+[16:13:32.338 +      18ms] EVENTO CardDrawnEvent { Player = Player1, InstanceId = 23235c62 }
+[16:13:32.338 +      18ms] EVENTO CardDrawnEvent { Player = Player1, InstanceId = f20413c0 }
+[16:13:32.339 +      18ms] EVENTO CardDrawnEvent { Player = Player1, InstanceId = 667c5b3a }
+[16:13:32.339 +      18ms] EVENTO CardDrawnEvent { Player = Player1, InstanceId = b648f35c }
+[16:13:32.339 +      18ms] EVENTO CardDrawnEvent { Player = Player2, InstanceId = 44b8e140 }
+[16:13:32.339 +      18ms] EVENTO CardDrawnEvent { Player = Player2, InstanceId = a89fa832 }
+[16:13:32.339 +      18ms] EVENTO CardDrawnEvent { Player = Player2, InstanceId = 822f80f7 }
+[16:13:32.339 +      18ms] EVENTO CardDrawnEvent { Player = Player2, InstanceId = aa4e6aa5 }
+[16:13:32.339 +      18ms] EVENTO CardDrawnEvent { Player = Player2, InstanceId = 64274f62 }
+[16:13:32.339 +      18ms] EVENTO TurnStartedEvent { ActivePlayer = Player1, TurnNumber = 1 }
+[16:13:32.341 +      20ms] ESTADO turno=1 ativo=Player1 fase=Action resultado=Ongoing
+[16:13:32.341 +      20ms]    Player1: HP=20 deck=35 mão=5 cemitério=0 invocar/fundir=sim
+[16:13:32.342 +      21ms]       mão: 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) | 23235c62 Fairy Fire (Advanced, base 4, ability-fairy) | f20413c0 Mage Water (Base, base 2, ability-mage) | 667c5b3a Dragon Air (Base, base 2, ability-dragon) | b648f35c Demon Water (Base, base 2, ability-demon)
+[16:13:32.343 +      22ms]       campo: (vazio)
+[16:13:32.343 +      22ms]    Player2: HP=20 deck=35 mão=5 cemitério=0 invocar/fundir=não
+[16:13:32.343 +      22ms]       mão: 44b8e140 Zombie Water (Base, base 2, ability-zombie) | a89fa832 Demon Earth (Base, base 2, ability-demon) | 822f80f7 Mage Water (Base, base 2, ability-mage) | aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon)
+[16:13:32.343 +      22ms]       campo: (vazio)
+[16:13:32.343 +      23ms]    escolha pendente: nenhuma
+[16:13:43.578 +   11258ms] INPUT  CardView hand card=667c5b3a
+[16:13:43.586 +   11265ms] MODO   HandClick card=667c5b3a: Idle → HandCardSelected | turn=1 active=Player1 hand=667c5b3a board=- m1=- m2=- pendingTargets=0/-
+[16:13:44.578 +   12258ms] INPUT  BoardCell Cell_17 pos=P1[0,2] highlight=ValidDestination occupied=False
+[16:13:44.580 +   12259ms] CMD >> turno=1 ativo=Player1 fase=Action Summon(jogador=Player1 carta=667c5b3a destino=Player1[0,2])
+[16:13:44.583 +   12262ms] CMD << Summon OK (1 eventos)
+[16:13:44.583 +   12263ms] EVENTO CardSummonedEvent { Player = Player1, InstanceId = 667c5b3a, Position = Player1[0,2] }
+[16:13:44.583 +   12263ms] ESTADO turno=1 ativo=Player1 fase=Action resultado=Ongoing
+[16:13:44.583 +   12263ms]    Player1: HP=20 deck=35 mão=4 cemitério=0 invocar/fundir=não
+[16:13:44.583 +   12263ms]       mão: 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) | 23235c62 Fairy Fire (Advanced, base 4, ability-fairy) | f20413c0 Mage Water (Base, base 2, ability-mage) | b648f35c Demon Water (Base, base 2, ability-demon)
+[16:13:44.584 +   12263ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:13:44.584 +   12263ms]    Player2: HP=20 deck=35 mão=5 cemitério=0 invocar/fundir=não
+[16:13:44.584 +   12263ms]       mão: 44b8e140 Zombie Water (Base, base 2, ability-zombie) | a89fa832 Demon Earth (Base, base 2, ability-demon) | 822f80f7 Mage Water (Base, base 2, ability-mage) | aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon)
+[16:13:44.584 +   12263ms]       campo: (vazio)
+[16:13:44.584 +   12263ms]    escolha pendente: nenhuma
+[16:13:44.586 +   12266ms] MODO   Cancel: HandCardSelected → Idle | turn=1 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:13:44.593 +   12272ms] MODO   Cancel: Idle = Idle | turn=1 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:13:44.593 +   12272ms] MODO   CellClick pos=P1[0,2] highlight=ValidDestination: HandCardSelected → Idle | turn=1 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:13:46.606 +   14285ms] CMD >> turno=1 ativo=Player1 fase=Action EndPhase(jogador=Player1)
+[16:13:46.606 +   14286ms] CMD << EndPhase OK (2 eventos)
+[16:13:46.607 +   14286ms] EVENTO TurnEndedEvent { Player = Player1 }
+[16:13:46.607 +   14286ms] EVENTO TurnStartedEvent { ActivePlayer = Player2, TurnNumber = 2 }
+[16:13:46.607 +   14286ms] ESTADO turno=2 ativo=Player2 fase=Action resultado=Ongoing
+[16:13:46.607 +   14286ms]    Player1: HP=20 deck=35 mão=4 cemitério=0 invocar/fundir=não
+[16:13:46.607 +   14286ms]       mão: 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) | 23235c62 Fairy Fire (Advanced, base 4, ability-fairy) | f20413c0 Mage Water (Base, base 2, ability-mage) | b648f35c Demon Water (Base, base 2, ability-demon)
+[16:13:46.607 +   14286ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:13:46.607 +   14286ms]    Player2: HP=20 deck=35 mão=5 cemitério=0 invocar/fundir=sim
+[16:13:46.607 +   14286ms]       mão: 44b8e140 Zombie Water (Base, base 2, ability-zombie) | a89fa832 Demon Earth (Base, base 2, ability-demon) | 822f80f7 Mage Water (Base, base 2, ability-mage) | aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon)
+[16:13:46.607 +   14286ms]       campo: (vazio)
+[16:13:46.607 +   14286ms]    escolha pendente: nenhuma
+[16:13:46.608 +   14287ms] MODO   Cancel: Idle = Idle | turn=2 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:13:55.107 +   22786ms] INPUT  CardView hand card=a89fa832
+[16:13:55.108 +   22787ms] MODO   HandClick card=a89fa832: Idle → HandCardSelected | turn=2 active=Player2 hand=a89fa832 board=- m1=- m2=- pendingTargets=0/-
+[16:13:56.676 +   24356ms] INPUT  BoardCell Cell_17 pos=P2[0,2] highlight=ValidDestination occupied=False
+[16:13:56.676 +   24356ms] CMD >> turno=2 ativo=Player2 fase=Action Summon(jogador=Player2 carta=a89fa832 destino=Player2[0,2])
+[16:13:56.678 +   24357ms] CMD << Summon OK (3 eventos)
+[16:13:56.678 +   24357ms] EVENTO CardSummonedEvent { Player = Player2, InstanceId = a89fa832, Position = Player2[0,2] }
+[16:13:56.678 +   24357ms] EVENTO AbilityTriggeredEvent { SourceInstanceId = a89fa832, AbilityId = ability-demon, Trigger = OnEnter }
+[16:13:56.678 +   24358ms] EVENTO CardDiscardedByAbilityEvent { Player = Player1, InstanceId = 23235c62 }
+[16:13:56.678 +   24358ms] ESTADO turno=2 ativo=Player2 fase=Action resultado=Ongoing
+[16:13:56.678 +   24358ms]    Player1: HP=20 deck=35 mão=3 cemitério=0 invocar/fundir=não
+[16:13:56.678 +   24358ms]       mão: 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) | f20413c0 Mage Water (Base, base 2, ability-mage) | b648f35c Demon Water (Base, base 2, ability-demon)
+[16:13:56.678 +   24358ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:13:56.678 +   24358ms]    Player2: HP=20 deck=35 mão=4 cemitério=0 invocar/fundir=não
+[16:13:56.678 +   24358ms]       mão: 44b8e140 Zombie Water (Base, base 2, ability-zombie) | 822f80f7 Mage Water (Base, base 2, ability-mage) | aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon)
+[16:13:56.678 +   24358ms]       Player2[0,2] a89fa832 Demon Earth (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:13:56.678 +   24358ms]    escolha pendente: nenhuma
+[16:13:56.679 +   24358ms] MODO   Cancel: HandCardSelected → Idle | turn=2 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:13:56.689 +   24368ms] MODO   Cancel: Idle = Idle | turn=2 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:13:56.689 +   24368ms] MODO   CellClick pos=P2[0,2] highlight=ValidDestination: HandCardSelected → Idle | turn=2 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:13:59.364 +   27043ms] CMD >> turno=2 ativo=Player2 fase=Action EndPhase(jogador=Player2)
+[16:13:59.364 +   27044ms] CMD << EndPhase OK (4 eventos)
+[16:13:59.364 +   27044ms] EVENTO TurnEndedEvent { Player = Player2 }
+[16:13:59.364 +   27044ms] EVENTO CardDrawnEvent { Player = Player1, InstanceId = f57c4f96 }
+[16:13:59.364 +   27044ms] EVENTO CardDrawnEvent { Player = Player1, InstanceId = 1ec0683a }
+[16:13:59.364 +   27044ms] EVENTO TurnStartedEvent { ActivePlayer = Player1, TurnNumber = 3 }
+[16:13:59.364 +   27044ms] ESTADO turno=3 ativo=Player1 fase=Action resultado=Ongoing
+[16:13:59.364 +   27044ms]    Player1: HP=20 deck=33 mão=5 cemitério=0 invocar/fundir=sim
+[16:13:59.364 +   27044ms]       mão: 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) | f20413c0 Mage Water (Base, base 2, ability-mage) | b648f35c Demon Water (Base, base 2, ability-demon) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie)
+[16:13:59.364 +   27044ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:13:59.364 +   27044ms]    Player2: HP=20 deck=35 mão=4 cemitério=0 invocar/fundir=não
+[16:13:59.364 +   27044ms]       mão: 44b8e140 Zombie Water (Base, base 2, ability-zombie) | 822f80f7 Mage Water (Base, base 2, ability-mage) | aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon)
+[16:13:59.364 +   27044ms]       Player2[0,2] a89fa832 Demon Earth (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:13:59.364 +   27044ms]    escolha pendente: nenhuma
+[16:13:59.374 +   27054ms] MODO   Cancel: Idle = Idle | turn=3 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:14:02.719 +   30398ms] INPUT  BoardCell Cell_17 pos=P1[0,2] highlight=None occupied=True
+[16:14:02.724 +   30403ms] MODO   CellClick pos=P1[0,2] highlight=None: Idle → BoardCardSelected | turn=3 active=Player1 hand=- board=P1[0,2] m1=- m2=- pendingTargets=0/-
+[16:14:04.948 +   32628ms] INPUT  BoardCell Cell_2 pos=P2[0,2] highlight=EnemyTarget occupied=True
+[16:14:04.949 +   32628ms] CMD >> turno=3 ativo=Player1 fase=Action Attack(jogador=Player1 atacante=Player1[0,2] alvo=Player2[0,2])
+[16:14:04.952 +   32632ms] CMD << Attack OK (2 eventos)
+[16:14:04.953 +   32632ms] EVENTO CardAttackedEvent { Attacker = Player1, AttackerPosition = Player1[0,2], TargetPosition = Player2[0,2] }
+[16:14:04.953 +   32632ms] EVENTO CardDestroyedEvent { InstanceId = a89fa832, Position = Player2[0,2] }
+[16:14:04.953 +   32632ms] ESTADO turno=3 ativo=Player1 fase=Action resultado=Ongoing
+[16:14:04.953 +   32632ms]    Player1: HP=20 deck=33 mão=5 cemitério=0 invocar/fundir=sim
+[16:14:04.953 +   32632ms]       mão: 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) | f20413c0 Mage Water (Base, base 2, ability-mage) | b648f35c Demon Water (Base, base 2, ability-demon) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie)
+[16:14:04.953 +   32632ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:14:04.953 +   32632ms]    Player2: HP=20 deck=35 mão=4 cemitério=1 invocar/fundir=não
+[16:14:04.953 +   32632ms]       mão: 44b8e140 Zombie Water (Base, base 2, ability-zombie) | 822f80f7 Mage Water (Base, base 2, ability-mage) | aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon)
+[16:14:04.953 +   32632ms]       campo: (vazio)
+[16:14:04.953 +   32632ms]    escolha pendente: nenhuma
+[16:14:04.954 +   32634ms] MODO   Cancel: BoardCardSelected → Idle | turn=3 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:14:04.955 +   32634ms] MODO   Cancel: Idle = Idle | turn=3 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:14:04.955 +   32634ms] MODO   CellClick pos=P2[0,2] highlight=EnemyTarget: BoardCardSelected → Idle | turn=3 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:14:13.338 +   41017ms] INPUT  CardView hand card=b648f35c
+[16:14:13.339 +   41019ms] MODO   HandClick card=b648f35c: Idle → HandCardSelected | turn=3 active=Player1 hand=b648f35c board=- m1=- m2=- pendingTargets=0/-
+[16:14:24.030 +   51709ms] MODO   BeginFusion: HandCardSelected → FusionAwaitSecond | turn=3 active=Player1 hand=- board=- m1=b648f35c@hand m2=- pendingTargets=0/-
+[16:14:24.548 +   52228ms] INPUT  CardView hand card=f20413c0
+[16:14:24.551 +   52230ms] MODO   Cancel: FusionAwaitSecond → Idle | turn=3 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:14:24.557 +   52236ms] MODO   HandClick card=f20413c0: FusionAwaitSecond → Idle | turn=3 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:14:27.354 +   55033ms] INPUT  CardView hand card=b648f35c
+[16:14:27.355 +   55034ms] MODO   HandClick card=b648f35c: Idle → HandCardSelected | turn=3 active=Player1 hand=b648f35c board=- m1=- m2=- pendingTargets=0/-
+[16:14:28.132 +   55811ms] INPUT  BoardCell Cell_16 pos=P1[0,1] highlight=ValidDestination occupied=False
+[16:14:28.132 +   55811ms] CMD >> turno=3 ativo=Player1 fase=Action Summon(jogador=Player1 carta=b648f35c destino=Player1[0,1])
+[16:14:28.132 +   55811ms] CMD << Summon OK (3 eventos)
+[16:14:28.132 +   55811ms] EVENTO CardSummonedEvent { Player = Player1, InstanceId = b648f35c, Position = Player1[0,1] }
+[16:14:28.132 +   55811ms] EVENTO AbilityTriggeredEvent { SourceInstanceId = b648f35c, AbilityId = ability-demon, Trigger = OnEnter }
+[16:14:28.132 +   55811ms] EVENTO CardDiscardedByAbilityEvent { Player = Player2, InstanceId = 44b8e140 }
+[16:14:28.132 +   55811ms] ESTADO turno=3 ativo=Player1 fase=Action resultado=Ongoing
+[16:14:28.132 +   55811ms]    Player1: HP=20 deck=33 mão=4 cemitério=0 invocar/fundir=não
+[16:14:28.132 +   55811ms]       mão: 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) | f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie)
+[16:14:28.132 +   55811ms]       Player1[0,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:14:28.132 +   55811ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:14:28.132 +   55811ms]    Player2: HP=20 deck=35 mão=3 cemitério=1 invocar/fundir=não
+[16:14:28.132 +   55811ms]       mão: 822f80f7 Mage Water (Base, base 2, ability-mage) | aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon)
+[16:14:28.132 +   55811ms]       campo: (vazio)
+[16:14:28.132 +   55811ms]    escolha pendente: nenhuma
+[16:14:28.133 +   55812ms] MODO   Cancel: HandCardSelected → Idle | turn=3 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:14:28.143 +   55822ms] MODO   Cancel: Idle = Idle | turn=3 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:14:28.143 +   55822ms] MODO   CellClick pos=P1[0,1] highlight=ValidDestination: HandCardSelected → Idle | turn=3 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:14:28.771 +   56450ms] INPUT  BoardCell Cell_16 pos=P1[0,1] highlight=None occupied=True
+[16:14:28.772 +   56451ms] MODO   CellClick pos=P1[0,1] highlight=None: Idle → BoardCardSelected | turn=3 active=Player1 hand=- board=P1[0,1] m1=- m2=- pendingTargets=0/-
+[16:14:29.063 +   56742ms] INPUT  BoardCell Cell_11 pos=P1[1,1] highlight=ValidDestination occupied=False
+[16:14:29.063 +   56742ms] CMD >> turno=3 ativo=Player1 fase=Action Move(jogador=Player1 de=Player1[0,1] para=Player1[1,1])
+[16:14:29.063 +   56743ms] CMD << Move OK (1 eventos)
+[16:14:29.064 +   56743ms] EVENTO CardMovedEvent { Player = Player1, InstanceId = b648f35c, From = Player1[0,1], To = Player1[1,1] }
+[16:14:29.064 +   56743ms] ESTADO turno=3 ativo=Player1 fase=Action resultado=Ongoing
+[16:14:29.064 +   56743ms]    Player1: HP=20 deck=33 mão=4 cemitério=0 invocar/fundir=não
+[16:14:29.064 +   56743ms]       mão: 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) | f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie)
+[16:14:29.064 +   56743ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:14:29.064 +   56743ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:14:29.064 +   56743ms]    Player2: HP=20 deck=35 mão=3 cemitério=1 invocar/fundir=não
+[16:14:29.064 +   56743ms]       mão: 822f80f7 Mage Water (Base, base 2, ability-mage) | aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon)
+[16:14:29.064 +   56743ms]       campo: (vazio)
+[16:14:29.064 +   56743ms]    escolha pendente: nenhuma
+[16:14:29.064 +   56744ms] MODO   Cancel: BoardCardSelected → Idle | turn=3 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:14:29.066 +   56746ms] MODO   Cancel: Idle = Idle | turn=3 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:14:29.066 +   56746ms] MODO   CellClick pos=P1[1,1] highlight=ValidDestination: BoardCardSelected → Idle | turn=3 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:14:35.175 +   62854ms] CMD >> turno=3 ativo=Player1 fase=Action EndPhase(jogador=Player1)
+[16:14:35.175 +   62854ms] CMD << EndPhase OK (4 eventos)
+[16:14:35.175 +   62854ms] EVENTO TurnEndedEvent { Player = Player1 }
+[16:14:35.175 +   62854ms] EVENTO CardDrawnEvent { Player = Player2, InstanceId = a9d17792 }
+[16:14:35.175 +   62854ms] EVENTO CardDrawnEvent { Player = Player2, InstanceId = 926f1dc0 }
+[16:14:35.175 +   62854ms] EVENTO TurnStartedEvent { ActivePlayer = Player2, TurnNumber = 4 }
+[16:14:35.175 +   62854ms] ESTADO turno=4 ativo=Player2 fase=Action resultado=Ongoing
+[16:14:35.175 +   62854ms]    Player1: HP=20 deck=33 mão=4 cemitério=0 invocar/fundir=não
+[16:14:35.175 +   62854ms]       mão: 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) | f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie)
+[16:14:35.175 +   62854ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:14:35.175 +   62854ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:14:35.175 +   62854ms]    Player2: HP=20 deck=33 mão=5 cemitério=1 invocar/fundir=sim
+[16:14:35.175 +   62854ms]       mão: 822f80f7 Mage Water (Base, base 2, ability-mage) | aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon) | a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage)
+[16:14:35.175 +   62854ms]       campo: (vazio)
+[16:14:35.175 +   62854ms]    escolha pendente: nenhuma
+[16:14:35.186 +   62865ms] MODO   Cancel: Idle = Idle | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:14:47.044 +   74723ms] INPUT  CardView hand card=822f80f7
+[16:14:47.045 +   74725ms] MODO   HandClick card=822f80f7: Idle → HandCardSelected | turn=4 active=Player2 hand=822f80f7 board=- m1=- m2=- pendingTargets=0/-
+[16:15:02.171 +   89851ms] INPUT  BoardCell Cell_18 pos=P2[0,3] highlight=ValidDestination occupied=False
+[16:15:02.171 +   89851ms] CMD >> turno=4 ativo=Player2 fase=Action Summon(jogador=Player2 carta=822f80f7 destino=Player2[0,3])
+[16:15:02.173 +   89852ms] CMD << Summon OK (2 eventos)
+[16:15:02.173 +   89852ms] EVENTO CardSummonedEvent { Player = Player2, InstanceId = 822f80f7, Position = Player2[0,3] }
+[16:15:02.173 +   89852ms] EVENTO AbilityTriggeredEvent { SourceInstanceId = 822f80f7, AbilityId = ability-mage, Trigger = OnEnter }
+[16:15:02.173 +   89852ms] ESTADO turno=4 ativo=Player2 fase=Action resultado=Ongoing
+[16:15:02.173 +   89852ms]    Player1: HP=20 deck=33 mão=4 cemitério=0 invocar/fundir=não
+[16:15:02.173 +   89852ms]       mão: 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) | f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie)
+[16:15:02.173 +   89852ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:15:02.173 +   89853ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:15:02.173 +   89853ms]    Player2: HP=20 deck=33 mão=4 cemitério=1 invocar/fundir=não
+[16:15:02.173 +   89853ms]       mão: aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon) | a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage)
+[16:15:02.173 +   89853ms]       Player2[0,3] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:15:02.175 +   89854ms]    escolha pendente: ability-mage dono=Player2 quantidade=1 alvos=[Player1[0,2],Player1[1,1]]
+[16:15:02.175 +   89855ms] MODO   Cancel: HandCardSelected → Idle | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:15:02.182 +   89861ms] MODO   BeginPendingChoice ability=ability-mage: Idle → PendingChoice | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/1
+[16:15:02.182 +   89861ms] MODO   Cancel: PendingChoice = PendingChoice | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/1
+[16:15:02.182 +   89861ms] MODO   CellClick pos=P2[0,3] highlight=ValidDestination: HandCardSelected → PendingChoice | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/1
+[16:15:03.331 +   91011ms] INPUT  BoardCell Cell_2 pos=P1[0,2] highlight=PendingTarget occupied=True
+[16:15:03.332 +   91011ms] MODO   CellClick pos=P1[0,2] highlight=PendingTarget: PendingChoice = PendingChoice | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=1/1
+[16:15:07.491 +   95171ms] INPUT  BoardCell Cell_6 pos=P1[1,1] highlight=PendingTarget occupied=True
+[16:15:07.491 +   95171ms] MODO   CellClick pos=P1[1,1] highlight=PendingTarget: PendingChoice = PendingChoice | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=1/1
+[16:15:09.151 +   96831ms] INPUT  BoardCell Cell_6 pos=P1[1,1] highlight=PendingTarget occupied=True
+[16:15:09.151 +   96831ms] MODO   CellClick pos=P1[1,1] highlight=PendingTarget: PendingChoice = PendingChoice | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=1/1
+[16:15:10.591 +   98270ms] CMD >> turno=4 ativo=Player2 fase=Action SelectTarget(jogador=Player2 alvos=[667c5b3a])
+[16:15:10.597 +   98277ms] CMD << SelectTarget OK (2 eventos)
+[16:15:10.598 +   98277ms] EVENTO TargetSelectedEvent { Player = Player2, AbilitySourceId = 00000000, Targets = System.Guid[] }
+[16:15:10.598 +   98277ms] EVENTO UnitStunnedEvent { InstanceId = 667c5b3a, ExpiresAtTurn = 6 }
+[16:15:10.598 +   98277ms] ESTADO turno=4 ativo=Player2 fase=Action resultado=Ongoing
+[16:15:10.598 +   98277ms]    Player1: HP=20 deck=33 mão=4 cemitério=0 invocar/fundir=não
+[16:15:10.598 +   98277ms]       mão: 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) | f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie)
+[16:15:10.598 +   98277ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=1 prevenção_usada=0
+[16:15:10.598 +   98277ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:15:10.598 +   98277ms]    Player2: HP=20 deck=33 mão=4 cemitério=1 invocar/fundir=não
+[16:15:10.598 +   98277ms]       mão: aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon) | a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage)
+[16:15:10.598 +   98277ms]       Player2[0,3] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:15:10.598 +   98277ms]    escolha pendente: nenhuma
+[16:15:10.598 +   98278ms] MODO   CommitPendingChoice: PendingChoice → Idle | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:15:11.700 +   99380ms] INPUT  BoardCell Cell_2 pos=P1[0,2] highlight=None occupied=True
+[16:15:11.701 +   99381ms] MODO   CellClick pos=P1[0,2] highlight=None: Idle = Idle | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:13.945 +  161624ms] INPUT  BoardCell Cell_18 pos=P2[0,3] highlight=None occupied=True
+[16:16:13.945 +  161625ms] MODO   CellClick pos=P2[0,3] highlight=None: Idle → BoardCardSelected | turn=4 active=Player2 hand=- board=P2[0,3] m1=- m2=- pendingTargets=0/-
+[16:16:14.875 +  162555ms] INPUT  BoardCell Cell_18 pos=P2[0,3] highlight=Selected occupied=True
+[16:16:14.876 +  162555ms] MODO   Cancel: BoardCardSelected → Idle | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:14.876 +  162555ms] MODO   CellClick pos=P2[0,3] highlight=Selected: BoardCardSelected → Idle | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:23.585 +  171264ms] INPUT  BoardCell Cell_18 pos=P2[0,3] highlight=None occupied=True
+[16:16:23.585 +  171265ms] MODO   CellClick pos=P2[0,3] highlight=None: Idle → BoardCardSelected | turn=4 active=Player2 hand=- board=P2[0,3] m1=- m2=- pendingTargets=0/-
+[16:16:23.849 +  171528ms] INPUT  BoardCell Cell_13 pos=P2[1,3] highlight=ValidDestination occupied=False
+[16:16:23.849 +  171528ms] CMD >> turno=4 ativo=Player2 fase=Action Move(jogador=Player2 de=Player2[0,3] para=Player2[1,3])
+[16:16:23.849 +  171528ms] CMD << Move OK (1 eventos)
+[16:16:23.849 +  171528ms] EVENTO CardMovedEvent { Player = Player2, InstanceId = 822f80f7, From = Player2[0,3], To = Player2[1,3] }
+[16:16:23.849 +  171528ms] ESTADO turno=4 ativo=Player2 fase=Action resultado=Ongoing
+[16:16:23.849 +  171528ms]    Player1: HP=20 deck=33 mão=4 cemitério=0 invocar/fundir=não
+[16:16:23.849 +  171528ms]       mão: 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) | f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie)
+[16:16:23.849 +  171528ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=1 prevenção_usada=0
+[16:16:23.849 +  171528ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:16:23.849 +  171528ms]    Player2: HP=20 deck=33 mão=4 cemitério=1 invocar/fundir=não
+[16:16:23.849 +  171528ms]       mão: aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon) | a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage)
+[16:16:23.849 +  171528ms]       Player2[1,3] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:16:23.849 +  171528ms]    escolha pendente: nenhuma
+[16:16:23.850 +  171529ms] MODO   Cancel: BoardCardSelected → Idle | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:23.851 +  171531ms] MODO   Cancel: Idle = Idle | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:23.851 +  171531ms] MODO   CellClick pos=P2[1,3] highlight=ValidDestination: BoardCardSelected → Idle | turn=4 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:25.481 +  173160ms] CMD >> turno=4 ativo=Player2 fase=Action EndPhase(jogador=Player2)
+[16:16:25.481 +  173160ms] CMD << EndPhase OK (3 eventos)
+[16:16:25.481 +  173160ms] EVENTO TurnEndedEvent { Player = Player2 }
+[16:16:25.481 +  173160ms] EVENTO CardDrawnEvent { Player = Player1, InstanceId = 0b4d1679 }
+[16:16:25.481 +  173160ms] EVENTO TurnStartedEvent { ActivePlayer = Player1, TurnNumber = 5 }
+[16:16:25.481 +  173160ms] ESTADO turno=5 ativo=Player1 fase=Action resultado=Ongoing
+[16:16:25.481 +  173160ms]    Player1: HP=20 deck=32 mão=5 cemitério=0 invocar/fundir=sim
+[16:16:25.481 +  173160ms]       mão: 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) | f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon)
+[16:16:25.481 +  173160ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=1 prevenção_usada=0
+[16:16:25.481 +  173160ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:16:25.481 +  173160ms]    Player2: HP=20 deck=33 mão=4 cemitério=1 invocar/fundir=não
+[16:16:25.481 +  173160ms]       mão: aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon) | a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage)
+[16:16:25.481 +  173160ms]       Player2[1,3] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:16:25.481 +  173160ms]    escolha pendente: nenhuma
+[16:16:25.487 +  173166ms] MODO   Cancel: Idle = Idle | turn=5 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:39.927 +  187607ms] INPUT  CardView hand card=6e5b4b1f
+[16:16:39.928 +  187608ms] MODO   HandClick card=6e5b4b1f: Idle → HandCardSelected | turn=5 active=Player1 hand=6e5b4b1f board=- m1=- m2=- pendingTargets=0/-
+[16:16:41.177 +  188857ms] INPUT  BoardCell Cell_18 pos=P1[0,3] highlight=ValidDestination occupied=False
+[16:16:41.177 +  188857ms] CMD >> turno=5 ativo=Player1 fase=Action Summon(jogador=Player1 carta=6e5b4b1f destino=Player1[0,3])
+[16:16:41.177 +  188857ms] CMD << Summon OK (1 eventos)
+[16:16:41.178 +  188857ms] EVENTO CardSummonedEvent { Player = Player1, InstanceId = 6e5b4b1f, Position = Player1[0,3] }
+[16:16:41.178 +  188857ms] ESTADO turno=5 ativo=Player1 fase=Action resultado=Ongoing
+[16:16:41.178 +  188857ms]    Player1: HP=20 deck=32 mão=4 cemitério=0 invocar/fundir=não
+[16:16:41.178 +  188857ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon)
+[16:16:41.178 +  188857ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=1 prevenção_usada=0
+[16:16:41.178 +  188857ms]       Player1[0,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:16:41.178 +  188857ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:16:41.178 +  188857ms]    Player2: HP=20 deck=33 mão=4 cemitério=1 invocar/fundir=não
+[16:16:41.178 +  188857ms]       mão: aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon) | a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage)
+[16:16:41.178 +  188857ms]       Player2[1,3] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:16:41.178 +  188857ms]    escolha pendente: nenhuma
+[16:16:41.178 +  188858ms] MODO   Cancel: HandCardSelected → Idle | turn=5 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:41.184 +  188863ms] MODO   Cancel: Idle = Idle | turn=5 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:41.184 +  188863ms] MODO   CellClick pos=P1[0,3] highlight=ValidDestination: HandCardSelected → Idle | turn=5 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:41.657 +  189336ms] INPUT  BoardCell Cell_18 pos=P1[0,3] highlight=None occupied=True
+[16:16:41.657 +  189337ms] MODO   CellClick pos=P1[0,3] highlight=None: Idle → BoardCardSelected | turn=5 active=Player1 hand=- board=P1[0,3] m1=- m2=- pendingTargets=0/-
+[16:16:42.205 +  189885ms] INPUT  BoardCell Cell_13 pos=P1[1,3] highlight=ValidDestination occupied=False
+[16:16:42.205 +  189885ms] CMD >> turno=5 ativo=Player1 fase=Action Move(jogador=Player1 de=Player1[0,3] para=Player1[1,3])
+[16:16:42.205 +  189885ms] CMD << Move OK (1 eventos)
+[16:16:42.206 +  189885ms] EVENTO CardMovedEvent { Player = Player1, InstanceId = 6e5b4b1f, From = Player1[0,3], To = Player1[1,3] }
+[16:16:42.206 +  189885ms] ESTADO turno=5 ativo=Player1 fase=Action resultado=Ongoing
+[16:16:42.206 +  189885ms]    Player1: HP=20 deck=32 mão=4 cemitério=0 invocar/fundir=não
+[16:16:42.206 +  189885ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon)
+[16:16:42.206 +  189885ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=1 prevenção_usada=0
+[16:16:42.206 +  189885ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:16:42.206 +  189885ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:16:42.206 +  189885ms]    Player2: HP=20 deck=33 mão=4 cemitério=1 invocar/fundir=não
+[16:16:42.206 +  189885ms]       mão: aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon) | a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage)
+[16:16:42.206 +  189885ms]       Player2[1,3] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:16:42.206 +  189885ms]    escolha pendente: nenhuma
+[16:16:42.206 +  189886ms] MODO   Cancel: BoardCardSelected → Idle | turn=5 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:42.208 +  189888ms] MODO   Cancel: Idle = Idle | turn=5 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:42.208 +  189888ms] MODO   CellClick pos=P1[1,3] highlight=ValidDestination: BoardCardSelected → Idle | turn=5 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:43.525 +  191204ms] INPUT  BoardCell Cell_11 pos=P1[1,1] highlight=None occupied=True
+[16:16:43.526 +  191205ms] MODO   CellClick pos=P1[1,1] highlight=None: Idle → BoardCardSelected | turn=5 active=Player1 hand=- board=P1[1,1] m1=- m2=- pendingTargets=0/-
+[16:16:44.803 +  192482ms] INPUT  BoardCell Cell_6 pos=P2[1,1] highlight=EnemyTarget occupied=False
+[16:16:44.803 +  192482ms] CMD >> turno=5 ativo=Player1 fase=Action Attack(jogador=Player1 atacante=Player1[1,1] alvo=Player2[1,1])
+[16:16:44.803 +  192483ms] CMD << Attack OK (2 eventos)
+[16:16:44.803 +  192483ms] EVENTO CardAttackedEvent { Attacker = Player1, AttackerPosition = Player1[1,1], TargetPosition = Player2[1,1] }
+[16:16:44.804 +  192483ms] EVENTO DamageDealtToPlayerEvent { Target = Player2, Amount = 2, RemainingHp = 18 }
+[16:16:44.804 +  192483ms] ESTADO turno=5 ativo=Player1 fase=Action resultado=Ongoing
+[16:16:44.804 +  192483ms]    Player1: HP=20 deck=32 mão=4 cemitério=0 invocar/fundir=não
+[16:16:44.804 +  192483ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon)
+[16:16:44.804 +  192483ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=1 prevenção_usada=0
+[16:16:44.804 +  192483ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:16:44.804 +  192483ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:16:44.804 +  192483ms]    Player2: HP=18 deck=33 mão=4 cemitério=1 invocar/fundir=não
+[16:16:44.804 +  192483ms]       mão: aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon) | a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage)
+[16:16:44.804 +  192483ms]       Player2[1,3] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:16:44.804 +  192483ms]    escolha pendente: nenhuma
+[16:16:44.805 +  192484ms] MODO   Cancel: BoardCardSelected → Idle | turn=5 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:44.805 +  192484ms] MODO   CellClick pos=P2[1,1] highlight=EnemyTarget: BoardCardSelected → Idle | turn=5 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:16:47.581 +  195260ms] CMD >> turno=5 ativo=Player1 fase=Action EndPhase(jogador=Player1)
+[16:16:47.581 +  195260ms] CMD << EndPhase OK (4 eventos)
+[16:16:47.581 +  195260ms] EVENTO TurnEndedEvent { Player = Player1 }
+[16:16:47.581 +  195261ms] EVENTO StunExpiredEvent { InstanceId = 667c5b3a }
+[16:16:47.581 +  195261ms] EVENTO CardDrawnEvent { Player = Player2, InstanceId = 08a51b58 }
+[16:16:47.581 +  195261ms] EVENTO TurnStartedEvent { ActivePlayer = Player2, TurnNumber = 6 }
+[16:16:47.581 +  195261ms] ESTADO turno=6 ativo=Player2 fase=Action resultado=Ongoing
+[16:16:47.581 +  195261ms]    Player1: HP=20 deck=32 mão=4 cemitério=0 invocar/fundir=não
+[16:16:47.581 +  195261ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon)
+[16:16:47.581 +  195261ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:16:47.581 +  195261ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:16:47.581 +  195261ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:16:47.581 +  195261ms]    Player2: HP=18 deck=32 mão=5 cemitério=1 invocar/fundir=sim
+[16:16:47.581 +  195261ms]       mão: aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon) | a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy)
+[16:16:47.581 +  195261ms]       Player2[1,3] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:16:47.582 +  195261ms]    escolha pendente: nenhuma
+[16:16:47.588 +  195267ms] MODO   Cancel: Idle = Idle | turn=6 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:13.987 +  221667ms] INPUT  BoardCell Cell_13 pos=P2[1,3] highlight=None occupied=True
+[16:17:13.988 +  221668ms] MODO   CellClick pos=P2[1,3] highlight=None: Idle → BoardCardSelected | turn=6 active=Player2 hand=- board=P2[1,3] m1=- m2=- pendingTargets=0/-
+[16:17:14.307 +  221986ms] INPUT  BoardCell Cell_14 pos=P2[1,4] highlight=ValidDestination occupied=False
+[16:17:14.307 +  221986ms] CMD >> turno=6 ativo=Player2 fase=Action Move(jogador=Player2 de=Player2[1,3] para=Player2[1,4])
+[16:17:14.307 +  221986ms] CMD << Move OK (1 eventos)
+[16:17:14.307 +  221986ms] EVENTO CardMovedEvent { Player = Player2, InstanceId = 822f80f7, From = Player2[1,3], To = Player2[1,4] }
+[16:17:14.307 +  221986ms] ESTADO turno=6 ativo=Player2 fase=Action resultado=Ongoing
+[16:17:14.307 +  221986ms]    Player1: HP=20 deck=32 mão=4 cemitério=0 invocar/fundir=não
+[16:17:14.307 +  221986ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon)
+[16:17:14.307 +  221986ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:14.307 +  221986ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:14.307 +  221986ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:14.307 +  221986ms]    Player2: HP=18 deck=32 mão=5 cemitério=1 invocar/fundir=sim
+[16:17:14.307 +  221986ms]       mão: aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon) | a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy)
+[16:17:14.307 +  221986ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=1 atordoado=0 prevenção_usada=0
+[16:17:14.307 +  221986ms]    escolha pendente: nenhuma
+[16:17:14.308 +  221987ms] MODO   Cancel: BoardCardSelected → Idle | turn=6 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:14.310 +  221989ms] MODO   Cancel: Idle = Idle | turn=6 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:14.310 +  221989ms] MODO   CellClick pos=P2[1,4] highlight=ValidDestination: BoardCardSelected → Idle | turn=6 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:14.751 +  222431ms] INPUT  BoardCell Cell_14 pos=P2[1,4] highlight=None occupied=True
+[16:17:14.752 +  222431ms] MODO   CellClick pos=P2[1,4] highlight=None: Idle → BoardCardSelected | turn=6 active=Player2 hand=- board=P2[1,4] m1=- m2=- pendingTargets=0/-
+[16:17:15.522 +  223202ms] INPUT  BoardCell Cell_9 pos=P1[1,4] highlight=EnemyTarget occupied=False
+[16:17:15.522 +  223202ms] CMD >> turno=6 ativo=Player2 fase=Action Attack(jogador=Player2 atacante=Player2[1,4] alvo=Player1[1,4])
+[16:17:15.522 +  223202ms] CMD << Attack OK (2 eventos)
+[16:17:15.522 +  223202ms] EVENTO CardAttackedEvent { Attacker = Player2, AttackerPosition = Player2[1,4], TargetPosition = Player1[1,4] }
+[16:17:15.522 +  223202ms] EVENTO DamageDealtToPlayerEvent { Target = Player1, Amount = 2, RemainingHp = 18 }
+[16:17:15.522 +  223202ms] ESTADO turno=6 ativo=Player2 fase=Action resultado=Ongoing
+[16:17:15.522 +  223202ms]    Player1: HP=18 deck=32 mão=4 cemitério=0 invocar/fundir=não
+[16:17:15.522 +  223202ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon)
+[16:17:15.522 +  223202ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:15.523 +  223202ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:15.523 +  223202ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:15.523 +  223202ms]    Player2: HP=18 deck=32 mão=5 cemitério=1 invocar/fundir=sim
+[16:17:15.523 +  223202ms]       mão: aa4e6aa5 Zombie Earth (Advanced, base 4, ability-zombie) | 64274f62 Dragon Fire (Base, base 2, ability-dragon) | a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy)
+[16:17:15.523 +  223202ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:15.523 +  223202ms]    escolha pendente: nenhuma
+[16:17:15.524 +  223203ms] MODO   Cancel: BoardCardSelected → Idle | turn=6 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:15.524 +  223203ms] MODO   CellClick pos=P1[1,4] highlight=EnemyTarget: BoardCardSelected → Idle | turn=6 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:22.995 +  230675ms] INPUT  CardView hand card=64274f62
+[16:17:22.997 +  230676ms] MODO   HandClick card=64274f62: Idle → HandCardSelected | turn=6 active=Player2 hand=64274f62 board=- m1=- m2=- pendingTargets=0/-
+[16:17:24.060 +  231739ms] MODO   BeginFusion: HandCardSelected → FusionAwaitSecond | turn=6 active=Player2 hand=- board=- m1=64274f62@hand m2=- pendingTargets=0/-
+[16:17:24.586 +  232265ms] INPUT  CardView hand card=926f1dc0
+[16:17:24.587 +  232266ms] MODO   Cancel: FusionAwaitSecond → Idle | turn=6 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:24.590 +  232269ms] MODO   HandClick card=926f1dc0: FusionAwaitSecond → Idle | turn=6 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:27.183 +  234863ms] INPUT  CardView hand card=aa4e6aa5
+[16:17:27.184 +  234864ms] MODO   HandClick card=aa4e6aa5: Idle → HandCardSelected | turn=6 active=Player2 hand=aa4e6aa5 board=- m1=- m2=- pendingTargets=0/-
+[16:17:32.663 +  240343ms] INPUT  CardView hand card=64274f62
+[16:17:32.664 +  240344ms] MODO   HandClick card=64274f62: HandCardSelected = HandCardSelected | turn=6 active=Player2 hand=64274f62 board=- m1=- m2=- pendingTargets=0/-
+[16:17:36.714 +  244393ms] MODO   BeginFusion: HandCardSelected → FusionAwaitSecond | turn=6 active=Player2 hand=- board=- m1=64274f62@hand m2=- pendingTargets=0/-
+[16:17:37.206 +  244885ms] INPUT  CardView hand card=aa4e6aa5
+[16:17:37.207 +  244886ms] MODO   Cancel: FusionAwaitSecond → Idle | turn=6 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:37.213 +  244892ms] MODO   HandClick card=aa4e6aa5: FusionAwaitSecond → Idle | turn=6 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:38.854 +  246533ms] MODO   BeginFusionDestination: Idle → FusionAwaitDestination | turn=6 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:39.637 +  247316ms] INPUT  BoardCell Cell_17 pos=P2[0,2] highlight=ValidDestination occupied=False
+[16:17:39.638 +  247317ms] MODO   Cancel: FusionAwaitDestination → Idle | turn=6 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:39.638 +  247317ms] CMD >> turno=6 ativo=Player2 fase=Action Fuse(jogador=Player2 m1=64274f62@mão m2=aa4e6aa5@mão destino=Player2[0,2])
+[16:17:39.638 +  247318ms] CMD << Fuse OK (1 eventos)
+[16:17:39.639 +  247318ms] EVENTO CardFusedEvent { Player = Player2, Material1InstanceId = 64274f62, Material2InstanceId = aa4e6aa5, ResultInstanceId = 45a74bdc, ResultPosition = Player2[0,2] }
+[16:17:39.639 +  247318ms] ESTADO turno=6 ativo=Player2 fase=Action resultado=Ongoing
+[16:17:39.639 +  247318ms]    Player1: HP=18 deck=32 mão=4 cemitério=0 invocar/fundir=não
+[16:17:39.639 +  247318ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon)
+[16:17:39.639 +  247318ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:39.639 +  247318ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:39.639 +  247318ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:39.639 +  247318ms]    Player2: HP=18 deck=32 mão=3 cemitério=1 invocar/fundir=não
+[16:17:39.639 +  247318ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy)
+[16:17:39.639 +  247318ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=6 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:39.639 +  247318ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:39.639 +  247318ms]    escolha pendente: nenhuma
+[16:17:39.639 +  247319ms] MODO   Cancel: Idle = Idle | turn=6 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:39.644 +  247323ms] MODO   CellClick pos=P2[0,2] highlight=ValidDestination: FusionAwaitDestination → Idle | turn=6 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:44.880 +  252560ms] CMD >> turno=6 ativo=Player2 fase=Action EndPhase(jogador=Player2)
+[16:17:44.880 +  252560ms] CMD << EndPhase OK (3 eventos)
+[16:17:44.880 +  252560ms] EVENTO TurnEndedEvent { Player = Player2 }
+[16:17:44.881 +  252560ms] EVENTO CardDrawnEvent { Player = Player1, InstanceId = a0f176e5 }
+[16:17:44.881 +  252560ms] EVENTO TurnStartedEvent { ActivePlayer = Player1, TurnNumber = 7 }
+[16:17:44.881 +  252560ms] ESTADO turno=7 ativo=Player1 fase=Action resultado=Ongoing
+[16:17:44.881 +  252560ms]    Player1: HP=18 deck=31 mão=5 cemitério=0 invocar/fundir=sim
+[16:17:44.881 +  252560ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon) | a0f176e5 Fairy Air (Base, base 2, ability-fairy)
+[16:17:44.881 +  252560ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:17:44.881 +  252560ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:17:44.881 +  252560ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:17:44.881 +  252560ms]    Player2: HP=18 deck=32 mão=3 cemitério=1 invocar/fundir=não
+[16:17:44.881 +  252560ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy)
+[16:17:44.881 +  252560ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=6 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:44.881 +  252560ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:44.881 +  252560ms]    escolha pendente: nenhuma
+[16:17:44.886 +  252566ms] MODO   Cancel: Idle = Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:47.402 +  255081ms] INPUT  BoardCell Cell_17 pos=P1[0,2] highlight=None occupied=True
+[16:17:47.403 +  255082ms] MODO   CellClick pos=P1[0,2] highlight=None: Idle → BoardCardSelected | turn=7 active=Player1 hand=- board=P1[0,2] m1=- m2=- pendingTargets=0/-
+[16:17:48.013 +  255692ms] INPUT  BoardCell Cell_2 pos=P2[0,2] highlight=EnemyTarget occupied=True
+[16:17:48.013 +  255692ms] CMD >> turno=7 ativo=Player1 fase=Action Attack(jogador=Player1 atacante=Player1[0,2] alvo=Player2[0,2])
+[16:17:48.013 +  255692ms] CMD << Attack OK (1 eventos)
+[16:17:48.013 +  255692ms] EVENTO CardAttackedEvent { Attacker = Player1, AttackerPosition = Player1[0,2], TargetPosition = Player2[0,2] }
+[16:17:48.013 +  255692ms] ESTADO turno=7 ativo=Player1 fase=Action resultado=Ongoing
+[16:17:48.013 +  255692ms]    Player1: HP=18 deck=31 mão=5 cemitério=0 invocar/fundir=sim
+[16:17:48.013 +  255692ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon) | a0f176e5 Fairy Air (Base, base 2, ability-fairy)
+[16:17:48.013 +  255692ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:48.013 +  255692ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:17:48.013 +  255692ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:17:48.013 +  255692ms]    Player2: HP=18 deck=32 mão=3 cemitério=1 invocar/fundir=não
+[16:17:48.013 +  255692ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy)
+[16:17:48.013 +  255692ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=4 dano=2 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:48.013 +  255692ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:48.013 +  255692ms]    escolha pendente: nenhuma
+[16:17:48.014 +  255693ms] MODO   Cancel: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:48.014 +  255693ms] MODO   CellClick pos=P2[0,2] highlight=EnemyTarget: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:49.582 +  257262ms] INPUT  BoardCell Cell_13 pos=P1[1,3] highlight=None occupied=True
+[16:17:49.583 +  257263ms] MODO   CellClick pos=P1[1,3] highlight=None: Idle → BoardCardSelected | turn=7 active=Player1 hand=- board=P1[1,3] m1=- m2=- pendingTargets=0/-
+[16:17:49.958 +  257637ms] INPUT  BoardCell Cell_8 pos=P2[1,3] highlight=EnemyTarget occupied=False
+[16:17:49.958 +  257637ms] CMD >> turno=7 ativo=Player1 fase=Action Attack(jogador=Player1 atacante=Player1[1,3] alvo=Player2[1,3])
+[16:17:49.958 +  257637ms] CMD << Attack OK (2 eventos)
+[16:17:49.958 +  257637ms] EVENTO CardAttackedEvent { Attacker = Player1, AttackerPosition = Player1[1,3], TargetPosition = Player2[1,3] }
+[16:17:49.958 +  257637ms] EVENTO DamageDealtToPlayerEvent { Target = Player2, Amount = 2, RemainingHp = 16 }
+[16:17:49.958 +  257637ms] ESTADO turno=7 ativo=Player1 fase=Action resultado=Ongoing
+[16:17:49.958 +  257637ms]    Player1: HP=18 deck=31 mão=5 cemitério=0 invocar/fundir=sim
+[16:17:49.958 +  257637ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon) | a0f176e5 Fairy Air (Base, base 2, ability-fairy)
+[16:17:49.958 +  257637ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:49.958 +  257637ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:17:49.958 +  257637ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:49.958 +  257637ms]    Player2: HP=16 deck=32 mão=3 cemitério=1 invocar/fundir=não
+[16:17:49.958 +  257637ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy)
+[16:17:49.958 +  257637ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=4 dano=2 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:49.958 +  257637ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:49.958 +  257637ms]    escolha pendente: nenhuma
+[16:17:49.959 +  257639ms] MODO   Cancel: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:49.959 +  257639ms] MODO   CellClick pos=P2[1,3] highlight=EnemyTarget: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:50.909 +  258588ms] INPUT  BoardCell Cell_11 pos=P1[1,1] highlight=None occupied=True
+[16:17:50.910 +  258590ms] MODO   CellClick pos=P1[1,1] highlight=None: Idle → BoardCardSelected | turn=7 active=Player1 hand=- board=P1[1,1] m1=- m2=- pendingTargets=0/-
+[16:17:51.249 +  258929ms] INPUT  BoardCell Cell_6 pos=P2[1,1] highlight=EnemyTarget occupied=False
+[16:17:51.249 +  258929ms] CMD >> turno=7 ativo=Player1 fase=Action Attack(jogador=Player1 atacante=Player1[1,1] alvo=Player2[1,1])
+[16:17:51.249 +  258929ms] CMD << Attack OK (2 eventos)
+[16:17:51.249 +  258929ms] EVENTO CardAttackedEvent { Attacker = Player1, AttackerPosition = Player1[1,1], TargetPosition = Player2[1,1] }
+[16:17:51.249 +  258929ms] EVENTO DamageDealtToPlayerEvent { Target = Player2, Amount = 2, RemainingHp = 14 }
+[16:17:51.249 +  258929ms] ESTADO turno=7 ativo=Player1 fase=Action resultado=Ongoing
+[16:17:51.249 +  258929ms]    Player1: HP=18 deck=31 mão=5 cemitério=0 invocar/fundir=sim
+[16:17:51.249 +  258929ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | f57c4f96 Mage Water (Advanced, base 4, ability-mage) | 1ec0683a Zombie Water (Base, base 2, ability-zombie) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon) | a0f176e5 Fairy Air (Base, base 2, ability-fairy)
+[16:17:51.249 +  258929ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:51.249 +  258929ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:51.249 +  258929ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:51.249 +  258929ms]    Player2: HP=14 deck=32 mão=3 cemitério=1 invocar/fundir=não
+[16:17:51.249 +  258929ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy)
+[16:17:51.249 +  258929ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=4 dano=2 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:51.249 +  258929ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:17:51.250 +  258929ms]    escolha pendente: nenhuma
+[16:17:51.251 +  258930ms] MODO   Cancel: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:51.251 +  258930ms] MODO   CellClick pos=P2[1,1] highlight=EnemyTarget: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:17:58.222 +  265902ms] INPUT  CardView hand card=1ec0683a
+[16:17:58.223 +  265903ms] MODO   HandClick card=1ec0683a: Idle → HandCardSelected | turn=7 active=Player1 hand=1ec0683a board=- m1=- m2=- pendingTargets=0/-
+[16:17:59.801 +  267480ms] MODO   BeginFusion: HandCardSelected → FusionAwaitSecond | turn=7 active=Player1 hand=- board=- m1=1ec0683a@hand m2=- pendingTargets=0/-
+[16:18:00.500 +  268180ms] INPUT  CardView hand card=f57c4f96
+[16:18:00.502 +  268181ms] MODO   Cancel: FusionAwaitSecond → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:00.505 +  268185ms] MODO   HandClick card=f57c4f96: FusionAwaitSecond → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:02.530 +  270210ms] MODO   BeginFusionDestination: Idle → FusionAwaitDestination | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:04.918 +  272597ms] INPUT  BoardCell Cell_15 pos=P1[0,0] highlight=ValidDestination occupied=False
+[16:18:04.919 +  272598ms] MODO   Cancel: FusionAwaitDestination → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:04.919 +  272598ms] CMD >> turno=7 ativo=Player1 fase=Action Fuse(jogador=Player1 m1=1ec0683a@mão m2=f57c4f96@mão destino=Player1[0,0])
+[16:18:04.919 +  272598ms] CMD << Fuse OK (2 eventos)
+[16:18:04.919 +  272598ms] EVENTO CardFusedEvent { Player = Player1, Material1InstanceId = 1ec0683a, Material2InstanceId = f57c4f96, ResultInstanceId = 21f7639b, ResultPosition = Player1[0,0] }
+[16:18:04.919 +  272598ms] EVENTO AbilityTriggeredEvent { SourceInstanceId = 21f7639b, AbilityId = ability-mage, Trigger = OnEnter }
+[16:18:04.919 +  272598ms] ESTADO turno=7 ativo=Player1 fase=Action resultado=Ongoing
+[16:18:04.919 +  272598ms]    Player1: HP=18 deck=31 mão=3 cemitério=0 invocar/fundir=não
+[16:18:04.919 +  272598ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon) | a0f176e5 Fairy Air (Base, base 2, ability-fairy)
+[16:18:04.919 +  272598ms]       Player1[0,0] 21f7639b Mage Water Legendary (Legendary, base 6, ability-mage) poder=6 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:04.919 +  272598ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:04.919 +  272598ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:04.919 +  272598ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:04.919 +  272598ms]    Player2: HP=14 deck=32 mão=3 cemitério=1 invocar/fundir=não
+[16:18:04.919 +  272598ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy)
+[16:18:04.919 +  272598ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=4 dano=2 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:04.919 +  272598ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:04.919 +  272598ms]    escolha pendente: ability-mage dono=Player1 quantidade=2 alvos=[Player2[0,2],Player2[1,4]]
+[16:18:04.920 +  272599ms] MODO   Cancel: Idle = Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:04.925 +  272604ms] MODO   BeginPendingChoice ability=ability-mage: Idle → PendingChoice | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/2
+[16:18:04.925 +  272604ms] MODO   CellClick pos=P1[0,0] highlight=ValidDestination: FusionAwaitDestination → PendingChoice | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/2
+[16:18:06.258 +  273938ms] INPUT  BoardCell Cell_2 pos=P2[0,2] highlight=PendingTarget occupied=True
+[16:18:06.259 +  273938ms] MODO   CellClick pos=P2[0,2] highlight=PendingTarget: PendingChoice = PendingChoice | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=1/2
+[16:18:06.856 +  274535ms] INPUT  BoardCell Cell_9 pos=P2[1,4] highlight=PendingTarget occupied=True
+[16:18:06.856 +  274535ms] MODO   CellClick pos=P2[1,4] highlight=PendingTarget: PendingChoice = PendingChoice | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=2/2
+[16:18:08.099 +  275779ms] CMD >> turno=7 ativo=Player1 fase=Action SelectTarget(jogador=Player1 alvos=[45a74bdc,822f80f7])
+[16:18:08.099 +  275779ms] CMD << SelectTarget OK (3 eventos)
+[16:18:08.099 +  275779ms] EVENTO TargetSelectedEvent { Player = Player1, AbilitySourceId = 00000000, Targets = System.Guid[] }
+[16:18:08.099 +  275779ms] EVENTO UnitStunnedEvent { InstanceId = 45a74bdc, ExpiresAtTurn = 9 }
+[16:18:08.099 +  275779ms] EVENTO UnitStunnedEvent { InstanceId = 822f80f7, ExpiresAtTurn = 9 }
+[16:18:08.099 +  275779ms] ESTADO turno=7 ativo=Player1 fase=Action resultado=Ongoing
+[16:18:08.099 +  275779ms]    Player1: HP=18 deck=31 mão=3 cemitério=0 invocar/fundir=não
+[16:18:08.099 +  275779ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon) | a0f176e5 Fairy Air (Base, base 2, ability-fairy)
+[16:18:08.099 +  275779ms]       Player1[0,0] 21f7639b Mage Water Legendary (Legendary, base 6, ability-mage) poder=6 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:08.099 +  275779ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:08.099 +  275779ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:08.099 +  275779ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:08.099 +  275779ms]    Player2: HP=14 deck=32 mão=3 cemitério=1 invocar/fundir=não
+[16:18:08.099 +  275779ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy)
+[16:18:08.099 +  275779ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=4 dano=2 buff=0 debuff=0 mover=1 atacar=0 atordoado=1 prevenção_usada=0
+[16:18:08.099 +  275779ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=1 prevenção_usada=0
+[16:18:08.099 +  275779ms]    escolha pendente: nenhuma
+[16:18:08.100 +  275779ms] MODO   CommitPendingChoice: PendingChoice → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:09.807 +  277487ms] INPUT  BoardCell Cell_15 pos=P1[0,0] highlight=None occupied=True
+[16:18:09.808 +  277488ms] MODO   CellClick pos=P1[0,0] highlight=None: Idle → BoardCardSelected | turn=7 active=Player1 hand=- board=P1[0,0] m1=- m2=- pendingTargets=0/-
+[16:18:10.036 +  277716ms] INPUT  BoardCell Cell_10 pos=P1[1,0] highlight=ValidDestination occupied=False
+[16:18:10.036 +  277716ms] CMD >> turno=7 ativo=Player1 fase=Action Move(jogador=Player1 de=Player1[0,0] para=Player1[1,0])
+[16:18:10.037 +  277716ms] CMD << Move OK (1 eventos)
+[16:18:10.037 +  277716ms] EVENTO CardMovedEvent { Player = Player1, InstanceId = 21f7639b, From = Player1[0,0], To = Player1[1,0] }
+[16:18:10.037 +  277716ms] ESTADO turno=7 ativo=Player1 fase=Action resultado=Ongoing
+[16:18:10.037 +  277716ms]    Player1: HP=18 deck=31 mão=3 cemitério=0 invocar/fundir=não
+[16:18:10.037 +  277716ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon) | a0f176e5 Fairy Air (Base, base 2, ability-fairy)
+[16:18:10.037 +  277716ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:10.037 +  277716ms]       Player1[1,0] 21f7639b Mage Water Legendary (Legendary, base 6, ability-mage) poder=6 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:10.037 +  277716ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:10.037 +  277716ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:10.037 +  277716ms]    Player2: HP=14 deck=32 mão=3 cemitério=1 invocar/fundir=não
+[16:18:10.037 +  277716ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy)
+[16:18:10.037 +  277716ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=4 dano=2 buff=0 debuff=0 mover=1 atacar=0 atordoado=1 prevenção_usada=0
+[16:18:10.037 +  277716ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=1 prevenção_usada=0
+[16:18:10.037 +  277716ms]    escolha pendente: nenhuma
+[16:18:10.037 +  277717ms] MODO   Cancel: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:10.039 +  277718ms] MODO   Cancel: Idle = Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:10.039 +  277718ms] MODO   CellClick pos=P1[1,0] highlight=ValidDestination: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:10.946 +  278626ms] INPUT  BoardCell Cell_11 pos=P1[1,1] highlight=None occupied=True
+[16:18:10.947 +  278627ms] MODO   CellClick pos=P1[1,1] highlight=None: Idle → BoardCardSelected | turn=7 active=Player1 hand=- board=P1[1,1] m1=- m2=- pendingTargets=0/-
+[16:18:11.537 +  279216ms] INPUT  BoardCell Cell_6 pos=P2[1,1] highlight=AttackPreview occupied=False
+[16:18:11.537 +  279217ms] MODO   Cancel: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:11.538 +  279217ms] MODO   CellClick pos=P2[1,1] highlight=AttackPreview: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:14.516 +  282196ms] INPUT  BoardCell Cell_13 pos=P1[1,3] highlight=None occupied=True
+[16:18:14.517 +  282197ms] MODO   CellClick pos=P1[1,3] highlight=None: Idle → BoardCardSelected | turn=7 active=Player1 hand=- board=P1[1,3] m1=- m2=- pendingTargets=0/-
+[16:18:14.787 +  282467ms] INPUT  BoardCell Cell_8 pos=P2[1,3] highlight=AttackPreview occupied=False
+[16:18:14.788 +  282467ms] MODO   Cancel: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:14.789 +  282468ms] MODO   CellClick pos=P2[1,3] highlight=AttackPreview: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:15.870 +  283550ms] INPUT  BoardCell Cell_17 pos=P1[0,2] highlight=None occupied=True
+[16:18:15.879 +  283558ms] MODO   CellClick pos=P1[0,2] highlight=None: Idle → BoardCardSelected | turn=7 active=Player1 hand=- board=P1[0,2] m1=- m2=- pendingTargets=0/-
+[16:18:16.489 +  284168ms] INPUT  BoardCell Cell_17 pos=P1[0,2] highlight=Selected occupied=True
+[16:18:16.489 +  284169ms] MODO   Cancel: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:16.489 +  284169ms] MODO   CellClick pos=P1[0,2] highlight=Selected: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:18.086 +  285765ms] INPUT  BoardCell Cell_17 pos=P1[0,2] highlight=None occupied=True
+[16:18:18.087 +  285766ms] MODO   CellClick pos=P1[0,2] highlight=None: Idle → BoardCardSelected | turn=7 active=Player1 hand=- board=P1[0,2] m1=- m2=- pendingTargets=0/-
+[16:18:18.412 +  286092ms] INPUT  BoardCell Cell_18 pos=P1[0,3] highlight=ValidDestination occupied=False
+[16:18:18.413 +  286092ms] CMD >> turno=7 ativo=Player1 fase=Action Move(jogador=Player1 de=Player1[0,2] para=Player1[0,3])
+[16:18:18.413 +  286092ms] CMD << Move OK (1 eventos)
+[16:18:18.413 +  286092ms] EVENTO CardMovedEvent { Player = Player1, InstanceId = 667c5b3a, From = Player1[0,2], To = Player1[0,3] }
+[16:18:18.413 +  286092ms] ESTADO turno=7 ativo=Player1 fase=Action resultado=Ongoing
+[16:18:18.413 +  286092ms]    Player1: HP=18 deck=31 mão=3 cemitério=0 invocar/fundir=não
+[16:18:18.413 +  286092ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon) | a0f176e5 Fairy Air (Base, base 2, ability-fairy)
+[16:18:18.413 +  286092ms]       Player1[0,3] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:18.413 +  286092ms]       Player1[1,0] 21f7639b Mage Water Legendary (Legendary, base 6, ability-mage) poder=6 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:18.413 +  286092ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:18.413 +  286092ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:18.413 +  286092ms]    Player2: HP=14 deck=32 mão=3 cemitério=1 invocar/fundir=não
+[16:18:18.413 +  286092ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy)
+[16:18:18.413 +  286092ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=4 dano=2 buff=0 debuff=0 mover=1 atacar=0 atordoado=1 prevenção_usada=0
+[16:18:18.413 +  286092ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=1 prevenção_usada=0
+[16:18:18.413 +  286092ms]    escolha pendente: nenhuma
+[16:18:18.413 +  286093ms] MODO   Cancel: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:18.415 +  286095ms] MODO   Cancel: Idle = Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:18.415 +  286095ms] MODO   CellClick pos=P1[0,3] highlight=ValidDestination: BoardCardSelected → Idle | turn=7 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:20.961 +  288641ms] CMD >> turno=7 ativo=Player1 fase=Action EndPhase(jogador=Player1)
+[16:18:20.962 +  288641ms] CMD << EndPhase OK (4 eventos)
+[16:18:20.962 +  288641ms] EVENTO TurnEndedEvent { Player = Player1 }
+[16:18:20.962 +  288641ms] EVENTO CardDrawnEvent { Player = Player2, InstanceId = 3e473b18 }
+[16:18:20.962 +  288641ms] EVENTO CardDrawnEvent { Player = Player2, InstanceId = c0081be8 }
+[16:18:20.962 +  288641ms] EVENTO TurnStartedEvent { ActivePlayer = Player2, TurnNumber = 8 }
+[16:18:20.962 +  288641ms] ESTADO turno=8 ativo=Player2 fase=Action resultado=Ongoing
+[16:18:20.962 +  288641ms]    Player1: HP=18 deck=31 mão=3 cemitério=0 invocar/fundir=não
+[16:18:20.962 +  288641ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon) | a0f176e5 Fairy Air (Base, base 2, ability-fairy)
+[16:18:20.962 +  288641ms]       Player1[0,3] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:20.962 +  288641ms]       Player1[1,0] 21f7639b Mage Water Legendary (Legendary, base 6, ability-mage) poder=6 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:20.962 +  288641ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:20.962 +  288641ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:20.962 +  288641ms]    Player2: HP=14 deck=30 mão=5 cemitério=1 invocar/fundir=sim
+[16:18:20.962 +  288641ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy) | 3e473b18 Mage Fire (Base, base 2, ability-mage) | c0081be8 Mage Earth (Base, base 2, ability-mage)
+[16:18:20.962 +  288641ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=4 dano=2 buff=0 debuff=0 mover=1 atacar=0 atordoado=1 prevenção_usada=0
+[16:18:20.962 +  288641ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=1 prevenção_usada=0
+[16:18:20.962 +  288641ms]    escolha pendente: nenhuma
+[16:18:20.973 +  288652ms] MODO   Cancel: Idle = Idle | turn=8 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:41.756 +  309435ms] INPUT  CardView hand card=3e473b18
+[16:18:41.757 +  309436ms] MODO   HandClick card=3e473b18: Idle → HandCardSelected | turn=8 active=Player2 hand=3e473b18 board=- m1=- m2=- pendingTargets=0/-
+[16:18:43.631 +  311311ms] INPUT  BoardCell Cell_16 pos=P2[0,1] highlight=ValidDestination occupied=False
+[16:18:43.631 +  311311ms] CMD >> turno=8 ativo=Player2 fase=Action Summon(jogador=Player2 carta=3e473b18 destino=Player2[0,1])
+[16:18:43.631 +  311311ms] CMD << Summon OK (2 eventos)
+[16:18:43.631 +  311311ms] EVENTO CardSummonedEvent { Player = Player2, InstanceId = 3e473b18, Position = Player2[0,1] }
+[16:18:43.631 +  311311ms] EVENTO AbilityTriggeredEvent { SourceInstanceId = 3e473b18, AbilityId = ability-mage, Trigger = OnEnter }
+[16:18:43.631 +  311311ms] ESTADO turno=8 ativo=Player2 fase=Action resultado=Ongoing
+[16:18:43.631 +  311311ms]    Player1: HP=18 deck=31 mão=3 cemitério=0 invocar/fundir=não
+[16:18:43.632 +  311311ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon) | a0f176e5 Fairy Air (Base, base 2, ability-fairy)
+[16:18:43.632 +  311311ms]       Player1[0,3] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:43.632 +  311311ms]       Player1[1,0] 21f7639b Mage Water Legendary (Legendary, base 6, ability-mage) poder=6 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:43.632 +  311311ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:43.632 +  311311ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:43.632 +  311311ms]    Player2: HP=14 deck=30 mão=4 cemitério=1 invocar/fundir=não
+[16:18:43.632 +  311311ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy) | c0081be8 Mage Earth (Base, base 2, ability-mage)
+[16:18:43.632 +  311311ms]       Player2[0,1] 3e473b18 Mage Fire (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:43.632 +  311311ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=4 dano=2 buff=0 debuff=0 mover=1 atacar=0 atordoado=1 prevenção_usada=0
+[16:18:43.632 +  311311ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=1 prevenção_usada=0
+[16:18:43.632 +  311311ms]    escolha pendente: ability-mage dono=Player2 quantidade=1 alvos=[Player1[0,3],Player1[1,0],Player1[1,1],Player1[1,3]]
+[16:18:43.632 +  311312ms] MODO   Cancel: HandCardSelected → Idle | turn=8 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:43.639 +  311318ms] MODO   BeginPendingChoice ability=ability-mage: Idle → PendingChoice | turn=8 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/1
+[16:18:43.639 +  311318ms] MODO   Cancel: PendingChoice = PendingChoice | turn=8 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/1
+[16:18:43.639 +  311318ms] MODO   CellClick pos=P2[0,1] highlight=ValidDestination: HandCardSelected → PendingChoice | turn=8 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/1
+[16:18:44.562 +  312241ms] INPUT  BoardCell Cell_5 pos=P1[1,0] highlight=PendingTarget occupied=True
+[16:18:44.562 +  312241ms] MODO   CellClick pos=P1[1,0] highlight=PendingTarget: PendingChoice = PendingChoice | turn=8 active=Player2 hand=- board=- m1=- m2=- pendingTargets=1/1
+[16:18:45.604 +  313284ms] CMD >> turno=8 ativo=Player2 fase=Action SelectTarget(jogador=Player2 alvos=[21f7639b])
+[16:18:45.605 +  313284ms] CMD << SelectTarget OK (2 eventos)
+[16:18:45.605 +  313284ms] EVENTO TargetSelectedEvent { Player = Player2, AbilitySourceId = 00000000, Targets = System.Guid[] }
+[16:18:45.605 +  313284ms] EVENTO UnitStunnedEvent { InstanceId = 21f7639b, ExpiresAtTurn = 10 }
+[16:18:45.605 +  313284ms] ESTADO turno=8 ativo=Player2 fase=Action resultado=Ongoing
+[16:18:45.605 +  313284ms]    Player1: HP=18 deck=31 mão=3 cemitério=0 invocar/fundir=não
+[16:18:45.605 +  313284ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon) | a0f176e5 Fairy Air (Base, base 2, ability-fairy)
+[16:18:45.605 +  313284ms]       Player1[0,3] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:45.605 +  313284ms]       Player1[1,0] 21f7639b Mage Water Legendary (Legendary, base 6, ability-mage) poder=6 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=1 prevenção_usada=0
+[16:18:45.605 +  313284ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:45.605 +  313284ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:45.605 +  313284ms]    Player2: HP=14 deck=30 mão=4 cemitério=1 invocar/fundir=não
+[16:18:45.605 +  313284ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy) | c0081be8 Mage Earth (Base, base 2, ability-mage)
+[16:18:45.605 +  313284ms]       Player2[0,1] 3e473b18 Mage Fire (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:45.605 +  313284ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=4 dano=2 buff=0 debuff=0 mover=1 atacar=0 atordoado=1 prevenção_usada=0
+[16:18:45.605 +  313284ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=1 prevenção_usada=0
+[16:18:45.605 +  313284ms]    escolha pendente: nenhuma
+[16:18:45.605 +  313285ms] MODO   CommitPendingChoice: PendingChoice → Idle | turn=8 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:49.007 +  316686ms] INPUT  BoardCell Cell_14 pos=P2[1,4] highlight=None occupied=True
+[16:18:49.008 +  316687ms] MODO   CellClick pos=P2[1,4] highlight=None: Idle → BoardCardSelected | turn=8 active=Player2 hand=- board=P2[1,4] m1=- m2=- pendingTargets=0/-
+[16:18:49.979 +  317659ms] INPUT  BoardCell Cell_8 pos=P1[1,3] highlight=AttackPreview occupied=True
+[16:18:49.980 +  317659ms] MODO   Cancel: BoardCardSelected → Idle | turn=8 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:49.981 +  317660ms] MODO   CellClick pos=P1[1,3] highlight=AttackPreview: BoardCardSelected → Idle | turn=8 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:50.833 +  318513ms] INPUT  BoardCell Cell_17 pos=P2[0,2] highlight=None occupied=True
+[16:18:50.834 +  318514ms] MODO   CellClick pos=P2[0,2] highlight=None: Idle → BoardCardSelected | turn=8 active=Player2 hand=- board=P2[0,2] m1=- m2=- pendingTargets=0/-
+[16:18:51.327 +  319006ms] INPUT  BoardCell Cell_8 pos=P1[1,3] highlight=None occupied=True
+[16:18:51.327 +  319007ms] MODO   Cancel: BoardCardSelected → Idle | turn=8 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:51.328 +  319007ms] MODO   CellClick pos=P1[1,3] highlight=None: BoardCardSelected → Idle | turn=8 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:51.869 +  319548ms] INPUT  BoardCell Cell_17 pos=P2[0,2] highlight=None occupied=True
+[16:18:51.869 +  319549ms] MODO   CellClick pos=P2[0,2] highlight=None: Idle → BoardCardSelected | turn=8 active=Player2 hand=- board=P2[0,2] m1=- m2=- pendingTargets=0/-
+[16:18:52.174 +  319853ms] INPUT  BoardCell Cell_12 pos=P2[1,2] highlight=None occupied=False
+[16:18:52.175 +  319854ms] MODO   Cancel: BoardCardSelected → Idle | turn=8 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:52.175 +  319855ms] MODO   CellClick pos=P2[1,2] highlight=None: BoardCardSelected → Idle | turn=8 active=Player2 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:18:53.966 +  321645ms] CMD >> turno=8 ativo=Player2 fase=Action EndPhase(jogador=Player2)
+[16:18:53.966 +  321645ms] CMD << EndPhase OK (6 eventos)
+[16:18:53.966 +  321645ms] EVENTO TurnEndedEvent { Player = Player2 }
+[16:18:53.966 +  321645ms] EVENTO StunExpiredEvent { InstanceId = 45a74bdc }
+[16:18:53.966 +  321645ms] EVENTO StunExpiredEvent { InstanceId = 822f80f7 }
+[16:18:53.966 +  321645ms] EVENTO CardDrawnEvent { Player = Player1, InstanceId = de468323 }
+[16:18:53.966 +  321645ms] EVENTO CardDrawnEvent { Player = Player1, InstanceId = 16448cdd }
+[16:18:53.966 +  321645ms] EVENTO TurnStartedEvent { ActivePlayer = Player1, TurnNumber = 9 }
+[16:18:53.966 +  321645ms] ESTADO turno=9 ativo=Player1 fase=Action resultado=Ongoing
+[16:18:53.966 +  321645ms]    Player1: HP=18 deck=29 mão=5 cemitério=0 invocar/fundir=sim
+[16:18:53.966 +  321645ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon) | a0f176e5 Fairy Air (Base, base 2, ability-fairy) | de468323 Mage Fire (Base, base 2, ability-mage) | 16448cdd Fairy Air (Base, base 2, ability-fairy)
+[16:18:53.966 +  321645ms]       Player1[0,3] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:18:53.966 +  321645ms]       Player1[1,0] 21f7639b Mage Water Legendary (Legendary, base 6, ability-mage) poder=6 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=1 prevenção_usada=0
+[16:18:53.966 +  321645ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:18:53.966 +  321645ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:18:53.966 +  321645ms]    Player2: HP=14 deck=30 mão=4 cemitério=1 invocar/fundir=não
+[16:18:53.966 +  321645ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy) | c0081be8 Mage Earth (Base, base 2, ability-mage)
+[16:18:53.966 +  321645ms]       Player2[0,1] 3e473b18 Mage Fire (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:53.966 +  321645ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=4 dano=2 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:53.966 +  321645ms]       Player2[1,4] 822f80f7 Mage Water (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=0 prevenção_usada=0
+[16:18:53.966 +  321645ms]    escolha pendente: nenhuma
+[16:18:53.976 +  321656ms] MODO   Cancel: Idle = Idle | turn=9 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:19:02.071 +  329750ms] INPUT  BoardCell Cell_13 pos=P1[1,3] highlight=None occupied=True
+[16:19:02.072 +  329752ms] MODO   CellClick pos=P1[1,3] highlight=None: Idle → BoardCardSelected | turn=9 active=Player1 hand=- board=P1[1,3] m1=- m2=- pendingTargets=0/-
+[16:19:04.502 +  332182ms] INPUT  BoardCell Cell_9 pos=P2[1,4] highlight=EnemyTarget occupied=True
+[16:19:04.502 +  332182ms] CMD >> turno=9 ativo=Player1 fase=Action Attack(jogador=Player1 atacante=Player1[1,3] alvo=Player2[1,4])
+[16:19:04.503 +  332182ms] CMD << Attack OK (3 eventos)
+[16:19:04.503 +  332182ms] EVENTO CardAttackedEvent { Attacker = Player1, AttackerPosition = Player1[1,3], TargetPosition = Player2[1,4] }
+[16:19:04.503 +  332182ms] EVENTO AbilityTriggeredEvent { SourceInstanceId = 6e5b4b1f, AbilityId = ability-zombie, Trigger = BeforeDestroy }
+[16:19:04.503 +  332182ms] EVENTO CardDestroyedEvent { InstanceId = 822f80f7, Position = Player2[1,4] }
+[16:19:04.503 +  332182ms] ESTADO turno=9 ativo=Player1 fase=Action resultado=Ongoing
+[16:19:04.503 +  332182ms]    Player1: HP=18 deck=29 mão=5 cemitério=0 invocar/fundir=sim
+[16:19:04.503 +  332182ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon) | a0f176e5 Fairy Air (Base, base 2, ability-fairy) | de468323 Mage Fire (Base, base 2, ability-mage) | 16448cdd Fairy Air (Base, base 2, ability-fairy)
+[16:19:04.503 +  332182ms]       Player1[0,3] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:19:04.503 +  332182ms]       Player1[1,0] 21f7639b Mage Water Legendary (Legendary, base 6, ability-mage) poder=6 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=1 prevenção_usada=0
+[16:19:04.503 +  332182ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:19:04.503 +  332182ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=1 dano=1 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=1
+[16:19:04.503 +  332182ms]    Player2: HP=14 deck=30 mão=4 cemitério=2 invocar/fundir=não
+[16:19:04.503 +  332182ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy) | c0081be8 Mage Earth (Base, base 2, ability-mage)
+[16:19:04.503 +  332182ms]       Player2[0,1] 3e473b18 Mage Fire (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:19:04.503 +  332182ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=4 dano=2 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:19:04.503 +  332182ms]    escolha pendente: nenhuma
+[16:19:04.504 +  332183ms] MODO   Cancel: BoardCardSelected → Idle | turn=9 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:19:04.505 +  332184ms] MODO   Cancel: Idle = Idle | turn=9 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:19:04.505 +  332184ms] MODO   CellClick pos=P2[1,4] highlight=EnemyTarget: BoardCardSelected → Idle | turn=9 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:19:05.301 +  332980ms] INPUT  BoardCell Cell_13 pos=P1[1,3] highlight=None occupied=True
+[16:19:05.302 +  332981ms] MODO   CellClick pos=P1[1,3] highlight=None: Idle → BoardCardSelected | turn=9 active=Player1 hand=- board=P1[1,3] m1=- m2=- pendingTargets=0/-
+[16:19:05.655 +  333334ms] INPUT  BoardCell Cell_8 pos=P2[1,3] highlight=AttackPreview occupied=False
+[16:19:05.656 +  333335ms] MODO   Cancel: BoardCardSelected → Idle | turn=9 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:19:05.656 +  333335ms] MODO   CellClick pos=P2[1,3] highlight=AttackPreview: BoardCardSelected → Idle | turn=9 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
+[16:19:10.114 +  337793ms] INPUT  BoardCell Cell_18 pos=P1[0,3] highlight=None occupied=True
+[16:19:10.115 +  337794ms] MODO   CellClick pos=P1[0,3] highlight=None: Idle → BoardCardSelected | turn=9 active=Player1 hand=- board=P1[0,3] m1=- m2=- pendingTargets=0/-
+[16:19:11.628 +  339307ms] INPUT  BoardCell Cell_17 pos=P1[0,2] highlight=ValidDestination occupied=False
+[16:19:11.628 +  339307ms] CMD >> turno=9 ativo=Player1 fase=Action Move(jogador=Player1 de=Player1[0,3] para=Player1[0,2])
+[16:19:11.628 +  339307ms] CMD << Move OK (1 eventos)
+[16:19:11.628 +  339307ms] EVENTO CardMovedEvent { Player = Player1, InstanceId = 667c5b3a, From = Player1[0,3], To = Player1[0,2] }
+[16:19:11.628 +  339307ms] ESTADO turno=9 ativo=Player1 fase=Action resultado=Ongoing
+[16:19:11.628 +  339307ms]    Player1: HP=18 deck=29 mão=5 cemitério=0 invocar/fundir=sim
+[16:19:11.628 +  339307ms]       mão: f20413c0 Mage Water (Base, base 2, ability-mage) | 0b4d1679 Dragon Fire (Base, base 2, ability-dragon) | a0f176e5 Fairy Air (Base, base 2, ability-fairy) | de468323 Mage Fire (Base, base 2, ability-mage) | 16448cdd Fairy Air (Base, base 2, ability-fairy)
+[16:19:11.628 +  339307ms]       Player1[0,2] 667c5b3a Dragon Air (Base, base 2, ability-dragon) poder=2 dano=0 buff=0 debuff=0 mover=0 atacar=1 atordoado=0 prevenção_usada=0
+[16:19:11.628 +  339307ms]       Player1[1,0] 21f7639b Mage Water Legendary (Legendary, base 6, ability-mage) poder=6 dano=0 buff=0 debuff=0 mover=0 atacar=0 atordoado=1 prevenção_usada=0
+[16:19:11.628 +  339307ms]       Player1[1,1] b648f35c Demon Water (Base, base 2, ability-demon) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=1 atordoado=0 prevenção_usada=0
+[16:19:11.628 +  339308ms]       Player1[1,3] 6e5b4b1f Zombie Earth (Base, base 2, ability-zombie) poder=1 dano=1 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=1
+[16:19:11.628 +  339308ms]    Player2: HP=14 deck=30 mão=4 cemitério=2 invocar/fundir=não
+[16:19:11.628 +  339308ms]       mão: a9d17792 Demon Water (Advanced, base 4, ability-demon) | 926f1dc0 Mage Fire (Base, base 2, ability-mage) | 08a51b58 Fairy Fire (Base, base 2, ability-fairy) | c0081be8 Mage Earth (Base, base 2, ability-mage)
+[16:19:11.628 +  339308ms]       Player2[0,1] 3e473b18 Mage Fire (Base, base 2, ability-mage) poder=2 dano=0 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:19:11.628 +  339308ms]       Player2[0,2] 45a74bdc Zombie Earth Legendary (Legendary, base 6, ability-zombie) poder=4 dano=2 buff=0 debuff=0 mover=1 atacar=0 atordoado=0 prevenção_usada=0
+[16:19:11.628 +  339308ms]    escolha pendente: nenhuma
+[16:19:11.629 +  339308ms] MODO   Cancel: BoardCardSelected → Idle | turn=9 active=Player1 hand=- board=- m1=- m2=- pendingTargets=0/-
