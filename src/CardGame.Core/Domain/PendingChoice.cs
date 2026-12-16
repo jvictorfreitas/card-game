@@ -18,4 +18,14 @@ public sealed class PendingChoice
     /// an optional next PendingChoice (for multi-step abilities like Drenagem Vital).
     /// </summary>
     public required Func<GameState, IReadOnlyList<Guid>, (IReadOnlyList<GameEvent> Events, PendingChoice? Next)> Continue { get; init; }
+
+    /// <summary>Copy with a new target set and count (used when a queued choice is revalidated).</summary>
+    public PendingChoice WithTargets(IReadOnlyList<BoardPosition> validTargets, int requiredCount) => new()
+    {
+        ActivePlayer  = ActivePlayer,
+        AbilityId     = AbilityId,
+        ValidTargets  = validTargets,
+        RequiredCount = requiredCount,
+        Continue      = Continue,
+    };
 }

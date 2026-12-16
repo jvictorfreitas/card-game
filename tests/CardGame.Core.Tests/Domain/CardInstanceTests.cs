@@ -1,4 +1,4 @@
-using CardGame.Core.Domain;
+﻿using CardGame.Core.Domain;
 using Xunit;
 
 namespace CardGame.Core.Tests.Domain;
@@ -86,7 +86,7 @@ public class CardInstanceTests
     public void FreshInstance_HasNotUsedRegenerate()
     {
         var instance = CardInstance.Create(MakeDef(), PlayerId.Player1);
-        Assert.False(instance.HasUsedRegenerate);
+        Assert.False(instance.HasUsedDestroyPrevention);
     }
 
     [Fact]

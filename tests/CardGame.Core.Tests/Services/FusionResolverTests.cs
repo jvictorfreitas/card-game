@@ -1,4 +1,4 @@
-using CardGame.Core.Commands;
+﻿using CardGame.Core.Commands;
 using CardGame.Core.Domain;
 using CardGame.Core.Events;
 using CardGame.Core.Services;
@@ -594,7 +594,7 @@ public class FusionResolverTests
         Assert.Equal(0, resultCard.PowerBuffs);
         Assert.Equal(0, resultCard.PowerDebuffs);
         Assert.False(resultCard.IsStunned);
-        Assert.False(resultCard.HasUsedRegenerate);
+        Assert.False(resultCard.HasUsedDestroyPrevention);
         Assert.NotEqual(i1.InstanceId, resultCard.InstanceId);
         Assert.NotEqual(i2.InstanceId, resultCard.InstanceId);
     }

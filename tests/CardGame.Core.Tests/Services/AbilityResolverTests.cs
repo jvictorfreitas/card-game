@@ -1,4 +1,4 @@
-using CardGame.Core.Commands;
+﻿using CardGame.Core.Commands;
 using CardGame.Core.Domain;
 using CardGame.Core.Events;
 using CardGame.Core.Infrastructure;
@@ -389,7 +389,7 @@ public class AbilityResolverTests
 
         Assert.True(prevented);
         Assert.Equal(1, zombie.CurrentPower);
-        Assert.True(zombie.HasUsedRegenerate);
+        Assert.True(zombie.HasUsedDestroyPrevention);
     }
 
     [Fact]
@@ -411,11 +411,81 @@ public class AbilityResolverTests
         var state = ActionState();
         var zombie = PlaceCard(state, PlayerId.Player1, 1, 0, "ability-zombie", basePower: 2);
         zombie.AccumulatedDamage = 3;
-        zombie.HasUsedRegenerate = true; // already used
+        zombie.HasUsedDestroyPrevention = true; // already used
 
         var (prevented, _) = _sut.BeforeDestroy(state, zombie, Front(PlayerId.Player1));
 
         Assert.False(prevented);
+    }
+
+    [Fact]
+    public void Regenerate_WithDebuff_RestoresExactPower()
+    {
+        var state = ActionState();
+        var zombie = PlaceCard(state, PlayerId.Player1, 1, 0, "ability-zombie", basePower: 2, level: CardLevel.Base);
+        zombie.PowerDebuffs = 1;
+        zombie.AccumulatedDamage = 3;
+
+        var (prevented, _) = _sut.BeforeDestroy(state, zombie, Front(PlayerId.Player1));
+
+        Assert.True(prevented);
+        Assert.Equal(1, zombie.CurrentPower); // not 0: debuff is compensated
+    }
+
+    [Fact]
+    public void Regenerate_WithBuff_RestoresExactPower()
+    {
+        var state = ActionState();
+        var zombie = PlaceCard(state, PlayerId.Player1, 1, 0, "ability-zombie", basePower: 2, level: CardLevel.Base);
+        zombie.PowerBuffs = 2;
+        zombie.AccumulatedDamage = 6;
+
+        var (prevented, _) = _sut.BeforeDestroy(state, zombie, Front(PlayerId.Player1));
+
+        Assert.True(prevented);
+        Assert.Equal(1, zombie.CurrentPower); // not 3: buff is not added on top
+    }
+
+    // ─── Destroy prevention lookup (by type, not array position) ─────────────
+
+    [Fact]
+    public void DestroyPreventionEffect_IsFoundRegardlessOfPosition()
+    {
+        var spec = new AbilitySpec(TriggerType.BeforeDestroy, new[]
+        {
+            new AbilityEffect(EffectType.HealAdjacent, 2),
+            new AbilityEffect(EffectType.Discard, 1),
+            new AbilityEffect(EffectType.PreventDestroy, 4),
+        });
+
+        Assert.Equal(new AbilityEffect(EffectType.PreventDestroy, 4), spec.DestroyPreventionEffect);
+    }
+
+    [Fact]
+    public void DestroyPreventionEffect_IsNull_WhenSpecHasNone()
+    {
+        var spec = new AbilitySpec(TriggerType.BeforeDestroy, new[]
+        {
+            new AbilityEffect(EffectType.HealAdjacent, 2),
+        });
+
+        Assert.Null(spec.DestroyPreventionEffect);
+    }
+
+    [Fact]
+    public void Registry_EveryBeforeDestroySpec_HasExactlyOnePreventionEffect_AndOnlySupportedExtras()
+    {
+        var supportedExtras = new[] { EffectType.HealAdjacent, EffectType.Discard };
+        var beforeDestroy = AbilityRegistry.All.Where(kv => kv.Value.Trigger == TriggerType.BeforeDestroy).ToList();
+
+        Assert.NotEmpty(beforeDestroy);
+        foreach (var (id, spec) in beforeDestroy)
+        {
+            Assert.True(spec.Effects.Count(e => e.PreventsDestruction) == 1,
+                $"{id}: expected exactly one Regenerate/PreventDestroy effect");
+            Assert.All(spec.Effects.Where(e => !e.PreventsDestruction),
+                e => Assert.Contains(e.Type, supportedExtras));
+        }
     }
 
     // ─── DEC-ABL-005: Fusion is not destruction ───────────────────────────────
@@ -434,7 +504,7 @@ public class AbilityResolverTests
         state.Player1.FusionZone.Add(zombie);
 
         // The fusion zone card should NOT have triggered BeforeDestroy
-        Assert.False(zombie.HasUsedRegenerate); // no Regenerate triggered
+        Assert.False(zombie.HasUsedDestroyPrevention); // no Regenerate triggered
         // No BeforeDestroy call should be made for fusion materials
     }
 
@@ -921,4 +991,198 @@ public class AbilityResolverTests
         // Actually both fire - check sequence through events
         Assert.Contains(result.Events, e => e is AbilityTriggeredEvent t && t.AbilityId == "ability-mage-zombie");
     }
+
+    // ─── DEC-ABL-012: Destruction by ability damage (KI-009) ─────────────────
+
+    [Fact]
+    public void AbilityDamage_ReducingPowerToZero_DestroysUnit()
+    {
+        var state = ActionState();
+        var front = PlaceUnit(state, PlayerId.Player2, 1, 2, basePower: 2); // dies
+        var back  = PlaceUnit(state, PlayerId.Player2, 0, 2, basePower: 4); // survives
+        var sopro = PlaceCard(state, PlayerId.Player1, 1, 2, "ability-dragon-zombie", basePower: 7);
+        int lifeBefore = state.Player2.LifePoints;
+
+        var events = _sut.OnEnter(state, sopro, Front(PlayerId.Player1, 2));
+
+        Assert.Null(state.Board.GetAt(Front(PlayerId.Player2, 2)));
+        Assert.Contains(front, state.Player2.Graveyard);
+        Assert.Contains(events, e => e is CardDestroyedEvent d && d.InstanceId == front.InstanceId);
+        Assert.Same(back, state.Board.GetAt(Back(PlayerId.Player2, 2)));
+        Assert.Equal(2, back.CurrentPower);
+        Assert.Equal(lifeBefore, state.Player2.LifePoints); // ability damage has no overflow
+    }
+
+    [Fact]
+    public void AbilityDamage_LethalOnRegenerar_IsPrevented()
+    {
+        var state = ActionState();
+        var zombie = PlaceCard(state, PlayerId.Player2, 1, 2, "ability-zombie", basePower: 2, level: CardLevel.Base);
+        var sopro  = PlaceCard(state, PlayerId.Player1, 1, 2, "ability-dragon-zombie", basePower: 7);
+
+        var events = _sut.OnEnter(state, sopro, Front(PlayerId.Player1, 2));
+
+        Assert.Same(zombie, state.Board.GetAt(Front(PlayerId.Player2, 2)));
+        Assert.Equal(1, zombie.CurrentPower);
+        Assert.True(zombie.HasUsedDestroyPrevention);
+        Assert.DoesNotContain(events, e => e is CardDestroyedEvent);
+    }
+
+    [Fact]
+    public void AbilityDamage_AreaKills_OnDestroyedResolveFrontBeforeBack_ChoicesQueued()
+    {
+        var state = ActionState();
+        var front = PlaceCard(state, PlayerId.Player2, 1, 2, "ability-mage-zombie", basePower: 2);
+        var back  = PlaceCard(state, PlayerId.Player2, 0, 2, "ability-mage-zombie", basePower: 2);
+        var sopro = PlaceCard(state, PlayerId.Player1, 1, 2, "ability-dragon-zombie", basePower: 7);
+
+        var events = _sut.OnEnter(state, sopro, Front(PlayerId.Player1, 2)).ToList();
+
+        var onDestroyed = events.OfType<AbilityTriggeredEvent>()
+            .Where(t => t.Trigger == TriggerType.OnDestroyed).Select(t => t.SourceInstanceId).ToList();
+        Assert.Equal(new[] { front.InstanceId, back.InstanceId }, onDestroyed);
+
+        // Both Maldição Eterna choices exist: one pending, one queued (none overwritten)
+        Assert.NotNull(state.PendingChoice);
+        Assert.Equal(PlayerId.Player2, state.PendingChoice!.ActivePlayer);
+        Assert.Single(state.QueuedChoices);
+
+        _sut.ResolveSelection(state, new SelectTargetCommand(PlayerId.Player2, new[] { sopro.InstanceId }));
+
+        Assert.NotNull(state.PendingChoice);
+        Assert.Equal("ability-mage-zombie", state.PendingChoice!.AbilityId);
+        Assert.Empty(state.QueuedChoices);
+    }
+
+    [Fact]
+    public void ChamasAbissais_Kill_DestructionResolvesBeforeDiscard()
+    {
+        var state = ActionState();
+        var target = PlaceUnit(state, PlayerId.Player2, 1, 0, basePower: 2);
+        state.Player2.Hand.Add(CardInstance.Create(
+            TestDeckFactory.CreateDefinition(CardLevel.Base, "h0"), PlayerId.Player2));
+        var chamas = PlaceCard(state, PlayerId.Player1, 1, 0, "ability-dragon-demon", basePower: 7);
+
+        _sut.OnEnter(state, chamas, Front(PlayerId.Player1));
+        var (events, valid) = _sut.ResolveSelection(state,
+            new SelectTargetCommand(PlayerId.Player1, new[] { target.InstanceId }));
+
+        Assert.True(valid);
+        Assert.Contains(target, state.Player2.Graveyard);
+        var list = events.ToList();
+        int destroyedAt = list.FindIndex(e => e is CardDestroyedEvent);
+        int discardAt   = list.FindIndex(e => e is CardDiscardedByAbilityEvent);
+        Assert.True(destroyedAt >= 0 && discardAt > destroyedAt);
+    }
+
+    [Fact]
+    public void DrenagemVital_KillingMaldicaoEterna_StunChoiceResolvesBeforeAllyChoice()
+    {
+        var state = ActionState();
+        var curse = PlaceCard(state, PlayerId.Player2, 1, 0, "ability-mage-zombie", basePower: 2);
+        var ally  = PlaceUnit(state, PlayerId.Player1, 0, 1, basePower: 4);
+        ally.AccumulatedDamage = 2;
+        var drain = PlaceCard(state, PlayerId.Player1, 0, 0, "ability-fairy-demon", basePower: 7);
+
+        _sut.OnEnter(state, drain, Back(PlayerId.Player1));
+        _sut.ResolveSelection(state, new SelectTargetCommand(PlayerId.Player1, new[] { curse.InstanceId }));
+
+        // Curse destroyed; its OnDestroyed choice (Player2) comes before the drain's ally choice
+        Assert.Contains(curse, state.Player2.Graveyard);
+        Assert.Equal("ability-mage-zombie", state.PendingChoice!.AbilityId);
+        Assert.Equal(PlayerId.Player2, state.PendingChoice.ActivePlayer);
+        Assert.Equal("ability-fairy-demon", Assert.Single(state.QueuedChoices).AbilityId);
+
+        _sut.ResolveSelection(state, new SelectTargetCommand(PlayerId.Player2, new[] { drain.InstanceId }));
+        Assert.True(drain.IsStunned);
+        Assert.Equal("ability-fairy-demon", state.PendingChoice!.AbilityId);
+
+        _sut.ResolveSelection(state, new SelectTargetCommand(PlayerId.Player1, new[] { ally.InstanceId }));
+        Assert.Equal(0, ally.AccumulatedDamage); // healed by effective damage 2
+        Assert.Null(state.PendingChoice);
+    }
+
+    // ─── Pending choice queue (DEC-ABL-007) ──────────────────────────────────
+
+    [Fact]
+    public void Combat_OnKillChoice_DoesNotOverwrite_OnDestroyedChoice()
+    {
+        var state = ActionState();
+        var ally     = PlaceUnit(state, PlayerId.Player1, 0, 1, basePower: 4);
+        ally.AccumulatedDamage = 3;
+        var attacker = PlaceCard(state, PlayerId.Player1, 1, 0, "ability-dragon-fairy", basePower: 7); // Sopro Vital (OnKill)
+        PlaceCard(state, PlayerId.Player2, 1, 0, "ability-mage-zombie", basePower: 2);                 // Maldição (OnDestroyed)
+
+        var result = _engine.Execute(state,
+            new AttackCommand(PlayerId.Player1, Front(PlayerId.Player1), Front(PlayerId.Player2)));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("ability-mage-zombie", state.PendingChoice!.AbilityId);
+        Assert.Equal("ability-dragon-fairy", Assert.Single(state.QueuedChoices).AbilityId);
+
+        Assert.True(_engine.Execute(state,
+            new SelectTargetCommand(PlayerId.Player2, new[] { attacker.InstanceId })).IsSuccess);
+        Assert.True(attacker.IsStunned);
+        Assert.Equal("ability-dragon-fairy", state.PendingChoice!.AbilityId);
+
+        Assert.True(_engine.Execute(state,
+            new SelectTargetCommand(PlayerId.Player1, new[] { ally.InstanceId })).IsSuccess);
+        Assert.Equal(0, ally.AccumulatedDamage);
+        Assert.Null(state.PendingChoice);
+    }
+
+    [Fact]
+    public void QueuedChoice_WithRemovedTarget_IsReducedToRemainingTargets()
+    {
+        var state = ActionState();
+        var x = PlaceUnit(state, PlayerId.Player2, 1, 0);
+        var y = PlaceUnit(state, PlayerId.Player2, 1, 1);
+        var staleNext = TestChoice(new[] { Front(PlayerId.Player2, 0), Front(PlayerId.Player2, 1) }, 2);
+        state.PendingChoice = TestChoice(new[] { Front(PlayerId.Player2, 1) }, 1, (gs, _) =>
+        {
+            gs.Board.Remove(Front(PlayerId.Player2, 0)); // x leaves the board
+            return (Array.Empty<GameEvent>(), staleNext);
+        });
+
+        _sut.ResolveSelection(state, new SelectTargetCommand(PlayerId.Player1, new[] { y.InstanceId }));
+
+        Assert.NotNull(state.PendingChoice);
+        Assert.Equal(new[] { Front(PlayerId.Player2, 1) }, state.PendingChoice!.ValidTargets);
+        Assert.Equal(1, state.PendingChoice.RequiredCount);
+    }
+
+    [Fact]
+    public void QueuedChoice_WithNoTargetsLeft_RunsWithoutTargets_AndDoesNotBlock()
+    {
+        var state = ActionState();
+        var x = PlaceUnit(state, PlayerId.Player2, 1, 0);
+        bool ranWithoutTargets = false;
+        var staleNext = TestChoice(new[] { Front(PlayerId.Player2, 0) }, 1, (_, ids) =>
+        {
+            ranWithoutTargets = ids.Count == 0;
+            return (Array.Empty<GameEvent>(), null);
+        });
+        state.PendingChoice = TestChoice(new[] { Front(PlayerId.Player2, 0) }, 1, (gs, _) =>
+        {
+            gs.Board.Remove(Front(PlayerId.Player2, 0));
+            return (Array.Empty<GameEvent>(), staleNext);
+        });
+
+        _sut.ResolveSelection(state, new SelectTargetCommand(PlayerId.Player1, new[] { x.InstanceId }));
+
+        Assert.True(ranWithoutTargets);
+        Assert.Null(state.PendingChoice);
+        Assert.Empty(state.QueuedChoices);
+    }
+
+    private static PendingChoice TestChoice(
+        IReadOnlyList<BoardPosition> targets, int count,
+        Func<GameState, IReadOnlyList<Guid>, (IReadOnlyList<GameEvent>, PendingChoice?)>? cont = null) => new()
+    {
+        ActivePlayer  = PlayerId.Player1,
+        AbilityId     = "test",
+        ValidTargets  = targets,
+        RequiredCount = count,
+        Continue      = cont ?? ((_, _) => (Array.Empty<GameEvent>(), null)),
+    };
 }

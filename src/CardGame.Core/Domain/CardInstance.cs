@@ -1,4 +1,4 @@
-namespace CardGame.Core.Domain;
+﻿namespace CardGame.Core.Domain;
 
 /// <summary>
 /// Instância mutável de uma carta durante uma partida.
@@ -23,7 +23,11 @@ public sealed class CardInstance
     public bool IsStunned { get; set; }
     /// <summary>Turn number at which stun clears (0 = not stunned). Set to TurnNumber+2 when stunned.</summary>
     public int StunExpiresTurnNumber { get; set; }
-    public bool HasUsedRegenerate { get; set; }
+    /// <summary>
+    /// True once this instance has used its single-use destruction prevention
+    /// (Regenerar, Última Resistência, Ciclo da Vida, Pacto Profano). Not inherited by fusion (DEC-FUS-005).
+    /// </summary>
+    public bool HasUsedDestroyPrevention { get; set; }
     public bool CanMove { get; set; }
     public bool CanAttack { get; set; }
 

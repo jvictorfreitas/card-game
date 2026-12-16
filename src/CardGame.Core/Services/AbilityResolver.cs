@@ -1,4 +1,4 @@
-using CardGame.Core.Commands;
+﻿using CardGame.Core.Commands;
 using CardGame.Core.Domain;
 using CardGame.Core.Events;
 using CardGame.Core.Infrastructure;
@@ -117,6 +117,8 @@ public sealed class AbilityResolver
                     var targets = GetEnemyColumnTargets(state, opponent, pos.Column);
                     foreach (var t in targets)
                         ApplyAbilityDamage(state, t, effect.Param, events);
+                    // Damage is simultaneous; destruction resolves after all of it (DEC-ABL-012)
+                    ResolveAbilityDestruction(state, card, targets, events);
                     break;
                 }
 
@@ -192,45 +194,48 @@ public sealed class AbilityResolver
         if (spec?.Trigger != TriggerType.BeforeDestroy)
             return (false, Array.Empty<GameEvent>());
 
-        if (card.HasUsedRegenerate)
+        // Located by type, not by position in the Effects array.
+        var prevention = spec.DestroyPreventionEffect;
+        if (prevention is null || card.HasUsedDestroyPrevention)
             return (false, Array.Empty<GameEvent>());
 
         var events = new List<GameEvent>();
         events.Add(new AbilityTriggeredEvent(card.InstanceId, card.Definition.AbilityId!, TriggerType.BeforeDestroy));
 
-        var effect = spec.Effects[0];
-        int restoreTo = effect.Type == EffectType.Regenerate
-            ? AbilityRegistry.GetConventionalParam(card)
-            : effect.Param; // PreventDestroy param
+        int restoreTo = prevention.Type == EffectType.Regenerate
+            ? AbilityRegistry.GetConventionalParam(card) // Regenerar scales with level (1/2/3)
+            : prevention.Param;                          // PreventDestroy: fixed value
 
-        // Restore power: adjust AccumulatedDamage so CurrentPower == restoreTo
-        card.AccumulatedDamage = Math.Max(0, card.Definition.BasePower - restoreTo);
-        card.HasUsedRegenerate = true;
+        // Restore power: adjust AccumulatedDamage so CurrentPower == restoreTo,
+        // taking active buffs/debuffs into account.
+        card.AccumulatedDamage = Math.Max(0,
+            card.Definition.BasePower + card.PowerBuffs - card.PowerDebuffs - restoreTo);
+        card.HasUsedDestroyPrevention = true; // one use per instance (ABILITIES.md, DEC-FUS-005)
 
-        // Additional effects (HealAdjacent for Ciclo da Vida, Discard for Pacto Profano)
-        if (spec.Effects.Length > 1)
+        // Remaining effects (HealAdjacent for Ciclo da Vida, Discard for Pacto Profano)
+        foreach (var extra in spec.Effects)
         {
-            foreach (var extra in spec.Effects.Skip(1))
+            if (extra.PreventsDestruction)
+                continue; // already applied above
+
+            switch (extra.Type)
             {
-                switch (extra.Type)
-                {
-                    case EffectType.HealAdjacent:
-                        foreach (var t in GetOrthogonalAllies(state, pos))
-                        {
-                            int healed = Math.Min(extra.Param, t.AccumulatedDamage);
-                            if (healed > 0)
-                            {
-                                t.AccumulatedDamage -= healed;
-                                events.Add(new UnitHealedEvent(t.InstanceId, healed, t.AccumulatedDamage));
-                            }
-                        }
-                        break;
-                    case EffectType.Discard:
+                case EffectType.HealAdjacent:
+                    foreach (var t in GetOrthogonalAllies(state, pos))
                     {
-                        var opponent = pos.Player == PlayerId.Player1 ? PlayerId.Player2 : PlayerId.Player1;
-                        ExecuteDiscard(state, card, opponent, extra.Param, events);
-                        break;
+                        int healed = Math.Min(extra.Param, t.AccumulatedDamage);
+                        if (healed > 0)
+                        {
+                            t.AccumulatedDamage -= healed;
+                            events.Add(new UnitHealedEvent(t.InstanceId, healed, t.AccumulatedDamage));
+                        }
                     }
+                    break;
+                case EffectType.Discard:
+                {
+                    var opponent = pos.Player == PlayerId.Player1 ? PlayerId.Player2 : PlayerId.Player1;
+                    ExecuteDiscard(state, card, opponent, extra.Param, events);
+                    break;
                 }
             }
         }
@@ -404,12 +409,61 @@ public sealed class AbilityResolver
             cmd.SelectedTargets));
 
         state.PendingChoice = null;
-
-        var (continuationEvents, next) = choice.Continue(state, cmd.SelectedTargets);
-        events.AddRange(continuationEvents);
-        state.PendingChoice = next;
+        RunContinuation(state, choice, cmd.SelectedTargets, events);
 
         return (events, true);
+    }
+
+    /// <summary>
+    /// Runs a choice's continuation. Choices it creates (triggers first, then its own next step)
+    /// are resolved before the choices that were already queued (DEC-ABL-007, DEC-ABL-012).
+    /// </summary>
+    private void RunContinuation(
+        GameState state, PendingChoice choice, IReadOnlyList<Guid> selected, List<GameEvent> events)
+    {
+        var alreadyQueued = state.TakeQueuedChoices();
+
+        var (continuationEvents, next) = choice.Continue(state, selected);
+        events.AddRange(continuationEvents);
+
+        // Choices raised by triggers inside the continuation are already pending/queued;
+        // the continuation's own next step and the older choices go behind them.
+        if (next is not null)
+            state.EnqueueChoice(next);
+        foreach (var queued in alreadyQueued)
+            state.EnqueueChoice(queued);
+
+        if (state.PendingChoice is null)
+            ActivateNextQueuedChoice(state, events);
+    }
+
+    /// <summary>
+    /// Promotes the next queued choice to PendingChoice. Its targets are revalidated against the
+    /// current board; with fewer targets the available amount is used, and with none the
+    /// continuation runs without targets so non-dependent effects still resolve (DEC-ABL-002).
+    /// </summary>
+    private void ActivateNextQueuedChoice(GameState state, List<GameEvent> events)
+    {
+        var next = state.DequeueChoice();
+        if (next is null) return;
+
+        var stillValid = next.ValidTargets.Where(p => state.Board.GetAt(p) is not null).ToList();
+        if (stillValid.Count == 0)
+        {
+            RunContinuation(state, next, Array.Empty<Guid>(), events);
+            return;
+        }
+
+        state.PendingChoice = next.WithTargets(stillValid, Math.Min(next.RequiredCount, stillValid.Count));
+    }
+
+    /// <summary>Sets the choice as pending, or queues it behind the current one.</summary>
+    private static void OfferChoice(GameState state, PendingChoice choice)
+    {
+        if (state.PendingChoice is null)
+            state.PendingChoice = choice;
+        else
+            state.EnqueueChoice(choice);
     }
 
     // -------------------------------------------------------------------------
@@ -432,6 +486,59 @@ public sealed class AbilityResolver
         card.AccumulatedDamage += amount;
         events.Add(new AbilityDamageDealtEvent(card.InstanceId, amount));
         // Note: no overflow for ability damage per GAME_RULES
+    }
+
+    // -------------------------------------------------------------------------
+    // Helper: destruction caused by ability damage (DEC-ABL-012)
+    // -------------------------------------------------------------------------
+
+    /// <summary>
+    /// Destroys the damaged units whose Power dropped to 0 or less, mirroring combat:
+    /// BeforeDestroy (prevention) → graveyard → OnDestroyed (each unit) → OnKill (source, per unit).
+    /// Units resolve front row before back row (DEC-ABL-012). No overflow to players.
+    /// </summary>
+    private void ResolveAbilityDestruction(
+        GameState state, CardInstance source, IEnumerable<CardInstance> damaged, List<GameEvent> events)
+    {
+        var lethal = new List<(CardInstance Card, BoardPosition Pos)>();
+        foreach (var card in damaged)
+        {
+            var pos = FindPosition(state, card);
+            if (pos is not null && card.CurrentPower <= 0)
+                lethal.Add((card, pos.Value));
+        }
+        if (lethal.Count == 0) return;
+
+        // Row 1 = front, Row 0 = back
+        lethal = lethal.OrderByDescending(x => x.Pos.Row).ThenBy(x => x.Pos.Column).ToList();
+
+        // 1. Prevention
+        var destroyed = new List<(CardInstance Card, BoardPosition Pos)>();
+        foreach (var (card, pos) in lethal)
+        {
+            var (prevented, bdEvents) = BeforeDestroy(state, card, pos);
+            events.AddRange(bdEvents);
+            if (!prevented) destroyed.Add((card, pos));
+        }
+
+        // 2. Destruction
+        foreach (var (card, pos) in destroyed)
+        {
+            state.Board.Remove(pos);
+            state.GetPlayer(pos.Player).Graveyard.Add(card);
+            events.Add(new CardDestroyedEvent(card.InstanceId, pos));
+        }
+
+        // 3. OnDestroyed, then 4. OnKill for the ability's source (DEC-ABL-006, DEC-ABL-012)
+        foreach (var (card, pos) in destroyed)
+            events.AddRange(OnDestroyed(state, card, pos));
+
+        var sourcePos = FindPosition(state, source);
+        if (sourcePos is not null)
+        {
+            foreach (var (card, pos) in destroyed)
+                events.AddRange(OnKill(state, source, sourcePos.Value, card, pos));
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -525,7 +632,7 @@ public sealed class AbilityResolver
     {
         var validPositions = TargetsToPositions(state, validTargets, targetPlayer);
 
-        state.PendingChoice = new PendingChoice
+        OfferChoice(state, new PendingChoice
         {
             ActivePlayer   = source.Owner,
             AbilityId      = source.Definition.AbilityId!,
@@ -550,7 +657,7 @@ public sealed class AbilityResolver
                 }
                 return (evts, null);
             }
-        };
+        });
     }
 
     private static void CreateHealChoice(
@@ -559,7 +666,7 @@ public sealed class AbilityResolver
     {
         var validPositions = TargetsToPositions(state, validTargets, owner);
 
-        state.PendingChoice = new PendingChoice
+        OfferChoice(state, new PendingChoice
         {
             ActivePlayer  = owner,
             AbilityId     = source.Definition.AbilityId!,
@@ -583,7 +690,7 @@ public sealed class AbilityResolver
                 }
                 return (evts, null);
             }
-        };
+        });
     }
 
     private void CreateDamageChoice(
@@ -593,7 +700,7 @@ public sealed class AbilityResolver
     {
         var validPositions = TargetsToPositions(state, validTargets, targetPlayer);
 
-        state.PendingChoice = new PendingChoice
+        OfferChoice(state, new PendingChoice
         {
             ActivePlayer  = source.Owner,
             AbilityId     = source.Definition.AbilityId!,
@@ -602,12 +709,19 @@ public sealed class AbilityResolver
             Continue      = (gs, ids) =>
             {
                 var evts = new List<GameEvent>();
+                var damaged = new List<CardInstance>();
                 foreach (var id in ids)
                 {
                     var card = FindCardById(gs, id);
                     if (card is not null)
+                    {
                         ApplyAbilityDamage(gs, card, amount, evts);
+                        damaged.Add(card);
+                    }
                 }
+                // DEC-ABL-012: destruction resolves right after the damage, before the remaining effects
+                ResolveAbilityDestruction(gs, source, damaged, evts);
+
                 // Execute remaining effects (e.g., Discard in Chamas Abissais)
                 foreach (var extra in remainingEffects)
                 {
@@ -618,7 +732,7 @@ public sealed class AbilityResolver
                 }
                 return (evts, null);
             }
-        };
+        });
     }
 
     private void CreateDrainVitalChoice(
@@ -627,7 +741,7 @@ public sealed class AbilityResolver
     {
         var enemyPositions = TargetsToPositions(state, validEnemyTargets, opponent);
 
-        state.PendingChoice = new PendingChoice
+        OfferChoice(state, new PendingChoice
         {
             ActivePlayer  = owner,
             AbilityId     = source.Definition.AbilityId!,
@@ -636,6 +750,7 @@ public sealed class AbilityResolver
             Continue      = (gs, enemyIds) =>
             {
                 var evts = new List<GameEvent>();
+                if (enemyIds.Count == 0) return (evts, null); // target gone while queued (DEC-ABL-002)
                 var target = FindCardById(gs, enemyIds[0]);
                 if (target is null) return (evts, null);
 
@@ -644,6 +759,9 @@ public sealed class AbilityResolver
                 int effective = Math.Min(nominal, positivePowerBefore);
 
                 ApplyAbilityDamage(gs, target, effective, evts);
+
+                // DEC-ABL-012: destruction (and its triggers' choices) resolves before the ally choice
+                ResolveAbilityDestruction(gs, source, new[] { target }, evts);
 
                 // Now pick ally target for healing
                 var allyTargets = GetAllyTargets(gs, owner);
@@ -662,6 +780,7 @@ public sealed class AbilityResolver
                     Continue      = (gs2, allyIds) =>
                     {
                         var evts2 = new List<GameEvent>();
+                        if (allyIds.Count == 0) return (evts2, null); // ally gone while queued (DEC-ABL-002)
                         var ally = FindCardById(gs2, allyIds[0]);
                         if (ally is not null)
                         {
@@ -679,7 +798,7 @@ public sealed class AbilityResolver
 
                 return (evts, next);
             }
-        };
+        });
     }
 
     // -------------------------------------------------------------------------
@@ -696,6 +815,15 @@ public sealed class AbilityResolver
                 result.Add(pos);
         }
         return result;
+    }
+
+    private static BoardPosition? FindPosition(GameState state, CardInstance card)
+    {
+        foreach (var (pos, c) in state.Board.GetPlayerCards(card.Owner))
+        {
+            if (c.InstanceId == card.InstanceId) return pos;
+        }
+        return null;
     }
 
     private static CardInstance? FindCardById(GameState state, Guid id)
