@@ -176,6 +176,8 @@ public partial class GameScene : Control
         _battleLog.AddEntry(
             $"Turno {state.TurnNumber} — {PlayerLabel(state.CurrentPlayer)} começa.",
             UITheme.LogEvent);
+        if (PlaytestLog.CurrentPath is { } logPath)
+            _battleLog.AddEntry($"Log da partida: {logPath}", UITheme.TextMuted);
 
         // Check for any pending ability choice at game start
         CheckPendingChoice();

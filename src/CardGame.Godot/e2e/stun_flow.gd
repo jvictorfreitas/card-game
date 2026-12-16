@@ -6,7 +6,7 @@ extends Node
 ##
 ## Run (exit code 0 = pass, 1 = fail):
 ##   godot --headless --path src/CardGame.Godot res://e2e/stun_flow.tscn
-## Optional interaction trace: set CARDGAME_TRACE_INTERACTION=1.
+## Each run writes a match log (UI/PlaytestLog.cs); set CARDGAME_MATCH_LOG=0 to skip it.
 ##
 ## Covers: P1 (targets sent to the Core), P2 (hand click does not leave the pending choice),
 ## P3 (selection capped at RequiredCount, click again to deselect), stun applied, choice closed,
