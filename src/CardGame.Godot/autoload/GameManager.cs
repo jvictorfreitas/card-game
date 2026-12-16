@@ -32,6 +32,9 @@ public partial class GameManager : Node
     public CardCatalog Catalog { get; private set; } = null!;
     public GameState State { get; private set; } = null!;
 
+    /// <summary>RNG seed of the current match (recorded in the playtest log for reproduction).</summary>
+    public int Seed { get; private set; }
+
     private TurnEngine _engine = null!;
     private FusionResolver _fusionResolver = null!;
 
@@ -51,6 +54,22 @@ public partial class GameManager : Node
 
         Catalog = CardCatalogLoader.LoadEmbedded();
         GD.Print($"[GameManager] Catalog loaded: {Catalog.Count} cards.");
+
+        // Playtest match log: engine errors and unhandled exceptions go to the current match file
+        if (UI.PlaytestLog.Enabled)
+        {
+            OS.AddLogger(new UI.PlaytestErrorLogger());
+            AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            {
+                if (e.ExceptionObject is Exception ex) UI.PlaytestLog.Exception("AppDomain", ex);
+            };
+        }
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest)
+            UI.PlaytestLog.Close("janela do jogo fechada");
     }
 
     // ── Public API ────────────────────────────────────────────────────────────
@@ -63,12 +82,14 @@ public partial class GameManager : Node
     /// </summary>
     public void StartNewGame()
     {
-        var rng = new SeededRng(System.Environment.TickCount);
+        Seed = System.Environment.TickCount;
+        var rng = new SeededRng(Seed);
         _engine = new TurnEngine(rng);
         _fusionResolver = new FusionResolver();
 
         var (state, events) = new GameInitializer().Initialize(Catalog, rng);
         State = state;
+        UI.PlaytestLog.StartMatch(state, Seed, events);
 
         GD.Print($"[GameManager] Game started. Turn={state.TurnNumber} FirstPlayer={state.CurrentPlayer}");
         GD.Print($"[GameManager] P1 hand={state.Player1.Hand.Count}  P2 hand={state.Player2.Hand.Count}");
@@ -82,9 +103,18 @@ public partial class GameManager : Node
     /// </summary>
     public CommandResult Send(GameCommand command)
     {
-        UI.InteractionTrace.CommandBefore(State, command);
-        var result = _engine.Execute(State, command);
-        UI.InteractionTrace.CommandAfter(State, command, result.IsSuccess, result.Error, result.Events);
+        UI.PlaytestLog.CommandSent(State, command);
+        CommandResult result;
+        try
+        {
+            result = _engine.Execute(State, command);
+        }
+        catch (Exception ex)
+        {
+            UI.PlaytestLog.Exception($"Send({command.GetType().Name})", ex);
+            throw;
+        }
+        UI.PlaytestLog.CommandResult(State, command, result.IsSuccess, result.Error, result.Events);
         if (result.IsSuccess)
             EventsDispatched?.Invoke(result.Events);
         return result;

@@ -104,6 +104,25 @@ public partial class E2EScenario : Node
         return "back row full";
     }
 
+    // ── Match log (PlaytestLog) ───────────────────────────────────────────────
+
+    public string MatchLogPath() => CardGame.Godot.UI.PlaytestLog.CurrentPath ?? "";
+
+    /// <summary>Reads a match log while the game still has it open (shared read).</summary>
+    public string ReadLog(string path)
+    {
+        if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path)) return "";
+        using var stream = new System.IO.FileStream(path, System.IO.FileMode.Open,
+            System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite | System.IO.FileShare.Delete);
+        using var reader = new System.IO.StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    public void PushTestError() => GD.PushError("E2E: erro de teste do log");
+
+    /// <summary>Throws inside a Godot callback: Godot catches it and the game keeps running.</summary>
+    public void ThrowInCallback() => throw new InvalidOperationException("E2E: exceção em callback");
+
     // ── Queries (read-only) ──────────────────────────────────────────────────
 
     public int CurrentPower(int player, int row, int col) =>

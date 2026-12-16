@@ -27,6 +27,13 @@ Configurar e executar conforme PLAYTEST_PLAN.md §Simulações:
 2. Executar o cenário definido; registrar ações relevantes turno a turno.
 3. Capturar evidência: screenshot ou transcrição do Battle Log ao final.
 4. Preencher registro conforme formato em PLAYTEST_PLAN.md §Formato de Registro de Partidas Humanas.
+5. Log da partida (automático em build de debug, `src/CardGame.Godot/ui/PlaytestLog.cs`): um arquivo por partida em
+   `%APPDATA%\Godot\app_userdata\Card Game\logs\playtests\match_<data>_<hora>.log`; o caminho aparece no Battle Log no
+   início da partida. Gravado linha a linha durante a partida (sobrevive a travamento ou fechamento). Contém commit,
+   versão do catálogo, seed, jogador inicial, mãos completas, cada comando (aceito ou rejeitado com motivo), eventos com
+   valores, snapshot do estado após cada comando aceito, cliques/modos da UI e erros/exceções do motor. Desligar com
+   `CARDGAME_MATCH_LOG=0`. Na análise, usar o log como evidência principal (seção 6) e a seed + sequência de comandos
+   para reprodução (seção 5).
 
 ## 4 — Coleta de métricas
 
