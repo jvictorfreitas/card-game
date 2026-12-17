@@ -403,10 +403,7 @@ public sealed class AbilityResolver
             return (Array.Empty<GameEvent>(), false);
 
         var events = new List<GameEvent>();
-        events.Add(new TargetSelectedEvent(cmd.Player,
-            choice.ValidTargets.Any() ? choice.ValidTargets[0].Player == cmd.Player
-                ? Guid.Empty : Guid.Empty : Guid.Empty, // placeholder
-            cmd.SelectedTargets));
+        events.Add(new TargetSelectedEvent(cmd.Player, choice.SourceInstanceId, cmd.SelectedTargets.ToArray()));
 
         state.PendingChoice = null;
         RunContinuation(state, choice, cmd.SelectedTargets, events);
@@ -636,6 +633,7 @@ public sealed class AbilityResolver
         {
             ActivePlayer   = source.Owner,
             AbilityId      = source.Definition.AbilityId!,
+            SourceInstanceId = source.InstanceId,
             ValidTargets   = validPositions,
             RequiredCount  = count,
             Continue       = (gs, ids) =>
@@ -670,6 +668,7 @@ public sealed class AbilityResolver
         {
             ActivePlayer  = owner,
             AbilityId     = source.Definition.AbilityId!,
+            SourceInstanceId = source.InstanceId,
             ValidTargets  = validPositions,
             RequiredCount = count,
             Continue      = (gs, ids) =>
@@ -704,6 +703,7 @@ public sealed class AbilityResolver
         {
             ActivePlayer  = source.Owner,
             AbilityId     = source.Definition.AbilityId!,
+            SourceInstanceId = source.InstanceId,
             ValidTargets  = validPositions,
             RequiredCount = count,
             Continue      = (gs, ids) =>
@@ -745,6 +745,7 @@ public sealed class AbilityResolver
         {
             ActivePlayer  = owner,
             AbilityId     = source.Definition.AbilityId!,
+            SourceInstanceId = source.InstanceId,
             ValidTargets  = enemyPositions,
             RequiredCount = 1,
             Continue      = (gs, enemyIds) =>
@@ -775,6 +776,7 @@ public sealed class AbilityResolver
                 {
                     ActivePlayer  = owner,
                     AbilityId     = source.Definition.AbilityId!,
+                    SourceInstanceId = source.InstanceId,
                     ValidTargets  = allyPositions,
                     RequiredCount = allyCount,
                     Continue      = (gs2, allyIds) =>

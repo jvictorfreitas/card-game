@@ -204,6 +204,25 @@ public class AbilityResolverTests
     }
 
     [Fact]
+    public void TargetSelectedEvent_CarriesSourceUnitAndTargets()
+    {
+        var state = ActionState();
+        var target = PlaceUnit(state, PlayerId.Player2, 1, 0);
+        var mage = PlaceCard(state, PlayerId.Player1, 0, 0, "ability-mage");
+
+        _sut.OnEnter(state, mage, Back(PlayerId.Player1));
+        Assert.Equal(mage.InstanceId, state.PendingChoice!.SourceInstanceId);
+
+        var (evts, _) = _sut.ResolveSelection(state,
+            new SelectTargetCommand(PlayerId.Player1, new[] { target.InstanceId }));
+
+        var selected = Assert.Single(evts.OfType<TargetSelectedEvent>());
+        Assert.Equal(PlayerId.Player1, selected.Player);
+        Assert.Equal(mage.InstanceId, selected.AbilitySourceId);
+        Assert.Equal(new[] { target.InstanceId }, selected.Targets);
+    }
+
+    [Fact]
     public void Stun_StunExpiresTurnNumber_SetCorrectly()
     {
         var state = ActionState();
@@ -1117,6 +1136,28 @@ public class AbilityResolverTests
         Assert.Null(state.PendingChoice);
     }
 
+    [Fact]
+    public void TargetSelectedEvent_ChainedAndQueuedChoices_ReportTheirOwnSource()
+    {
+        var state = ActionState();
+        var curse = PlaceCard(state, PlayerId.Player2, 1, 0, "ability-mage-zombie", basePower: 2);
+        var ally  = PlaceUnit(state, PlayerId.Player1, 0, 1, basePower: 4);
+        ally.AccumulatedDamage = 2;
+        var drain = PlaceCard(state, PlayerId.Player1, 0, 0, "ability-fairy-demon", basePower: 7);
+
+        _sut.OnEnter(state, drain, Back(PlayerId.Player1));
+        var (e1, _) = _sut.ResolveSelection(state, new SelectTargetCommand(PlayerId.Player1, new[] { curse.InstanceId }));
+        var (e2, _) = _sut.ResolveSelection(state, new SelectTargetCommand(PlayerId.Player2, new[] { drain.InstanceId }));
+        var (e3, _) = _sut.ResolveSelection(state, new SelectTargetCommand(PlayerId.Player1, new[] { ally.InstanceId }));
+
+        // Drain's enemy step, the curse's OnDestroyed stun, then the drain's queued ally step
+        Assert.Equal(drain.InstanceId, Assert.Single(e1.OfType<TargetSelectedEvent>()).AbilitySourceId);
+        Assert.Equal(curse.InstanceId, Assert.Single(e2.OfType<TargetSelectedEvent>()).AbilitySourceId);
+        var last = Assert.Single(e3.OfType<TargetSelectedEvent>());
+        Assert.Equal(drain.InstanceId, last.AbilitySourceId);
+        Assert.Equal(new[] { ally.InstanceId }, last.Targets);
+    }
+
     // ─── Pending choice queue (DEC-ABL-007) ──────────────────────────────────
 
     [Fact]
@@ -1196,6 +1237,7 @@ public class AbilityResolverTests
     {
         ActivePlayer  = PlayerId.Player1,
         AbilityId     = "test",
+        SourceInstanceId = Guid.NewGuid(),
         ValidTargets  = targets,
         RequiredCount = count,
         Continue      = cont ?? ((_, _) => (Array.Empty<GameEvent>(), null)),

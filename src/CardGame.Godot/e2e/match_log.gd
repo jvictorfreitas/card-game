@@ -9,6 +9,7 @@ extends Node
 var helper: Node
 var gs: Control
 var failures: Array[String] = []
+var setup_info := ""
 
 func check(condition: bool, label: String) -> void:
 	print(("  [OK]   " if condition else "  [FAIL] ") + label)
@@ -43,7 +44,8 @@ func start_scene(setup: String) -> void:
 		gs.queue_free()
 		await get_tree().process_frame
 	get_node("/root/GameManager").StartNewGame()
-	print("E2E setup: ", helper.call(setup))
+	setup_info = helper.call(setup)
+	print("E2E setup: ", setup_info)
 	gs = load("res://scenes/GameScene.tscn").instantiate()
 	get_tree().root.add_child(gs)
 	for i in 5:
@@ -78,6 +80,18 @@ func _ready() -> void:
 	# Rejected command (end turn during a mandatory choice)
 	await click_button("Encerrar Turno")
 	check(log_text().contains("CMD << EndPhase REJEITADO"), "rejected command recorded with reason")
+
+	# KI-015: the pending choice and the TargetSelectedEvent name the source unit and the targets
+	var mage_id := setup_info.get_slice(" ", 0).trim_prefix("mage=")
+	var enemy_id: String = helper.ShortIdAt(1, 1, 2)   # enemy Warrior at P2[1,2]
+	check(log_text().contains("escolha pendente: ability-mage origem=%s " % mage_id), "pending choice names its source unit")
+	await click_cell(7)          # P2[1,2]
+	await click_button("Confirmar Seleção")
+	text = log_text()
+	check(text.contains("EVENTO TargetSelectedEvent { Player = Player1, AbilitySourceId = %s, Targets = [%s] }" % [mage_id, enemy_id]),
+		"TargetSelectedEvent shows the source unit and the targets")
+	check(not text.contains("System.Guid[]") and not text.contains("AbilitySourceId = 00000000"),
+		"no placeholder source nor unreadable target list")
 
 	# Engine error and an exception caught by Godot inside a callback (game keeps running)
 	helper.PushTestError()

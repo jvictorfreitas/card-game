@@ -10,6 +10,10 @@ public sealed class PendingChoice
 {
     public required PlayerId ActivePlayer { get; init; }
     public required string AbilityId { get; init; }
+
+    /// <summary>InstanceId of the unit whose ability created the choice (reported in TargetSelectedEvent).</summary>
+    public required Guid SourceInstanceId { get; init; }
+
     public required IReadOnlyList<BoardPosition> ValidTargets { get; init; }
     public required int RequiredCount { get; init; }
 
@@ -23,8 +27,9 @@ public sealed class PendingChoice
     public PendingChoice WithTargets(IReadOnlyList<BoardPosition> validTargets, int requiredCount) => new()
     {
         ActivePlayer  = ActivePlayer,
-        AbilityId     = AbilityId,
-        ValidTargets  = validTargets,
+        AbilityId        = AbilityId,
+        SourceInstanceId = SourceInstanceId,
+        ValidTargets     = validTargets,
         RequiredCount = requiredCount,
         Continue      = Continue,
     };
