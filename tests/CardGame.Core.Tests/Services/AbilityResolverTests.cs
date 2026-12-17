@@ -364,6 +364,94 @@ public class AbilityResolverTests
         Assert.Equal(0, ally.AccumulatedDamage); // healed only 1, not more
     }
 
+    // ─── DEC-ABL-016: only a damaged ally is a valid heal target ──────────────
+
+    [Fact]
+    public void Heal_DEC_ABL_016_OnlyDamagedAlliesAreTargets()
+    {
+        var state = ActionState();
+        PlaceUnit(state, PlayerId.Player1, 0, 1);                 // undamaged
+        var hurt = PlaceUnit(state, PlayerId.Player1, 0, 2);
+        hurt.AccumulatedDamage = 1;
+        var fairy = PlaceCard(state, PlayerId.Player1, 0, 0, "ability-fairy",
+            basePower: 2, level: CardLevel.Base);
+
+        _sut.OnEnter(state, fairy, Back(PlayerId.Player1));
+
+        Assert.Equal(new[] { Back(PlayerId.Player1, 2) }, state.PendingChoice!.ValidTargets);
+    }
+
+    [Fact]
+    public void Heal_DEC_ABL_016_NoDamagedAlly_NoChoice()
+    {
+        var state = ActionState();
+        PlaceUnit(state, PlayerId.Player1, 0, 1);                 // only an undamaged ally
+        var fairy = PlaceCard(state, PlayerId.Player1, 0, 0, "ability-fairy",
+            basePower: 2, level: CardLevel.Base);
+
+        _sut.OnEnter(state, fairy, Back(PlayerId.Player1));
+
+        Assert.Null(state.PendingChoice);                         // DEC-ABL-002: no targets, no choice
+        Assert.Empty(state.QueuedChoices);
+    }
+
+    [Fact]
+    public void SoproVital_DEC_ABL_016_NoDamagedAlly_NoChoice()
+    {
+        var state = ActionState();
+        PlaceUnit(state, PlayerId.Player1, 0, 0, basePower: 4);  // undamaged
+        var vital = PlaceCard(state, PlayerId.Player1, 1, 2, "ability-dragon-fairy", basePower: 7);
+        var killed = PlaceUnit(state, PlayerId.Player2, 1, 0);
+
+        _sut.OnKill(state, vital, Front(PlayerId.Player1, 2), killed, Front(PlayerId.Player2));
+
+        Assert.Null(state.PendingChoice);
+    }
+
+    [Fact]
+    public void DrenagemVital_DEC_ABL_016_NoDamagedAlly_SkipsAllyStep()
+    {
+        var state = ActionState();
+        var enemy = PlaceUnit(state, PlayerId.Player2, 1, 0, basePower: 4);
+        PlaceUnit(state, PlayerId.Player1, 0, 1, basePower: 4);  // undamaged
+        var drain = PlaceCard(state, PlayerId.Player1, 0, 0, "ability-fairy-demon", basePower: 7);
+
+        _sut.OnEnter(state, drain, Back(PlayerId.Player1));
+        var (_, valid) = _sut.ResolveSelection(state,
+            new SelectTargetCommand(PlayerId.Player1, new[] { enemy.InstanceId }));
+
+        Assert.True(valid);
+        Assert.Equal(2, enemy.AccumulatedDamage);                 // damage still dealt
+        Assert.Null(state.PendingChoice);                         // no ally step
+    }
+
+    [Fact]
+    public void Heal_DEC_ABL_016_QueuedHeal_DropsAllyHealedMeanwhile()
+    {
+        var state = ActionState();
+        var a = PlaceUnit(state, PlayerId.Player1, 0, 1);
+        var b = PlaceUnit(state, PlayerId.Player1, 0, 2);
+        a.AccumulatedDamage = 1;
+        b.AccumulatedDamage = 1;
+        var fairy = PlaceCard(state, PlayerId.Player1, 0, 0, "ability-fairy",
+            basePower: 2, level: CardLevel.Base);
+
+        // A choice is already pending, so the Fairy's heal choice is queued behind it
+        var enemy = PlaceUnit(state, PlayerId.Player2, 1, 0);
+        state.PendingChoice = TestChoice(new[] { Front(PlayerId.Player2) }, 1, (_, _) =>
+        {
+            a.AccumulatedDamage = 0;                              // a is healed before the queued choice
+            return (Array.Empty<GameEvent>(), null);
+        });
+        _sut.OnEnter(state, fairy, Back(PlayerId.Player1));
+        Assert.Single(state.QueuedChoices);
+
+        _sut.ResolveSelection(state, new SelectTargetCommand(PlayerId.Player1, new[] { enemy.InstanceId }));
+
+        Assert.Equal("ability-fairy", state.PendingChoice!.AbilityId);
+        Assert.Equal(new[] { Back(PlayerId.Player1, 2) }, state.PendingChoice.ValidTargets);
+    }
+
     // ─── Descartar (Demon — OnEnter) ──────────────────────────────────────────
 
     [Fact]
