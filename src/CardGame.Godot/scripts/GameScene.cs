@@ -415,6 +415,7 @@ public partial class GameScene : Control
         else
         {
             _pendingChoicePanel.Hide();
+            _selection.ReleaseResolvedPendingChoice();
         }
     }
 

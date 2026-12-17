@@ -29,9 +29,14 @@ public partial class BattleLog : Panel
     /// <summary>Appends a text entry in the given color.</summary>
     public void AddEntry(string text, Color color)
     {
-        // Prune old entries
+        // Prune old entries. KI-013: QueueFree is deferred to the end of the frame, so the child
+        // must be detached first — otherwise the count never drops and this loop never ends.
         while (_entries.GetChildCount() >= MaxEntries)
-            _entries.GetChild(0).QueueFree();
+        {
+            var oldest = _entries.GetChild(0);
+            _entries.RemoveChild(oldest);
+            oldest.QueueFree();
+        }
 
         var label = new Label();
         label.Text = text;
@@ -43,6 +48,9 @@ public partial class BattleLog : Panel
         // Scroll to bottom after the layout pass
         Callable.From(ScrollToBottom).CallDeferred();
     }
+
+    /// <summary>Number of entries currently shown (E2E regression for KI-013).</summary>
+    public int EntryCount => _entries.GetChildCount();
 
     private void ScrollToBottom() =>
         _scroll.ScrollVertical = (int)_scroll.GetVScrollBar().MaxValue;

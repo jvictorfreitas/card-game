@@ -80,9 +80,15 @@ public partial class GameManager : Node
     /// Any previous subscriptions remain; call ResetSubscriptions() before restarting
     /// if the scene was rebuilt.
     /// </summary>
-    public void StartNewGame()
+    public void StartNewGame() => StartNewGameWithSeed(System.Environment.TickCount);
+
+    /// <summary>
+    /// Same as <see cref="StartNewGame"/> with a fixed RNG seed, so a playtest match can be
+    /// reproduced from the seed recorded in its log (e2e/MatchLogReplay).
+    /// </summary>
+    public void StartNewGameWithSeed(int seed)
     {
-        Seed = System.Environment.TickCount;
+        Seed = seed;
         var rng = new SeededRng(Seed);
         _engine = new TurnEngine(rng);
         _fusionResolver = new FusionResolver();

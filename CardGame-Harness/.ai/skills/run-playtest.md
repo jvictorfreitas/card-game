@@ -34,6 +34,9 @@ Configurar e executar conforme PLAYTEST_PLAN.md §Simulações:
    valores, snapshot do estado após cada comando aceito, cliques/modos da UI e erros/exceções do motor. Desligar com
    `CARDGAME_MATCH_LOG=0`. Na análise, usar o log como evidência principal (seção 6) e a seed + sequência de comandos
    para reprodução (seção 5).
+   Reprodução automática: `CARDGAME_REPLAY_LOG=<caminho do log> godot --headless --path src/CardGame.Godot
+   res://e2e/playtest_replay.tscn` recria a partida pela seed e reenvia os comandos ao Core com a GameScene carregada
+   (`e2e/MatchLogReplay.cs`). Logs usados como evidência de bug ficam versionados em `reports/playtests/logs/`.
 
 ## 4 — Coleta de métricas
 

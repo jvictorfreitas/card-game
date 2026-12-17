@@ -131,6 +131,23 @@ public partial class E2EScenario : Node
         return reader.ReadToEnd();
     }
 
+    // ── Replay of a playtest match log (MatchLogReplay) ───────────────────────
+
+    /// <summary>Seed from the log header ("seed=N"), or 0 when absent.</summary>
+    public int LogSeed(string path)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(ReadLog(path), @" seed=(-?\d+)");
+        return m.Success ? int.Parse(m.Groups[1].Value) : 0;
+    }
+
+    /// <summary>Sends the logged commands; the match must have been started with <see cref="LogSeed"/>.</summary>
+    public string ReplayMatchLog(string path, int maxCommands)
+    {
+        if (!OS.IsDebugBuild())
+            throw new InvalidOperationException("E2EScenario is debug-only.");
+        return MatchLogReplay.Replay(ReadLog(path), maxCommands);
+    }
+
     public void PushTestError() => GD.PushError("E2E: erro de teste do log");
 
     /// <summary>Throws inside a Godot callback: Godot catches it and the game keeps running.</summary>
