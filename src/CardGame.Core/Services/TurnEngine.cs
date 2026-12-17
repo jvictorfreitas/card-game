@@ -31,6 +31,7 @@ public sealed class TurnEngine
             MoveCommand move               => ExecuteMove(state, move),
             AttackCommand attack           => ExecuteAttack(state, attack),
             SelectTargetCommand selectTarget => ExecuteSelectTarget(state, selectTarget),
+            SurrenderCommand surrender     => ExecuteSurrender(state, surrender),
             _                              => CommandResult.Fail($"Unknown command: {command.GetType().Name}.")
         };
     }
@@ -66,6 +67,24 @@ public sealed class TurnEngine
         if (!valid)
             return CommandResult.Fail("Invalid target selection.");
         return CommandResult.Ok(events.ToArray());
+    }
+
+    // ── Surrender (DEC-GAM-001) ───────────────────────────────────────────────
+
+    /// <summary>
+    /// The active player gives up and the opponent wins. Not a gameplay action: allowed while a
+    /// target choice is pending, which is discarded together with the queued ones.
+    /// </summary>
+    private static CommandResult ExecuteSurrender(GameState state, SurrenderCommand cmd)
+    {
+        if (cmd.Player != state.CurrentPlayer)
+            return CommandResult.Fail("Only the active player can surrender.");
+
+        state.PendingChoice = null;
+        state.TakeQueuedChoices();
+
+        state.Result = cmd.Player == PlayerId.Player1 ? GameResult.Player2Wins : GameResult.Player1Wins;
+        return CommandResult.Ok(new PlayerSurrenderedEvent(cmd.Player), new GameEndedEvent(state.Result));
     }
 
     // ── Summon ────────────────────────────────────────────────────────────────

@@ -42,6 +42,9 @@ public sealed record TurnChangedEvent(PlayerId NewCurrentPlayer, int TurnNumber)
 
 public sealed record GameEndedEvent(GameResult Result) : GameEvent;
 
+/// <summary>The player gave up the match (DEC-GAM-001); always followed by GameEndedEvent.</summary>
+public sealed record PlayerSurrenderedEvent(PlayerId Player) : GameEvent;
+
 public sealed record GameStartedEvent(PlayerId FirstPlayer) : GameEvent;
 
 public sealed record TurnStartedEvent(PlayerId ActivePlayer, int TurnNumber) : GameEvent;

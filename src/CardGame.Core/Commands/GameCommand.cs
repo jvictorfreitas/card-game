@@ -34,6 +34,9 @@ public sealed record FuseCommand(
 
 public sealed record EndPhaseCommand(PlayerId Player) : GameCommand(Player);
 
+/// <summary>The active player gives up the match and loses it (DEC-GAM-001).</summary>
+public sealed record SurrenderCommand(PlayerId Player) : GameCommand(Player);
+
 /// <summary>Resolves a pending ability target selection.</summary>
 public sealed record SelectTargetCommand(
     PlayerId Player,

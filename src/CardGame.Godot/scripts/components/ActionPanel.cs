@@ -13,10 +13,15 @@ public partial class ActionPanel : Panel
     private Button _endTurnButton = null!;
     private Button _cancelButton  = null!;
     private Button _fundirButton  = null!;
+    private Button _surrenderButton = null!;
     private Label  _feedbackLabel = null!;
 
     [Signal]
     public delegate void CancelRequestedEventHandler();
+
+    /// <summary>The active player asked to give up; GameScene asks for confirmation (DEC-GAM-001).</summary>
+    [Signal]
+    public delegate void SurrenderRequestedEventHandler();
 
     [Signal]
     public delegate void FusionRequestedEventHandler();
@@ -27,10 +32,13 @@ public partial class ActionPanel : Panel
         _cancelButton  = GetNode<Button>("MarginContainer/HBoxContainer/CancelButton");
         _fundirButton  = GetNode<Button>("MarginContainer/HBoxContainer/FundirButton");
         _feedbackLabel = GetNode<Label>("MarginContainer/HBoxContainer/FeedbackLabel");
+        _surrenderButton = GetNode<Button>("MarginContainer/HBoxContainer/SurrenderButton");
 
         _endTurnButton.Pressed += OnEndTurnPressed;
         _cancelButton.Pressed  += OnCancelPressed;
         _fundirButton.Pressed  += OnFundirPressed;
+        _surrenderButton.Pressed += OnSurrenderPressed;
+        _surrenderButton.AddThemeFontSizeOverride("font_size", UITheme.FontSizeButton);
 
         // Style
         _endTurnButton.AddThemeFontSizeOverride("font_size", UITheme.FontSizeButton);
@@ -68,5 +76,11 @@ public partial class ActionPanel : Panel
     {
         ClearFeedback();
         EmitSignal(SignalName.FusionRequested);
+    }
+
+    private void OnSurrenderPressed()
+    {
+        ClearFeedback();
+        EmitSignal(SignalName.SurrenderRequested);
     }
 }

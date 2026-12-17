@@ -37,3 +37,8 @@ size_flags_vertical = 4
 size_flags_horizontal = 3
 size_flags_vertical = 4
 text = ""
+
+[node name="SurrenderButton" type="Button" parent="MarginContainer/HBoxContainer"]
+text = "Desistir"
+custom_minimum_size = Vector2(100, 0)
+size_flags_vertical = 4

@@ -274,6 +274,20 @@ Trigger: CommandResult contém GameEndedEvent
       → GameState destruído
 ```
 
+### 10A. Desistir da partida (DEC-GAM-001)
+
+```
+1. Jogador da vez clica "Desistir" (ActionPanel, sempre visível)
+2. SurrenderConfirmPanel: "Jogador N, desistir da partida? Você perderá a partida."
+   a. "Voltar" → painel fechado; nada é enviado ao Game Core
+   b. "Desistir" → UI envia SurrenderCommand(CurrentPlayer)
+3. Game Core: descarta escolha pendente e fila (se houver);
+   emite PlayerSurrenderedEvent + GameEndedEvent (adversário vence)
+4. Battle Log: "Jogador N desistiu."; GameEndPanel igual ao da vitória normal (§10)
+```
+
+Permitido durante escolha pendente: o botão continua disponível e a escolha é descartada.
+
 ---
 
 ## 11. Cancelamento de seleções

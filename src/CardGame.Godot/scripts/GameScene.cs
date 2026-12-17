@@ -44,6 +44,7 @@ public partial class GameScene : Control
     private PendingChoicePanel _pendingChoicePanel = null!;
     private CardDetailsPanel  _cardDetailsPanel  = null!;
     private GameEndPanel      _gameEndPanel      = null!;
+    private SurrenderConfirmPanel _surrenderConfirm = null!;
 
     // ── Controllers ───────────────────────────────────────────────────────────
     private SelectionController _selection = null!;
@@ -150,6 +151,15 @@ public partial class GameScene : Control
         _cardDetailsPanel.OffsetRight  = 260;
         _cardDetailsPanel.OffsetTop    = 200;
         _cardDetailsPanel.OffsetBottom = 580;
+
+        // DEC-GAM-001: surrender confirmation, on top of everything except the end screen
+        _surrenderConfirm = new SurrenderConfirmPanel();
+        AddChild(_surrenderConfirm);
+        _surrenderConfirm.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _surrenderConfirm.SurrenderConfirmed += OnSurrenderConfirmed;
+        _actionPanel.SurrenderRequested += () =>
+            _surrenderConfirm.Present(GameManager.Instance.State.CurrentPlayer);
+        MoveChild(_gameEndPanel, -1);
 
         // ── Wire SelectionController C# events ────────────────────────────────
         _selection.FusionCommandReady           += ShowFusionPreview;
@@ -325,7 +335,12 @@ public partial class GameScene : Control
                 _battleLog.AddEntry("Carta descartada.", UITheme.LogEvent);
                 break;
 
+            case PlayerSurrenderedEvent e:
+                _battleLog.AddEntry($"{PlayerLabel(e.Player)} desistiu.", UITheme.LogEvent);
+                break;
+
             case GameEndedEvent e:
+                _selection.Cancel();
                 _battleLog.AddEntry($"Fim de jogo! {e.Result}", UITheme.LogAbility);
                 _gameEndPanel.Present(e.Result);
                 break;
@@ -390,6 +405,13 @@ public partial class GameScene : Control
             CheckPendingChoice();
         }
         // On success: OnEventsDispatched → CheckPendingChoice hides the panel
+    }
+
+    private void OnSurrenderConfirmed()
+    {
+        var result = GameManager.Instance.Send(new SurrenderCommand(GameManager.Instance.State.CurrentPlayer));
+        if (!result.IsSuccess)
+            _actionPanel.ShowFeedback(CommandMessages.ToPortuguese(result.Error), UITheme.TextHpLow);
     }
 
     private void OnMainMenuRequested()

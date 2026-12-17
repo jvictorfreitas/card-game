@@ -281,6 +281,37 @@ func scenario_summon_action_used() -> void:
 	check(await click_button("Encerrar Turno"), "end turn clicked during the pending choice")
 	check(feedback() == "Escolha o alvo da habilidade antes.", "rejected end turn: PT-BR reason (%s)" % feedback())
 
+func scenario_surrender() -> void:
+	print("E2E scenario: DEC-GAM-001 — surrender with confirmation")
+	await start_scene("SetupMageBase")
+	var lp1: int = helper.LifePoints(P1)
+	var lp2: int = helper.LifePoints(P2)
+	check(await click_button("Desistir"), "surrender button clicked")
+	check(visible_label("Jogador 1, desistir da partida?\nVocê perderá a partida."), "confirmation shown")
+	check(await click_overlay_button("Voltar"), "confirmation cancelled")
+	check(helper.GameResult() == "Ongoing", "cancel: match goes on")
+	check(not button_enabled("Voltar"), "cancel: confirmation closed")
+	check(not match_log().contains("Surrender"), "cancel: nothing sent to the Core")
+
+	check(await click_button("Desistir"), "surrender button clicked again")
+	check(await click_overlay_button("Desistir"), "surrender confirmed")
+	check(helper.GameResult() == "Player2Wins", "opponent wins (%s)" % helper.GameResult())
+	check(visible_label("Jogador 2 Venceu!"), "normal end screen shown")
+	check(helper.LifePoints(P1) == lp1 and helper.LifePoints(P2) == lp2, "life points unchanged")
+	check(match_log().contains("Surrender(jogador=Player1)"), "surrender in the match log")
+	check(match_log().contains("PlayerSurrenderedEvent"), "surrender event in the match log")
+
+	print("E2E scenario: DEC-GAM-001 — surrender during a pending choice")
+	await start_scene("SetupMageBase")
+	await click_hand(0)              # Mago Base
+	await click_cell(17)             # summon → pending choice
+	check(helper.PendingAbility() != "", "precondition: choice pending")
+	check(await click_button("Desistir"), "surrender clicked during the pending choice")
+	check(await click_overlay_button("Desistir"), "surrender confirmed during the pending choice")
+	check(helper.PendingAbility() == "", "pending choice discarded")
+	check(helper.GameResult() == "Player2Wins", "opponent wins after pending choice (%s)" % helper.GameResult())
+	check(visible_label("Jogador 2 Venceu!"), "end screen after pending choice")
+
 func scenario_deck_count() -> void:
 	print("E2E scenario: HUD deck count")
 	await start_scene("SetupMageBase")
@@ -302,6 +333,7 @@ func _ready() -> void:
 	await scenario_board_board_fusion()
 	await scenario_summon_action_used()
 	await scenario_deck_count()
+	await scenario_surrender()
 
 	if failures.is_empty():
 		print("E2E PASS playtest_fixes")
