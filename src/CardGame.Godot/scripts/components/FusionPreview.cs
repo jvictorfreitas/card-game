@@ -141,6 +141,8 @@ public partial class FusionPreview : Control
         var mat1 = validation.Material1 ?? ResolveInstance(state, cmd.Player, cmd.Material1);
         var mat2 = validation.Material2 ?? ResolveInstance(state, cmd.Player, cmd.Material2);
 
+        UI.PlaytestLog.FusionPreviewShown(cmd, validation, mat1, mat2);
+
         PopulateCardArea(_mat1CardArea, mat1);
         PopulateCardArea(_mat2CardArea, mat2);
 
@@ -252,6 +254,7 @@ public partial class FusionPreview : Control
         var cmd = _pendingCmd;
         _pendingCmd = null;
         Hide();
+        UI.PlaytestLog.FusionPreviewClosed(confirmed: true);
         FusionConfirmed?.Invoke(cmd);
     }
 
@@ -259,5 +262,6 @@ public partial class FusionPreview : Control
     {
         _pendingCmd = null;
         Hide();
+        UI.PlaytestLog.FusionPreviewClosed(confirmed: false);
     }
 }

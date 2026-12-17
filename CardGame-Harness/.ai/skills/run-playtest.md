@@ -31,7 +31,8 @@ Configurar e executar conforme PLAYTEST_PLAN.md §Simulações:
    `%APPDATA%\Godot\app_userdata\Card Game\logs\playtests\match_<data>_<hora>.log`; o caminho aparece no Battle Log no
    início da partida. Gravado linha a linha durante a partida (sobrevive a travamento ou fechamento). Contém commit,
    versão do catálogo, seed, jogador inicial, mãos completas, cada comando (aceito ou rejeitado com motivo), eventos com
-   valores, snapshot do estado após cada comando aceito, cliques/modos da UI e erros/exceções do motor. Desligar com
+   valores, snapshot do estado após cada comando aceito, cliques/modos da UI, prévias de fusão (linhas `FUSÃO`: materiais,
+   destino, validade, resultado ou motivo, e se foi confirmada ou cancelada) e erros/exceções do motor. Desligar com
    `CARDGAME_MATCH_LOG=0`. Na análise, usar o log como evidência principal (seção 6) e a seed + sequência de comandos
    para reprodução (seção 5).
    Reprodução automática: `CARDGAME_REPLAY_LOG=<caminho do log> godot --headless --path src/CardGame.Godot

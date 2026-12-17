@@ -382,14 +382,14 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 ### KI-016 — Prévia de fusão não é registrada no log da partida
 - Classificação: bug
 - Severidade: cosmético
-- Status: Reportado
+- Status: Aguardando validação manual — correção aplicada em 2026-12-17 (issue GitHub #16); E2E headless aprovado
 - Versão afetada: v0.1.0-alpha, commit a20baa3
 - Detectado em: análise do log do playtest de 2026-12-16 16:13
 - Descrição: O log registra a seleção dos materiais e o comando enviado, mas não a abertura da prévia de fusão, o resultado da validação (motivo de invalidez) nem o cancelamento. No playtest, duas fusões abertas e abandonadas (turno 3: Demônio + Mago Base; turno 6: Dragão + Mago Base — ambas inválidas por Base + Base exigir o mesmo arquétipo) não puderam ser confirmadas pela análise.
 - Passos de reprodução: abrir uma prévia de fusão inválida e cancelar; o log mostra apenas `MODO Cancel: FusionAwaitSecond → Idle`.
 - Evidência: `match_2026-12-16_16-13-32_313.log` linhas 107–110.
 - Referência de regra: DEC-UI-006; .ai/skills/run-playtest.md §3.
-- Histórico de correções: —
+- Histórico de correções: 2026-12-17 (issue #16) — `FusionPreview` registra no log da partida, via `PlaytestLog.FusionPreviewShown/FusionPreviewClosed`, as linhas `FUSÃO  prévia aberta m1=<id>@<posição|mão> <nome> (<nível>) m2=… destino=<posição> válida=sim resultado=<nome> (<nível>, base N)` ou `válida=não motivo="<erro do Core>"`, e depois `FUSÃO  prévia confirmada` ou `FUSÃO  prévia cancelada`. Em mão+mão, o destino da prévia é provisório (DEC-UI-009); o destino real aparece no `CMD >> Fuse`. E2E `playtest_fixes`: 4 verificações de log (prévia válida + confirmação; prévia inválida com motivo + cancelamento) e o cancelamento agora clica no "Cancelar" da prévia (o do ActionPanel fica coberto por ela). Sem a correção, as 4 verificações falham; com ela, `playtest_fixes`, `match_log`, `stun_flow` e `playtest_replay` passam. `run-playtest.md` §5 descreve as linhas `FUSÃO`.
 - Critérios de aceitação: o log registra materiais, validade e motivo da prévia, e se foi confirmada ou cancelada.
 - Resolução: —
 
