@@ -73,7 +73,7 @@ Bugs de interface, entrada do mouse, renderização e interação com Godot exig
 ### KI-002 — Desalinhamento vertical entre área visual e área de interação do mouse
 - Classificação: bug
 - Severidade: bloqueante (impede uso da interface durante playtest humano)
-- Status: Aguardando validação manual — correções A+B aplicadas em `project.godot`; aguarda confirmação do Game Designer em Windows Display Scaling 100%/125%/150%, modos embutido e standalone
+- Status: Encerrado — Game Designer, 2026-12-17 (issue GitHub #3): o critério de validação por resolução, escala do Windows e modo standalone não se aplica mais. Correções A+B em `project.godot` mantidas; nos playtests de 2026-12-16 e 2026-12-17 (cerca de 400 cliques) nenhum clique fora da posição visual
 - Versão afetada: v0.1.0-alpha (Godot 4.7, commit atual)
 - Detectado em: etapa 08C — Preflight Check / Playtest humano
 - Descrição: Ao posicionar o cursor diretamente sobre um botão, o clique não é registrado. Posicionando o cursor **abaixo** do botão, a interação funciona. Indica deslocamento positivo no eixo Y entre coordenadas visuais e coordenadas de entrada: a área de detecção de clique está abaixo da área renderizada.
@@ -189,7 +189,7 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 ### KI-004 — Seleção de alvo do Atordoar não resolve e a partida trava (BUG-PT-004)
 - Classificação: bug
 - Severidade: bloqueante
-- Status: Aguardando validação manual — correções P1–P3 aplicadas em 2026-12-03; regressões automatizadas aprovadas (Core xUnit e E2E Godot headless)
+- Status: Validado — Game Designer, 2026-12-17 (issue GitHub #4). Playtests de 2026-12-16 e 2026-12-17: 16 atordoamentos aplicados após a escolha do alvo, nenhuma seleção recusada, nenhum travamento; expiração no turno do dono da unidade
 - Versão afetada: v0.1.0-alpha, até commit 7ff266f + F2
 - Detectado em: etapa 08C — playtest humano (3 rodadas); validação manual de 2026-12-03 (seleção e confirmação visual OK, atordoamento não aplicado)
 - Descrição: Após invocar Mago e confirmar o alvo, o atordoamento não é aplicado, a PendingChoice não é concluída e a partida não continua. Três causas na camada de interação; o Game Core está correto.
@@ -212,7 +212,7 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 ### KI-005 — Fusão não abre a prévia (BUG-PT-007)
 - Classificação: bug
 - Severidade: crítico
-- Status: Aguardando validação manual — prévia antes do destino em mão+mão (DEC-UI-009), instruções, destaque do material da mão e motivos em PT-BR aplicados em 2026-12-16 (não commitados); E2E headless aprovado. DEC-UI-010 (escolha entre as duas posições em campo+campo) implementada em 2026-12-17 (issue GitHub #6)
+- Status: Validado — Game Designer, 2026-12-17 (issue GitHub #5). Playtests de 2026-12-17: mão+mão, mão+campo, campo+mão e campo+campo, com e sem carta pré-selecionada; DEC-UI-009 e DEC-UI-010 (issue GitHub #6) incluídas
 - Versão afetada: v0.1.0-alpha, commit 7ff266f
 - Detectado em: etapa 08C — playtest humano
 - Descrição: Fluxo "selecionar carta → Fundir → selecionar segunda carta" não exibe prévia. Causas: (A) material em campo não selecionável (S1); (B) fusão mão+mão pedia destino antes da prévia, sem instrução (diverge de UI_INTERACTIONS §4B); (C) em `FusionAwaitDestination` clique na mão abandona a fusão; carta selecionada/Material 1 sem destaque visual.
@@ -231,7 +231,7 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 ### KI-006 — Ataques indisponíveis (BUG-PT-008)
 - Classificação: bug
 - Severidade: bloqueante
-- Status: Aguardando validação manual — ataque direto, F5 e F6 aplicados em 2026-12-16 (não commitados); E2E headless aprovado
+- Status: Validado — Game Designer, 2026-12-17 (issue GitHub #7). Playtests de 2026-12-16 e 2026-12-17: 30 ataques aceitos, 11 diretos, dano ao jogador e HP atualizados
 - Versão afetada: v0.1.0-alpha, commit 7ff266f
 - Detectado em: etapa 08C — playtest humano
 - Descrição: Não é possível atacar. Atacante e alvo ocupados não recebiam clique (S1); ataque direto não implementado na UI (`IsDirectAttackAvailable` sem uso); alvos destacados para unidades sem `CanAttack`; dano em sobreviventes não re-renderizado. Regras de combate do Core corretas (E2 REG-004).
@@ -263,7 +263,7 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 ### KI-008 — Fusão mão+mão sempre na posição mais à esquerda (BUG-PT-006)
 - Classificação: bug
 - Severidade: moderado
-- Status: Aguardando validação manual — escolha de destino pelo jogador aprovada na validação de 2026-12-03; "prévia antes da escolha" (DEC-UI-009) aplicada em 2026-12-16 (ver KI-005)
+- Status: Validado — Game Designer, 2026-12-17 (issue GitHub #8). Playtests de 2026-12-16 e 2026-12-17: 14 fusões mão+mão com a prévia antes e o destino escolhido pelo jogador depois
 - Versão afetada: v0.1.0-alpha, antes de 7ff266f
 - Detectado em: etapa 08C — playtest humano
 - Descrição: Resultado de fusão mão+mão era colocado automaticamente na posição livre mais à esquerda. Esperado: jogador escolhe a célula vazia da retaguarda (UI_INTERACTIONS §4C).
@@ -310,7 +310,7 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 ### KI-011 — Detalhes de unidade inimiga não são exibidos ao clicar
 - Classificação: bug
 - Severidade: moderado
-- Status: Aguardando validação manual — correção aplicada em 2026-12-16 (não commitada); E2E headless aprovado
+- Status: Validado — Game Designer, 2026-12-17 (issue GitHub #11): clicar numa unidade inimiga mostra os detalhes sem oferecer ações
 - Versão afetada: v0.1.0-alpha, commit 7ff266f
 - Detectado em: playtest humano de 2026-12-16
 - Descrição: Clicar em uma unidade inimiga no tabuleiro não mostra o painel de detalhes; só unidades próprias e cartas da mão o exibem. Causa (leitura): `SelectionController.TrySelectBoardCard` retorna cedo quando `pos.Player != state.CurrentPlayer`, sem disparar `SelectionChanged`. Esperado: UI_INTERACTIONS §2 (clicar em "unidade do tabuleiro" exibe o DetailPanel) e §13 (unidades no tabuleiro são informação pública). Cartas na mão do adversário continuam ocultas.
