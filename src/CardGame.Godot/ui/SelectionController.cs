@@ -1,5 +1,6 @@
 using CardGame.Core.Commands;
 using CardGame.Core.Domain;
+using CardGame.Core.Services;
 using CardGame.Godot.Components;
 
 namespace CardGame.Godot.UI;
@@ -70,6 +71,9 @@ public sealed class SelectionController
 
     /// <summary>Step-by-step instruction for the current mode (null = none). Shown in the ActionPanel.</summary>
     public event Action<string?>? InstructionChanged;
+
+    /// <summary>A command sent from a board click was rejected by the Core (KI-017). Carries the Core's reason.</summary>
+    public event Action<string?>? CommandRejected;
 
     /// <summary>Hand card to mark (Selected / FusionMaterial), or null to clear the hand marks.</summary>
     public event Action<CardInstance?, CardVisualState>? HandCardMarked;
@@ -204,11 +208,14 @@ public sealed class SelectionController
             default:
                 _mode = Mode.HandCardSelected;
                 _selectedHandCard = card;
-                var destinations = GameManager.Instance.GetValidSummonPositions();
-                foreach (var pos in destinations)
-                    SetHighlightAt(pos, CellHighlight.ValidDestination);
+                // KI-017: summon destinations only while the turn's summon/fuse action is available
+                var state = GameManager.Instance.State;
+                var canSummon = state.GetPlayer(state.CurrentPlayer).SummonOrFuseActionAvailable;
+                if (canSummon)
+                    foreach (var pos in GameManager.Instance.GetValidSummonPositions())
+                        SetHighlightAt(pos, CellHighlight.ValidDestination);
                 HandCardMarked?.Invoke(card, CardVisualState.Selected);
-                InstructionChanged?.Invoke(null);
+                InstructionChanged?.Invoke(canSummon ? null : SummonActionUsedText);
                 SelectionChanged?.Invoke(card);
                 break;
         }
@@ -345,12 +352,16 @@ public sealed class SelectionController
             return;
         }
 
-        GameManager.Instance.Send(new SummonCommand(
+        var result = GameManager.Instance.Send(new SummonCommand(
             GameManager.Instance.State.CurrentPlayer,
             _selectedHandCard!.InstanceId,
             targetPos));
         Cancel();
+        if (!result.IsSuccess) CommandRejected?.Invoke(result.Error);
     }
+
+    /// <summary>Shown when a hand card is selected after the turn's summon/fuse action was used (KI-017).</summary>
+    public const string SummonActionUsedText = "A ação de invocar/fundir já foi usada neste turno.";
 
     // ── Mode: Idle → BoardCardSelected ────────────────────────────────────────
 
@@ -412,17 +423,18 @@ public sealed class SelectionController
 
     private void HandleBoardTargetClicked(BoardCell cell, BoardPosition targetPos)
     {
+        CommandResult? result = null;
         switch (cell.CurrentHighlight)
         {
             case CellHighlight.ValidDestination:
-                GameManager.Instance.Send(new MoveCommand(
+                result = GameManager.Instance.Send(new MoveCommand(
                     GameManager.Instance.State.CurrentPlayer,
                     _selectedBoardPos!.Value,
                     targetPos));
                 break;
 
             case CellHighlight.EnemyTarget:
-                GameManager.Instance.Send(new AttackCommand(
+                result = GameManager.Instance.Send(new AttackCommand(
                     GameManager.Instance.State.CurrentPlayer,
                     _selectedBoardPos!.Value,
                     targetPos));
@@ -439,6 +451,7 @@ public sealed class SelectionController
         }
 
         Cancel();
+        if (result is { IsSuccess: false }) CommandRejected?.Invoke(result.Error);
     }
 
     // ── Mode: FusionFirstMaterial ─────────────────────────────────────────────

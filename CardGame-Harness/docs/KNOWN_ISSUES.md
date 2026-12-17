@@ -394,6 +394,20 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 - Critérios de aceitação: o log registra materiais, validade e motivo da prévia, e se foi confirmada ou cancelada.
 - Resolução: —
 
+### KI-017 — Invocação oferecida após usar a ação do turno; comando recusado sem aviso
+- Classificação: bug
+- Severidade: moderado
+- Status: Aguardando validação manual — correção aplicada em 2026-12-17 (issue GitHub #23); E2E headless aprovado
+- Versão afetada: v0.1.0-alpha, commit 44d1475
+- Detectado em: playtest humano de 2026-12-17 13:54, turno 5
+- Descrição: Depois de usar a ação de invocar/fundir do turno, clicar numa carta da mão ainda destaca as casas livres da retaguarda como destino válido (`SelectionController` usa `GameManager.GetValidSummonPositions`, que só verifica se a casa está vazia). O clique no destino envia o `SummonCommand`, o Core rejeita corretamente ("The summon/fuse action has already been used this turn.") e nada aparece na tela: `SelectionController.HandleSummonAttempt` (e também mover/atacar em `HandleBoardTargetClicked`) ignora o resultado de `Send`. O jogador tentou três vezes. Encerrar turno e seleção de alvo mostravam o motivo em inglês. Melhoria pendente já citada em KI-003 (F3: feedback de comando rejeitado).
+- Passos de reprodução: invocar ou fundir; clicar em outra carta da mão; clicar numa casa destacada da retaguarda.
+- Evidência: `match_2026-12-17_13-54-29_289.log` linhas 221–243 (três `CMD << Summon REJEITADO`).
+- Referência de regra: GAME_RULES (uma invocação OU fusão por turno); UI_INTERACTIONS §12 (comando rejeitado: mensagem breve, estado visual inalterado).
+- Histórico de correções: 2026-12-17 (issue #23) — `SelectionController`: carta da mão só destaca destinos de invocação com `SummonOrFuseActionAvailable`; sem a ação, mostra "A ação de invocar/fundir já foi usada neste turno." no ActionPanel (a carta continua selecionável para ver detalhes; Fundir continua abrindo a prévia, que já mostra o motivo). Invocar, mover e atacar passam o resultado do Core ao evento `CommandRejected`; `GameScene` mostra o motivo traduzido. Novo `ui/CommandMessages.cs` traduz os motivos do Core (turno, invocação, movimento, ataque; fusão via `FusionMessages`), também usado em encerrar turno e seleção de alvo. E2E `playtest_fixes`: `scenario_summon_action_used` (sem destinos e com motivo após a invocação; clique na retaguarda não envia comando; encerrar turno durante escolha pendente mostra o motivo em português); sem a correção, 4 verificações falham. `playtest_fixes`, `match_log`, `stun_flow` e `playtest_replay` aprovados; Core 359/359.
+- Critérios de aceitação: sem a ação disponível, a carta da mão não oferece destinos de invocação e o jogador vê o motivo; qualquer comando rejeitado pelo Core mostra o motivo em português no ActionPanel; confirmação do Game Designer.
+- Resolução: —
+
 ---
 
 ## Histórico resolvido
