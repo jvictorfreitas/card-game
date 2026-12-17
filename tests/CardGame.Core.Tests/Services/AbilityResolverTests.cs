@@ -385,19 +385,39 @@ public class AbilityResolverTests
     }
 
     [Fact]
-    public void Discard_Legendary_Discards2()
+    public void Discard_Legendary_Discards3()
     {
+        // DEC-ABL-015: 1/2/3 (Base/Advanced/Legendary). 5 cards in hand so the count is not capped.
         var state = ActionState();
-        for (var i = 0; i < 3; i++)
+        for (var i = 0; i < 5; i++)
             state.Player2.Hand.Add(CardInstance.Create(
                 TestDeckFactory.CreateDefinition(CardLevel.Base, $"h{i}"), PlayerId.Player2));
 
         var demon = PlaceCard(state, PlayerId.Player1, 0, 0, "ability-demon",
-            basePower: 6, level: CardLevel.Legendary); // discard 3 (GetConventionalParam = 3)
+            basePower: 6, level: CardLevel.Legendary);
 
         _sut.OnEnter(state, demon, Back(PlayerId.Player1));
 
-        Assert.Equal(0, state.Player2.Hand.Count);
+        Assert.Equal(2, state.Player2.Hand.Count);
+        Assert.Equal(3, state.Player2.RemovedFromGame.Count);
+    }
+
+    [Fact]
+    public void Discard_Advanced_Discards2()
+    {
+        // DEC-ABL-015: 1/2/3 (Base/Advanced/Legendary).
+        var state = ActionState();
+        for (var i = 0; i < 5; i++)
+            state.Player2.Hand.Add(CardInstance.Create(
+                TestDeckFactory.CreateDefinition(CardLevel.Base, $"h{i}"), PlayerId.Player2));
+
+        var demon = PlaceCard(state, PlayerId.Player1, 0, 0, "ability-demon",
+            basePower: 4, level: CardLevel.Advanced);
+
+        _sut.OnEnter(state, demon, Back(PlayerId.Player1));
+
+        Assert.Equal(3, state.Player2.Hand.Count);
+        Assert.Equal(2, state.Player2.RemovedFromGame.Count);
     }
 
     [Fact]
