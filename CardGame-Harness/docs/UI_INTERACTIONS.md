@@ -94,6 +94,9 @@ Pré-condição: fase Action, SummonOrFuseActionAvailable == true
           o Game Core revalida o comando no envio
         → sem posição livre: prévia inválida, confirmação desabilitada
     - Fusão campo+campo: jogador escolhe uma das duas posições originais (DEC-FUS-002, DEC-UI-010)
+        → a prévia (4B) é validada com a posição do Material 1 (sempre válida)
+        → após "Confirmar Fusão" as duas posições dos materiais ficam destacadas
+          e o jogador clica em uma delas; qualquer outra célula é ignorada
     - Fusão mão+campo: destino é a posição do material em campo
     → Jogador clica na célula de destino desejada
     → Célula entra no estado "Destino selecionado"

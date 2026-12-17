@@ -232,6 +232,32 @@ func scenario_hand_hand_fusion() -> void:
 	check(mlog.contains("FUSÃO  prévia cancelada") and not mlog.contains("FUSÃO  prévia confirmada"),
 		"KI-016: log records the cancellation")
 
+func scenario_board_board_fusion() -> void:
+	print("E2E scenario: DEC-UI-010 — board+board fusion, player picks one of the two material positions")
+	await start_scene("SetupBoardBoardFusion")
+
+	var material_name: String = helper.CardName(P1, 0, 1)
+	check(await click_button("Fundir"), "Fundir clicked")
+	await click_cell(16)             # material 1: P1[0,1] (back row)
+	await click_cell(13)             # material 2: P1[1,3] (front row)
+	check(button_enabled("Confirmar Fusão"), "preview shown and valid")
+	check(visible_label("Após confirmar, clique na posição de um dos materiais."), "preview explains the next step")
+	check(await click_button("Confirmar Fusão"), "preview confirmed")
+
+	check(highlights("ValidDestination") == 2 and cell(16).CurrentHighlight == 1 and cell(13).CurrentHighlight == 1,
+		"only the two material positions are offered")
+	check(feedback() == "Fusão: clique na posição de um dos materiais para o resultado.", "instruction: pick a material position")
+	await click_cell(17)             # P1[0,2]: empty third position, not allowed (DEC-FUS-002)
+	check(not helper.IsOccupied(P1, 0, 2) and highlights("ValidDestination") == 2,
+		"third position ignored; still waiting for the destination")
+
+	await click_cell(13)             # material 2's position, not material 1's
+	check(helper.IsOccupied(P1, 1, 3) and not helper.IsOccupied(P1, 0, 1),
+		"result placed at the chosen position P1[1,3]; P1[0,1] freed")
+	check(helper.CardName(P1, 1, 3) != material_name and helper.CardName(P1, 1, 3) != "",
+		"fusion result on the board: %s (materials: %s)" % [helper.CardName(P1, 1, 3), material_name])
+	check(highlights("ValidDestination") == 0 and feedback() == "", "destination step finished")
+
 func scenario_deck_count() -> void:
 	print("E2E scenario: HUD deck count")
 	await start_scene("SetupMageBase")
@@ -250,6 +276,7 @@ func _ready() -> void:
 	await scenario_range_dragon_back_row()
 	await scenario_enemy_details()
 	await scenario_hand_hand_fusion()
+	await scenario_board_board_fusion()
 	await scenario_deck_count()
 
 	if failures.is_empty():

@@ -119,6 +119,18 @@ public partial class E2EScenario : Node
         return $"hand={s.Player1.Hand.Count}";
     }
 
+    /// <summary>
+    /// DEC-UI-010. P1 active, empty hand. Two identical Order Warriors Base on the board:
+    /// P1[0,1] (back row) and P1[1,3] (front row).
+    /// </summary>
+    public string SetupBoardBoardFusion()
+    {
+        var s = Reset();
+        Place(s, new BoardPosition(P1, 0, 1), OrderWarrior());
+        Place(s, new BoardPosition(P1, 1, 3), OrderWarrior());
+        return "board+board ready";
+    }
+
     /// <summary>P1 active. Hand: two identical Order Warriors Base. P1 back row full.</summary>
     public string SetupHandHandFusionBackRowFull()
     {
