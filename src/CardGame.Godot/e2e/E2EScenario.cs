@@ -189,6 +189,10 @@ public partial class E2EScenario : Node
 
     public string PendingAbility() => State.PendingChoice?.AbilityId ?? "";
 
+    /// <summary>Short (8-char) id of the unit at the position, as the match log writes it; "" if empty.</summary>
+    public string ShortIdAt(int player, int row, int col) =>
+        State.Board.GetAt(new BoardPosition((PlayerId)player, row, col)) is { } c ? Short(c) : "";
+
     public int TurnNumber() => State.TurnNumber;
 
     public int CurrentPlayer() => (int)State.CurrentPlayer;

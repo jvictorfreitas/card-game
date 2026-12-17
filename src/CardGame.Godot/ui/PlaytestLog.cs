@@ -134,8 +134,16 @@ public static class PlaytestLog
     private static void Events(IReadOnlyList<GameEvent> events)
     {
         foreach (var ev in events)
-            Write($"EVENTO {ShortIds(ev.ToString())}");
+            Write($"EVENTO {Describe(ev)}");
     }
+
+    // Records print collections as their type name ("System.Guid[]"): list them explicitly (KI-015).
+    private static string Describe(GameEvent ev) => ev switch
+    {
+        TargetSelectedEvent t => $"TargetSelectedEvent {{ Player = {t.Player}, AbilitySourceId = {Id(t.AbilitySourceId)}, " +
+                                 $"Targets = [{string.Join(",", t.Targets.Select(Id))}] }}",
+        _                     => ShortIds(ev.ToString())
+    };
 
     private static string Describe(GameCommand cmd) => cmd switch
     {
@@ -181,7 +189,7 @@ public static class PlaytestLog
 
     private static string Describe(PendingChoice? choice) => choice is null
         ? "nenhuma"
-        : $"{choice.AbilityId} dono={choice.ActivePlayer} quantidade={choice.RequiredCount} " +
+        : $"{choice.AbilityId} origem={Id(choice.SourceInstanceId)} dono={choice.ActivePlayer} quantidade={choice.RequiredCount} " +
           $"alvos=[{string.Join(",", choice.ValidTargets)}]";
 
     private static string Flag(bool b) => b ? "1" : "0";

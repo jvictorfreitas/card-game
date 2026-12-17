@@ -368,14 +368,14 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 ### KI-015 — TargetSelectedEvent sem unidade de origem e alvos ilegíveis no log
 - Classificação: bug
 - Severidade: cosmético
-- Status: Reportado
+- Status: Aguardando validação manual — correção aplicada em 2026-12-17 (issue GitHub #15); testes unitários e E2E headless aprovados
 - Versão afetada: v0.1.0-alpha, commit a20baa3
 - Detectado em: análise do log do playtest de 2026-12-16 16:13
 - Descrição: `AbilityResolver.ResolveSelection` cria `TargetSelectedEvent` com `AbilitySourceId = Guid.Empty` (placeholder: a `PendingChoice` não guarda a unidade de origem). O log da partida registra `AbilitySourceId = 00000000` e `Targets = System.Guid[]`, sem os alvos. Não altera o resultado da partida; prejudica a análise de playtests e qualquer consumidor futuro do evento.
 - Passos de reprodução: qualquer escolha de alvo (ex.: Atordoar do Mago); ver a linha `EVENTO TargetSelectedEvent` no log.
-- Evidência: `match_2026-12-16_16-13-32_313.log` linhas 193 e seguintes; `AbilityResolver.cs` (placeholder em `ResolveSelection`).
+- Evidência: `match_2026-12-16_16-13-32_313.log` linhas 193 e seguintes; `AbilityResolver.cs` (placeholder em `ResolveSelection`). Repetido nas 4 seleções do playtest de 2026-12-17 12:54 (`match_2026-12-17_12-54-04_864.log`).
 - Referência de regra: DEC-PT-005 (relatórios reproduzíveis).
-- Histórico de correções: —
+- Histórico de correções: 2026-12-17 (issue #15) — `PendingChoice.SourceInstanceId` (obrigatório) preenchido nos 5 pontos de criação em `AbilityResolver` e preservado em `WithTargets` (escolhas em fila); `ResolveSelection` usa esse id e copia os alvos para o evento. `PlaytestLog` formata `TargetSelectedEvent` com origem e alvos (ids curtos) e a escolha pendente com `origem=`. Testes: `TargetSelectedEvent_CarriesSourceUnitAndTargets`, `TargetSelectedEvent_ChainedAndQueuedChoices_ReportTheirOwnSource` (Drenagem Vital → Maldição Eterna → aliado) e 3 verificações no E2E `match_log`; sem a correção, os 2 testes do Core e as 3 verificações E2E falham. Core 358/358; E2E `match_log`, `stun_flow`, `playtest_fixes` e `playtest_replay` aprovados.
 - Critérios de aceitação: evento traz o id da unidade de origem; log mostra origem e alvos.
 - Resolução: —
 
