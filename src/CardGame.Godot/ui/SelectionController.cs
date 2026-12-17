@@ -483,7 +483,9 @@ public sealed class SelectionController
 
         if (_fusionMat1Pos.HasValue)
         {
-            // board+hand or board+board: target = mat1 board position
+            // board+hand: target = mat1 board position (only option).
+            // board+board (DEC-UI-010): previewed at mat1's position, a valid target; the player
+            // chooses between the two material positions after "Confirmar Fusão".
             var cmd = new FuseCommand(state.CurrentPlayer, mat1, mat2, _fusionMat1Pos.Value);
             Cancel();
             FusionCommandReady?.Invoke(cmd);
@@ -508,7 +510,15 @@ public sealed class SelectionController
         }
     }
 
-    // ── Mode: FusionAwaitDestination (hand+hand, after the preview) ──────────
+    // ── Mode: FusionAwaitDestination (hand+hand or board+board, after the preview) ──
+
+    /// <summary>Text shown while the player picks the fusion destination.</summary>
+    public static string DestinationInstruction(FuseCommand cmd) => IsBoardBoard(cmd)
+        ? "Fusão: clique na posição de um dos materiais para o resultado."
+        : "Fusão: clique no destino na retaguarda.";
+
+    public static bool IsBoardBoard(FuseCommand cmd) =>
+        cmd.Material1.BoardPosition.HasValue && cmd.Material2.BoardPosition.HasValue;
 
     private void BeginFusionDestinationImpl(FuseCommand previewed)
     {
@@ -518,12 +528,19 @@ public sealed class SelectionController
         _pendingFusion = previewed;
         _mode = Mode.FusionAwaitDestination;
         HighlightFusionDestinations();
-        InstructionChanged?.Invoke("Fusão: clique no destino na retaguarda.");
+        InstructionChanged?.Invoke(DestinationInstruction(previewed));
     }
 
     private void HighlightFusionDestinations()
     {
         ClearHighlights();
+        if (_pendingFusion is { } fusion && IsBoardBoard(fusion))
+        {
+            // DEC-FUS-002 / DEC-UI-010: only the two original material positions
+            SetHighlightAt(fusion.Material1.BoardPosition!.Value, CellHighlight.ValidDestination);
+            SetHighlightAt(fusion.Material2.BoardPosition!.Value, CellHighlight.ValidDestination);
+            return;
+        }
         foreach (var pos in GameManager.Instance.GetValidSummonPositions())
             SetHighlightAt(pos, CellHighlight.ValidDestination);
     }

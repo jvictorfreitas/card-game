@@ -340,15 +340,17 @@ public partial class GameScene : Control
     private void ShowFusionPreview(FuseCommand cmd)
     {
         var validation = GameManager.Instance.PreviewFusion(cmd);
-        _fusionPreview.Present(cmd, validation,
-            IsHandHandFusion(cmd) ? "Após confirmar, clique no destino na retaguarda." : null);
+        var hint = IsHandHandFusion(cmd) ? "Após confirmar, clique no destino na retaguarda."
+                 : SelectionController.IsBoardBoard(cmd) ? "Após confirmar, clique na posição de um dos materiais."
+                 : null;
+        _fusionPreview.Present(cmd, validation, hint);
     }
 
     private void OnFusionConfirmed(FuseCommand cmd)
     {
-        // DEC-UI-009: hand+hand is previewed with a provisional destination; the player picks
-        // the real back-row destination after confirming.
-        if (IsHandHandFusion(cmd))
+        // DEC-UI-009 / DEC-UI-010: hand+hand and board+board are previewed with a provisional
+        // destination; the player picks the real destination after confirming.
+        if (IsHandHandFusion(cmd) || SelectionController.IsBoardBoard(cmd))
             _selection.BeginFusionDestination(cmd);
         else
             SendFusion(cmd);
