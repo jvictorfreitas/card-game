@@ -352,16 +352,16 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 - Resolução: —
 
 ### KI-014 — Escolha pendente cheia ignora clique em outro alvo
-- Classificação: bug (comportamento proposto sujeito à aprovação do Game Designer)
+- Classificação: bug (comportamento aprovado pelo Game Designer em 2026-12-17)
 - Severidade: moderado
-- Status: Reportado
+- Status: Aguardando validação manual
 - Versão afetada: v0.1.0-alpha, commit a20baa3
 - Detectado em: playtest humano de 2026-12-16 16:13, turno 4
 - Descrição: Atordoar do Mago Base (1 alvo). O jogador clicou no Dragão (seleção 1/1) e depois duas vezes no Demônio para trocar o alvo; os cliques foram ignorados e o Dragão foi atordoado contra a intenção do jogador. Causa: `SelectionController.HandlePendingChoiceClick` retorna sem efeito quando a quantidade exigida já foi atingida; só é possível trocar desmarcando o alvo atual, o que não é indicado na tela. Proposta: em escolhas de 1 alvo, clicar em outro alvo válido troca a seleção; em escolhas de N alvos com a seleção cheia, exibir instrução para desmarcar um alvo antes.
 - Passos de reprodução: Mago Base entra com 2 inimigos válidos; clicar no inimigo A e depois no inimigo B; a seleção permanece em A.
 - Evidência: `match_2026-12-16_16-13-32_313.log` linhas 185–191 (`pendingTargets=1/1` mantido após os cliques em P1[1,1]); relato do Game Designer.
 - Referência de regra: UI_INTERACTIONS §8; DEC-ABL-003; KI-004 (P3).
-- Histórico de correções: —
+- Histórico de correções: 2026-12-17 (issue #14) — `SelectionController.HandlePendingChoiceClick`: com a seleção cheia, escolha de 1 alvo troca o alvo selecionado; escolha de N alvos exibe "Seleção completa: desmarque um alvo antes de escolher outro." no ActionPanel (limpa ao desmarcar ou confirmar). UI_INTERACTIONS §8 atualizado. E2E `stun_flow`: cenário novo `scenario_mage_base_swap` (troca e volta, só o alvo final é atordoado) e verificações de instrução no Mago Lendário; sem a correção, 6 verificações falham; com ela, `stun_flow`, `playtest_fixes`, `match_log` e `playtest_replay` passam e o Core passa 356/356.
 - Critérios de aceitação: em escolha de 1 alvo, clicar em outro alvo troca a seleção; nunca seleciona mais alvos que o exigido; confirmação do Game Designer.
 - Resolução: —
 

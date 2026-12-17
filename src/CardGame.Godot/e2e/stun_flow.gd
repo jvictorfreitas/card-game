@@ -11,6 +11,7 @@ extends Node
 ## Covers: P1 (targets sent to the Core), P2 (hand click does not leave the pending choice),
 ## P3 (selection capped at RequiredCount, click again to deselect), stun applied, choice closed,
 ## game continues, stunned unit offers no moves on its controller's turn, stun expiry.
+## KI-014: 1-target choice swaps the selection on another target; full N-target choice asks to deselect first.
 
 const P1 := 0
 const P2 := 1
@@ -72,6 +73,9 @@ func panel_visible() -> bool:
 func stun_overlay_visible(i: int) -> bool:
 	var overlays := cell(i).find_children("StunnedOverlay", "", true, false)
 	return overlays.size() > 0 and overlays[0].visible
+
+func feedback() -> String:
+	return gs.find_children("FeedbackLabel", "", true, false)[0].text
 
 func highlights(name: String) -> int:
 	return helper.CountHighlights(gs, name)
@@ -159,10 +163,38 @@ func scenario_mage_legendary() -> void:
 	check(confirm_enabled(), "2/2: confirm enabled")
 	await click_cell(8)          # P2[1,3] — beyond RequiredCount
 	check(highlights("PendingTarget") == 1 and highlights("Selected") == 2, "P3: third target ignored (cap at 2)")
+	# KI-014: with several targets the selection is not swapped; the player is told to deselect first
+	check(feedback() == "Seleção completa: desmarque um alvo antes de escolher outro.",
+		"KI-014: full N-target selection shows the deselect instruction")
+	await click_cell(7)          # deselect P2[1,2]
+	check(feedback() == "" and not confirm_enabled(), "KI-014: deselecting clears the instruction (1/2)")
+	await click_cell(8)          # now P2[1,3] can be chosen
+	check(confirm_enabled() and highlights("Selected") == 2 and highlights("PendingTarget") == 1,
+		"KI-014: another target chosen after deselecting (2/2)")
 
 	check(await click_button("Confirmar Seleção"), "confirm clicked")
-	check(helper.IsStunned(P2, 1, 1) and helper.IsStunned(P2, 1, 2), "both selected enemies stunned")
-	check(not helper.IsStunned(P2, 1, 3), "unselected enemy not stunned")
+	check(helper.IsStunned(P2, 1, 1) and helper.IsStunned(P2, 1, 3), "both selected enemies stunned")
+	check(not helper.IsStunned(P2, 1, 2), "deselected enemy not stunned")
+	check(helper.PendingAbility() == "" and not panel_visible(), "choice concluded, panel hidden")
+
+func scenario_mage_base_swap() -> void:
+	print("E2E scenario: KI-014 — Mago Base, 1 alvo, 2 inimigos: clicar em outro alvo troca a seleção")
+	await start_scene("SetupMageBaseTwoEnemies")
+
+	await click_hand(0)          # Mago Base
+	await click_cell(17)         # P1[0,2]
+	check(highlights("PendingTarget") == 2, "two valid targets highlighted")
+	await click_cell(6)          # P2[1,1]
+	check(confirm_enabled() and cell(6).CurrentHighlight == 4, "P2[1,1] selected (1/1)")
+	await click_cell(7)          # P2[1,2] — another valid target
+	check(cell(7).CurrentHighlight == 4 and cell(6).CurrentHighlight == 6,
+		"KI-014: selection swapped to P2[1,2]; P2[1,1] is a target again")
+	check(highlights("Selected") == 1 and confirm_enabled(), "KI-014: still exactly 1/1 selected")
+	await click_cell(6)          # swap back
+	check(cell(6).CurrentHighlight == 4 and cell(7).CurrentHighlight == 6, "KI-014: swapping back works")
+
+	check(await click_button("Confirmar Seleção"), "confirm clicked")
+	check(helper.IsStunned(P2, 1, 1) and not helper.IsStunned(P2, 1, 2), "only the final choice is stunned")
 	check(helper.PendingAbility() == "" and not panel_visible(), "choice concluded, panel hidden")
 
 # ── Entry point ───────────────────────────────────────────────────────────────
@@ -174,6 +206,7 @@ func _ready() -> void:
 
 	await scenario_mage_base()
 	await scenario_mage_legendary()
+	await scenario_mage_base_swap()
 
 	if failures.is_empty():
 		print("E2E PASS stun_flow")

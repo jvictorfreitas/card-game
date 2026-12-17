@@ -37,6 +37,19 @@ public partial class E2EScenario : Node
     }
 
     /// <summary>
+    /// KI-014. P1 active, turn 1. Hand: Mago Base. Enemies at P2[1,1] and P2[1,2] (two valid targets
+    /// for a 1-target choice).
+    /// </summary>
+    public string SetupMageBaseTwoEnemies()
+    {
+        var s = Reset();
+        var mage = Hand(s, P1, Def(Faction.Order, CardLevel.Base, "ability-mage"));
+        Place(s, new BoardPosition(P2, 1, 1), EnemyWarrior());
+        Place(s, new BoardPosition(P2, 1, 2), EnemyWarrior());
+        return $"mage={Short(mage)}";
+    }
+
+    /// <summary>
     /// P1 active, turn 1. Legendary specialized Mage already on P1[0,2] with its OnEnter resolved
     /// (PendingChoice for 2 targets). Enemies at P2[1,1], P2[1,2], P2[1,3]. Hand: Guerreiro.
     /// </summary>
