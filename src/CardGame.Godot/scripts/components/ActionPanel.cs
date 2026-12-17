@@ -55,7 +55,7 @@ public partial class ActionPanel : Panel
         var result = GameManager.Instance.Send(
             new EndPhaseCommand(GameManager.Instance.State.CurrentPlayer));
         if (!result.IsSuccess)
-            ShowFeedback(result.Error ?? "Não é possível encerrar o turno.", UITheme.TextHpLow);
+            ShowFeedback(UI.CommandMessages.ToPortuguese(result.Error), UITheme.TextHpLow);
     }
 
     private void OnCancelPressed()

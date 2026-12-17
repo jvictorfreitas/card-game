@@ -258,6 +258,29 @@ func scenario_board_board_fusion() -> void:
 		"fusion result on the board: %s (materials: %s)" % [helper.CardName(P1, 1, 3), material_name])
 	check(highlights("ValidDestination") == 0 and feedback() == "", "destination step finished")
 
+func scenario_summon_action_used() -> void:
+	print("E2E scenario: KI-017 — no summon destinations after the turn's summon/fuse action")
+	await start_scene("SetupHandHandFusion")   # hand: two Order Warriors Base; P1[0,0] occupied
+
+	await click_hand(0)
+	check(highlights("ValidDestination") == 4, "action available: free back-row cells offered")
+	await click_cell(16)             # summon at P1[0,1]
+	check(helper.IsOccupied(P1, 0, 1) and helper.HandCount(P1) == 1, "first summon accepted")
+
+	await click_hand(0)              # remaining Warrior
+	check(highlights("ValidDestination") == 0, "action used: no summon destinations")
+	check(feedback() == "A ação de invocar/fundir já foi usada neste turno.", "action used: reason shown")
+	await click_cell(17)             # P1[0,2]
+	check(not helper.IsOccupied(P1, 0, 2) and helper.HandCount(P1) == 1, "click on the back row summons nothing")
+	check(not match_log().contains("Summon REJEITADO"), "no rejected summon sent to the Core")
+
+	print("E2E scenario: KI-017 — rejected command reason in Portuguese")
+	await start_scene("SetupMageBase")
+	await click_hand(0)              # Mago Base
+	await click_cell(17)             # summon → pending choice
+	check(await click_button("Encerrar Turno"), "end turn clicked during the pending choice")
+	check(feedback() == "Escolha o alvo da habilidade antes.", "rejected end turn: PT-BR reason (%s)" % feedback())
+
 func scenario_deck_count() -> void:
 	print("E2E scenario: HUD deck count")
 	await start_scene("SetupMageBase")
@@ -277,6 +300,7 @@ func _ready() -> void:
 	await scenario_enemy_details()
 	await scenario_hand_hand_fusion()
 	await scenario_board_board_fusion()
+	await scenario_summon_action_used()
 	await scenario_deck_count()
 
 	if failures.is_empty():

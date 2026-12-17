@@ -163,6 +163,9 @@ public partial class GameScene : Control
             else _actionPanel.ShowFeedback(text, UITheme.TextSecondary);
         };
         _selection.HandCardMarked               += MarkHandCard;
+        // KI-017: a rejected command never changes the board; the player sees the reason (UI_INTERACTIONS §12)
+        _selection.CommandRejected              += error =>
+            _actionPanel.ShowFeedback(CommandMessages.ToPortuguese(error), UITheme.TextHpLow);
         _pendingChoicePanel.ConfirmRequested    += _selection.CommitPendingChoice;
 
         // ── Subscribe and render ───────────────────────────────────────────────
@@ -383,7 +386,7 @@ public partial class GameScene : Control
         var result = GameManager.Instance.Send(cmd);
         if (!result.IsSuccess)
         {
-            _actionPanel.ShowFeedback(result.Error ?? "Seleção inválida.", UITheme.TextHpLow);
+            _actionPanel.ShowFeedback(CommandMessages.ToPortuguese(result.Error), UITheme.TextHpLow);
             CheckPendingChoice();
         }
         // On success: OnEventsDispatched → CheckPendingChoice hides the panel
