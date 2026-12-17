@@ -61,6 +61,18 @@ func click_button(text: String) -> bool:
 	await click_at(b.get_global_rect().get_center())
 	return true
 
+## The overlays (e.g. FusionPreview) are added after MainVBox, so their buttons come last.
+## Use this when an overlay covers a same-text button of the ActionPanel ("Cancelar").
+func click_overlay_button(text: String) -> bool:
+	var found: Button = null
+	for b in gs.find_children("*", "Button", true, false):
+		if b.text == text and b.is_visible_in_tree():
+			found = b
+	if found == null or found.disabled:
+		return false
+	await click_at(found.get_global_rect().get_center())
+	return true
+
 func button_enabled(text: String) -> bool:
 	var b := button(text)
 	return b != null and not b.disabled
@@ -70,6 +82,9 @@ func visible_label(text: String) -> bool:
 		if l.text == text and l.is_visible_in_tree():
 			return true
 	return false
+
+func match_log() -> String:
+	return helper.ReadLog(helper.MatchLogPath())
 
 func feedback() -> String:
 	return gs.find_children("FeedbackLabel", "", true, false)[0].text
@@ -183,7 +198,11 @@ func scenario_hand_hand_fusion() -> void:
 	check(highlights("ValidDestination") == 0, "no destination asked before the preview")
 	check(visible_label("Após confirmar, clique no destino na retaguarda."), "preview explains the next step")
 
+	var mlog := match_log()
+	check(mlog.contains("FUSÃO  prévia aberta m1=") and mlog.contains("@mão") and mlog.contains("válida=sim resultado="),
+		"KI-016: log records the opened preview (materials, valid, result)")
 	check(await click_button("Confirmar Fusão"), "preview confirmed")
+	check(match_log().contains("FUSÃO  prévia confirmada"), "KI-016: log records the confirmation")
 	check(highlights("ValidDestination") == 4, "free back-row cells offered as destinations")
 	check(feedback() == "Fusão: clique no destino na retaguarda.", "instruction: pick the destination")
 	await click_cell(18)             # P1[0,3]
@@ -206,6 +225,12 @@ func scenario_hand_hand_fusion() -> void:
 	await click_hand(1)
 	check(not button_enabled("Confirmar Fusão") and visible_label("Base + Base exige o mesmo arquétipo."),
 		"incompatible: preview invalid with PT-BR reason")
+	check(await click_overlay_button("Cancelar"), "preview cancelled")
+	check(not visible_label("Base + Base exige o mesmo arquétipo."), "preview closed after cancelling")
+	mlog = match_log()
+	check(mlog.contains("válida=não motivo=\""), "KI-016: log records the invalid preview with its reason")
+	check(mlog.contains("FUSÃO  prévia cancelada") and not mlog.contains("FUSÃO  prévia confirmada"),
+		"KI-016: log records the cancellation")
 
 func scenario_deck_count() -> void:
 	print("E2E scenario: HUD deck count")

@@ -5,6 +5,7 @@ using CardGame.Core.Catalog;
 using CardGame.Core.Commands;
 using CardGame.Core.Domain;
 using CardGame.Core.Events;
+using CardGame.Core.Services;
 
 namespace CardGame.Godot.UI;
 
@@ -113,6 +114,32 @@ public static class PlaytestLog
         foreach (var line in (ex.StackTrace ?? "").Split('\n'))
             if (!string.IsNullOrWhiteSpace(line)) Write($"   {line.TrimEnd()}");
     }
+
+    // ── Fusion preview (KI-016) ──────────────────────────────────────────────
+
+    /// <summary>Preview opened: materials, destination, validity and result or reason (DEC-UI-006).</summary>
+    public static void FusionPreviewShown(FuseCommand cmd, FusionValidation validation,
+                                          CardInstance? mat1, CardInstance? mat2)
+    {
+        if (!Enabled) return;
+        var outcome = validation.IsValid
+            ? $"válida=sim resultado={validation.ResultDefinition?.Name ?? "?"} " +
+              $"({validation.ResultDefinition?.Level.ToString() ?? "?"}, base {validation.ResultDefinition?.BasePower ?? 0})"
+            : $"válida=não motivo=\"{validation.Error}\"";
+        Write($"FUSÃO  prévia aberta m1={Material(cmd.Material1, mat1)} m2={Material(cmd.Material2, mat2)} " +
+              $"destino={cmd.Target} {outcome}");
+    }
+
+    /// <summary>Preview closed by the player (confirmed or cancelled).</summary>
+    public static void FusionPreviewClosed(bool confirmed)
+    {
+        if (!Enabled) return;
+        Write($"FUSÃO  prévia {(confirmed ? "confirmada" : "cancelada")}");
+    }
+
+    private static string Material(FusionMaterial m, CardInstance? card) =>
+        $"{Id(m.InstanceId)}@{m.BoardPosition?.ToString() ?? "mão"}" +
+        (card is null ? "" : $" {card.Definition.Name} ({card.Definition.Level})");
 
     /// <summary>Free-form line (UI clicks, selection modes, engine errors).</summary>
     public static void Line(string category, string text)
