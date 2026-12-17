@@ -204,6 +204,12 @@ Trigger: CommandResult retorna eventos que definem state.PendingChoice != null
 2. Jogador clica em alvo válido
    → Alvo adicionado à seleção temporária
    → Contador atualizado
+   → Clicar em alvo já selecionado o desmarca
+   → Seleção cheia (aprovado pelo Game Designer em 2026-12-17, KI-014):
+       - escolha de 1 alvo: clicar em outro alvo válido troca a seleção
+       - escolha de N alvos: o clique é ignorado e o ActionPanel exibe
+         "Seleção completa: desmarque um alvo antes de escolher outro."
+   → Nunca há mais alvos selecionados que o exigido
 
 3. Quando contagem efetiva atingida:
    → Botão "Confirmar Seleção" habilitado

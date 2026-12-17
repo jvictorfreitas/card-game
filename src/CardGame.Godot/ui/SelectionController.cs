@@ -550,6 +550,7 @@ public sealed class SelectionController
         if (cell.CurrentHighlight == CellHighlight.Selected && _selectedTargets.Remove(card.InstanceId))
         {
             cell.SetHighlight(CellHighlight.PendingTarget);
+            InstructionChanged?.Invoke(null);
             PendingChoiceProgressChanged?.Invoke(_selectedTargets.Count, _pendingChoice.RequiredCount);
             return;
         }
@@ -557,7 +558,20 @@ public sealed class SelectionController
         if (cell.CurrentHighlight != CellHighlight.PendingTarget) return;
 
         // P3 (KI-004 C3): never select more targets than the choice requires.
-        if (_selectedTargets.Count >= _pendingChoice.RequiredCount) return;
+        if (_selectedTargets.Count >= _pendingChoice.RequiredCount)
+        {
+            if (_pendingChoice.RequiredCount != 1)
+            {
+                // KI-014: with several targets, the player picks which one to drop.
+                InstructionChanged?.Invoke("Seleção completa: desmarque um alvo antes de escolher outro.");
+                return;
+            }
+
+            // KI-014: single-target choice — clicking another valid target swaps the selection.
+            var previous = _selectedTargets[0];
+            _selectedTargets.Clear();
+            FindCellOf(previous)?.SetHighlight(CellHighlight.PendingTarget);
+        }
 
         _selectedTargets.Add(card.InstanceId);
         cell.SetHighlight(CellHighlight.Selected);
@@ -580,6 +594,7 @@ public sealed class SelectionController
         _pendingChoice = null;
         _selectedTargets.Clear();
         ClearHighlights();
+        InstructionChanged?.Invoke(null);
         SelectTargetCommandReady?.Invoke(cmd);
     }
 
@@ -613,6 +628,14 @@ public sealed class SelectionController
     {
         foreach (var cell in _cells)
             if (cell.DomainPos == pos) return cell;
+        return null;
+    }
+
+    private BoardCell? FindCellOf(Guid instanceId)
+    {
+        var board = GameManager.Instance.State.Board;
+        foreach (var cell in _cells)
+            if (cell.DomainPos is { } pos && board.GetAt(pos)?.InstanceId == instanceId) return cell;
         return null;
     }
 }
