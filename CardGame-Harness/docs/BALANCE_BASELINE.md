@@ -59,7 +59,7 @@
 | Mago — Atordoar (quantidade de alvos) | 1 | 1 | 2 | ABILITIES.md |
 | Zumbi — Regenerar (poder restaurado) | 1 | 2 | 3 | ABILITIES.md |
 | Fada — Curar (dano removido) | 1 | 2 | 3 | ABILITIES.md |
-| Demônio — Descartar (cartas inimigas) | 1 | 1 | 2 | ABILITIES.md |
+| Demônio — Descartar (cartas inimigas) | 1 | 2 | 3 | ABILITIES.md (DEC-ABL-015) |
 | Atordoamento (duração) | Até fim do próximo turno do controlador do alvo | — | — | ABILITIES.md |
 
 Habilidades híbridas (Lendários): valores fixos, sem escala de nível. Ver ABILITIES.md para lista completa.

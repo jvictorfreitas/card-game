@@ -80,7 +80,7 @@ public static class AbilityRegistry
             new[] { new AbilityEffect(EffectType.Heal, 1) },
             TargetCount: 1, TargetAllies: true),
 
-        // Demon: Descartar — OnEnter, discard 1/1/2 random enemy cards
+        // Demon: Descartar — OnEnter, discard 1/2/3 random enemy cards (DEC-ABL-015; count from GetConventionalParam)
         ["ability-demon"] = new AbilitySpec(TriggerType.OnEnter,
             new[] { new AbilityEffect(EffectType.Discard, 1) }),
 
