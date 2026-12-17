@@ -83,7 +83,7 @@ public sealed class AbilityResolver
                     int amount = card.Definition.AbilityId == "ability-fairy"
                         ? AbilityRegistry.GetConventionalParam(card)
                         : effect.Param;
-                    var validTargets = GetAllyTargetsExcludingSelf(state, card, pos.Player);
+                    var validTargets = GetDamagedAllyTargetsExcludingSelf(state, card, pos.Player);
                     if (validTargets.Count > 0)
                     {
                         int effective = Math.Min(1, validTargets.Count);
@@ -271,7 +271,7 @@ public sealed class AbilityResolver
                 case EffectType.HealAllyOnKill:
                 {
                     // Sopro Vital: heal ally 3 (manual selection)
-                    var validTargets = GetAllyTargets(state, killerPos.Player);
+                    var validTargets = GetDamagedAllyTargets(state, killerPos.Player);
                     if (validTargets.Count > 0)
                     {
                         int effective = Math.Min(1, validTargets.Count);
@@ -444,7 +444,9 @@ public sealed class AbilityResolver
         var next = state.DequeueChoice();
         if (next is null) return;
 
-        var stillValid = next.ValidTargets.Where(p => state.Board.GetAt(p) is not null).ToList();
+        var stillValid = next.ValidTargets
+            .Where(p => state.Board.GetAt(p) is { } unit && (next.TargetFilter?.Invoke(unit) ?? true))
+            .ToList();
         if (stillValid.Count == 0)
         {
             RunContinuation(state, next, Array.Empty<Guid>(), events);
@@ -570,21 +572,29 @@ public sealed class AbilityResolver
         return result;
     }
 
-    private static List<CardInstance> GetAllyTargets(GameState state, PlayerId owner)
+    /// <summary>DEC-ABL-016: only a damaged ally is a valid target for a chosen heal.</summary>
+    private static bool IsHealTarget(CardInstance card) => card.AccumulatedDamage > 0;
+
+    /// <summary>Damaged allies (Sopro Vital, Drenagem Vital ally step — DEC-ABL-016).</summary>
+    private static List<CardInstance> GetDamagedAllyTargets(GameState state, PlayerId owner)
     {
         var result = new List<CardInstance>();
         foreach (var (_, card) in state.Board.GetPlayerCards(owner))
-            result.Add(card);
+        {
+            if (IsHealTarget(card))
+                result.Add(card);
+        }
         return result;
     }
 
-    private static List<CardInstance> GetAllyTargetsExcludingSelf(
+    /// <summary>Damaged allies other than the source (Curar — DEC-ABL-001, DEC-ABL-016).</summary>
+    private static List<CardInstance> GetDamagedAllyTargetsExcludingSelf(
         GameState state, CardInstance self, PlayerId owner)
     {
         var result = new List<CardInstance>();
         foreach (var (_, card) in state.Board.GetPlayerCards(owner))
         {
-            if (card.InstanceId != self.InstanceId)
+            if (card.InstanceId != self.InstanceId && IsHealTarget(card))
                 result.Add(card);
         }
         return result;
@@ -671,6 +681,7 @@ public sealed class AbilityResolver
             SourceInstanceId = source.InstanceId,
             ValidTargets  = validPositions,
             RequiredCount = count,
+            TargetFilter  = IsHealTarget,
             Continue      = (gs, ids) =>
             {
                 var evts = new List<GameEvent>();
@@ -765,7 +776,7 @@ public sealed class AbilityResolver
                 ResolveAbilityDestruction(gs, source, new[] { target }, evts);
 
                 // Now pick ally target for healing
-                var allyTargets = GetAllyTargets(gs, owner);
+                var allyTargets = GetDamagedAllyTargets(gs, owner);
                 if (allyTargets.Count == 0 || effective == 0)
                     return (evts, null);
 
@@ -778,6 +789,7 @@ public sealed class AbilityResolver
                     AbilityId     = source.Definition.AbilityId!,
                     SourceInstanceId = source.InstanceId,
                     ValidTargets  = allyPositions,
+                    TargetFilter  = IsHealTarget,
                     RequiredCount = allyCount,
                     Continue      = (gs2, allyIds) =>
                     {

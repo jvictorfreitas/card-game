@@ -23,14 +23,21 @@ public sealed class PendingChoice
     /// </summary>
     public required Func<GameState, IReadOnlyList<Guid>, (IReadOnlyList<GameEvent> Events, PendingChoice? Next)> Continue { get; init; }
 
+    /// <summary>
+    /// Optional condition a unit must still meet when a queued choice is revalidated
+    /// (e.g. heal targets must be damaged — DEC-ABL-016). Null = any unit still on its position.
+    /// </summary>
+    public Func<CardInstance, bool>? TargetFilter { get; init; }
+
     /// <summary>Copy with a new target set and count (used when a queued choice is revalidated).</summary>
     public PendingChoice WithTargets(IReadOnlyList<BoardPosition> validTargets, int requiredCount) => new()
     {
-        ActivePlayer  = ActivePlayer,
+        ActivePlayer     = ActivePlayer,
         AbilityId        = AbilityId,
         SourceInstanceId = SourceInstanceId,
         ValidTargets     = validTargets,
-        RequiredCount = requiredCount,
-        Continue      = Continue,
+        RequiredCount    = requiredCount,
+        Continue         = Continue,
+        TargetFilter     = TargetFilter,
     };
 }
