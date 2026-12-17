@@ -220,6 +220,8 @@ public partial class E2EScenario : Node
 
     public int TurnNumber() => State.TurnNumber;
 
+    public string GameResult() => State.Result.ToString();
+
     public int CurrentPlayer() => (int)State.CurrentPlayer;
 
     /// <summary>Counts board cells under <paramref name="root"/> with the given CellHighlight name.</summary>

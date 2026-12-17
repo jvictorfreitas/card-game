@@ -181,6 +181,7 @@ public static class PlaytestLog
                                  $"m2={Id(f.Material2.InstanceId)}@{f.Material2.BoardPosition?.ToString() ?? "mão"} destino={f.Target})",
         SelectTargetCommand t => $"SelectTarget(jogador={t.Player} alvos=[{string.Join(",", t.SelectedTargets.Select(Id))}])",
         EndPhaseCommand e     => $"EndPhase(jogador={e.Player})",
+        SurrenderCommand e    => $"Surrender(jogador={e.Player})",
         _                     => ShortIds(cmd.ToString())
     };
 

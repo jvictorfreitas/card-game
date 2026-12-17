@@ -17,6 +17,7 @@ public static class CommandMessages
         ["There is no pending target selection."] = "Não há escolha de alvo pendente.",
         ["Invalid target selection."] = "Seleção de alvo inválida.",
         ["Only the active player can end the turn."] = "Só o jogador da vez pode encerrar o turno.",
+        ["Only the active player can surrender."] = "Só o jogador da vez pode desistir.",
         ["EndPhase is only allowed during the Action phase."] = "Só é possível encerrar o turno na fase de ação.",
 
         // Summon

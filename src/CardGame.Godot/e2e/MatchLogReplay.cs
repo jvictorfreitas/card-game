@@ -88,6 +88,7 @@ public static class MatchLogReplay
             "Move"         => new MoveCommand(player, ParsePos(Arg(args, "de")), ParsePos(Arg(args, "para"))),
             "Attack"       => new AttackCommand(player, ParsePos(Arg(args, "atacante")), ParsePos(Arg(args, "alvo"))),
             "EndPhase"     => new EndPhaseCommand(player),
+            "Surrender"    => new SurrenderCommand(player),
             "SelectTarget" => new SelectTargetCommand(player,
                                   Arg(args, "alvos").Trim('[', ']').Split(',', StringSplitOptions.RemoveEmptyEntries)
                                       .Select(id => BoardId(snap, id)).ToList()),
