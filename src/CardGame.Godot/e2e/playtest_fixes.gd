@@ -413,15 +413,94 @@ func scenario_action_animations() -> void:
 	# P2 starts its turn with a full hand (no draw); back on P1's turn, P1 (empty hand) draws 5.
 	check(await click_button("Encerrar Turno"), "end turn (P1)")
 	check(await click_button("Estou pronto"), "hot seat confirmed (P2, nothing drawn)")
+	check(await wait_animations(), "turn banner finished")
 	check(not match_log().contains("ANIM   início Compra"), "no draw animation without drawn cards")
 	check(await click_button("Encerrar Turno"), "end turn (P2)")
 	check(await wait_animations(), "end turn: animations finished")
 	check(await click_button("Estou pronto"), "hot seat confirmed (P1 drew %d)" % helper.HandCount(P1))
-	check(match_log().contains("ANIM   início Compra"), "draw: animation started after the hot seat")
-	check(await wait_animations(), "draw: animation finished")
+	check(await wait_animations(), "turn banner + draw: animations finished")
+	var draw_log := match_log()
+	check(draw_log.contains("ANIM   início Compra") and draw_log.find("ANIM   início Turno") < draw_log.rfind("ANIM   início Compra"),
+		"draw: animation played after the hot seat, behind the turn banner")
 	check(helper.HiddenHandCards(gs) == 0, "draw: every hand card revealed")
 	await get_tree().create_timer(1.2).timeout
 	check(helper.FxLeftovers(gs) == 0, "no leftover effects or numbers (%d)" % helper.FxLeftovers(gs))
+	helper.SetAnimationSpeed(0.0)
+
+func scenario_ability_animations() -> void:
+	print("E2E scenario: issue #36 — ability and state animations end in the Core's final state")
+
+	# Stun: the Mago Base stuns the chosen enemy; the ring stays on the stunned card
+	await start_scene("SetupMageBase")
+	helper.SetAnimationSpeed(1.0)
+	await click_hand(0)              # Mago Base
+	await click_cell(17)             # P1[0,2]
+	check(await wait_animations(), "stun: summon finished")
+	await click_cell(7)              # enemy P2[1,2]
+	check(await click_button("Confirmar Seleção"), "stun: target confirmed")
+	check(helper.AnimationPlaying(gs), "stun: animation playing")
+	check(await wait_animations(), "stun: animations finished")
+	check(helper.IsStunned(P2, 1, 2), "stun: enemy stunned in the Core")
+	check(helper.StunRingAt(gs, 7), "stun: ring shown on the stunned card")
+	check(not helper.StunRingAt(gs, 17), "stun: no ring on the mage")
+	var mlog := match_log()
+	check(mlog.contains("ANIM   início AbilityTriggeredEvent") and mlog.contains("ANIM   início UnitStunnedEvent"),
+		"stun: ability and stun animations in the match log")
+
+	# Heal: the Fada Base heals the damaged ally
+	await start_scene("SetupFairyHeal")
+	helper.SetAnimationSpeed(1.0)
+	await click_hand(0)              # Fada Base
+	await click_cell(17)             # P1[0,2]
+	check(await wait_animations(), "heal: summon finished")
+	await click_cell(12)             # damaged ally P1[1,2]
+	check(await click_button("Confirmar Seleção"), "heal: target confirmed")
+	check(await wait_animations(), "heal: animations finished")
+	check(helper.AccumulatedDamage(P1, 1, 2) == 0, "heal: ally healed in the Core")
+	check(power_label(12) == str(helper.CurrentPower(P1, 1, 2)), "heal: Power label matches Core (%s)" % power_label(12))
+	check(match_log().contains("ANIM   início UnitHealedEvent"), "heal: animation in the match log")
+
+	# Fusion → Chamas Abissais: materials converge, then ability damage and a discard from the hidden hand
+	await start_scene("SetupAbilityFusion")
+	helper.SetAnimationSpeed(1.0)
+	var p2_hand: int = helper.HandCount(P2)
+	await click_hand(0)
+	check(await click_button("Fundir"), "fusion: Fundir clicked")
+	await click_hand(1)
+	check(await click_button("Confirmar Fusão"), "fusion: preview confirmed")
+	await click_cell(17)             # P1[0,2]
+	check(helper.AnimationPlaying(gs), "fusion: animation playing")
+	check(await wait_animations(), "fusion: animations finished")
+	check(helper.IsOccupied(P1, 0, 2) and helper.ArtAt(gs, 17) != "", "fusion: result drawn at the destination")
+	check(helper.PendingAbility() == "ability-dragon-demon", "fusion: Chamas Abissais asks for a target (%s)" % helper.PendingAbility())
+	await click_cell(7)              # enemy P2[1,2]
+	check(await click_button("Confirmar Seleção"), "ability damage: target confirmed")
+	check(await wait_animations(), "ability damage + discard: animations finished")
+	check(helper.AccumulatedDamage(P2, 1, 2) == 2, "ability damage: 2 damage in the Core")
+	check(power_label(7) == str(helper.CurrentPower(P2, 1, 2)), "ability damage: Power label matches Core (%s)" % power_label(7))
+	check(helper.HandCount(P2) == p2_hand - 1, "discard: one opponent card discarded")
+	mlog = match_log()
+	check(mlog.contains("ANIM   início CardFusedEvent") and mlog.contains("ANIM   início AbilityDamageDealtEvent")
+		and mlog.contains("ANIM   início CardDiscardedByAbilityEvent"), "fusion, ability damage and discard animated")
+	check(helper.CardsNotAtRest(gs) == "", "abilities: cards back at rest (%s)" % helper.CardsNotAtRest(gs))
+
+	# Turn banner after "Estou pronto"
+	check(await click_button("Encerrar Turno"), "end turn (P1)")
+	check(await wait_animations(), "end turn: animations finished")
+	check(await click_button("Estou pronto"), "hot seat confirmed (P2)")
+	check(helper.AnimationPlaying(gs) and match_log().contains("ANIM   início Turno"), "turn banner playing")
+	check(match_log().contains("faixa \"Turno 2 — Jogador 2\""), "turn banner names the turn and the player")
+	check(await wait_animations(), "turn banner finished")
+
+	# Game end: the end screen fades in
+	check(await click_button("Desistir"), "surrender button clicked")
+	check(await click_overlay_button("Desistir"), "surrender confirmed")
+	check(helper.AnimationPlaying(gs) and helper.GameEndAlpha(gs) < 1.0, "end screen fading in (%.2f)" % helper.GameEndAlpha(gs))
+	check(await wait_animations(), "end screen animation finished")
+	check(helper.GameEndAlpha(gs) == 1.0, "end screen fully shown")
+	check(visible_label("Jogador 1 Venceu!"), "end screen names the winner")
+	await get_tree().create_timer(1.2).timeout
+	check(helper.FxLeftovers(gs) == 0, "no leftover effects, ghosts or banners (%d)" % helper.FxLeftovers(gs))
 	helper.SetAnimationSpeed(0.0)
 
 func scenario_deck_count() -> void:
@@ -450,6 +529,7 @@ func _ready() -> void:
 	await scenario_card_art()
 	await scenario_animation_queue()
 	await scenario_action_animations()
+	await scenario_ability_animations()
 
 	if failures.is_empty():
 		print("E2E PASS playtest_fixes")

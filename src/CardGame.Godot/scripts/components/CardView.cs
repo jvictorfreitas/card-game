@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using CardGame.Core.Domain;
 using CardGame.Godot.UI;
 
@@ -20,6 +20,7 @@ public partial class CardView : PanelContainer
     private Panel         _powerBadge  = null!;
     private Label         _powerLabel  = null!;
     private ColorRect     _stunnedOverlay = null!;
+    private TextureRect   _stunRing    = null!;   // Phase 4 (issue #36): rotates while stunned
 
     private StyleBoxFlat _panelStyle = null!;
 
@@ -111,6 +112,20 @@ public partial class CardView : PanelContainer
         _stunnedOverlay.SetAnchorsPreset(LayoutPreset.FullRect);
         content.AddChild(_stunnedOverlay);
 
+        // Phase 4 (issue #36): stun ring spinning over the card while it is stunned (content is not a container)
+        _stunRing = new TextureRect
+        {
+            Name        = "StunRing",
+            Texture     = CardArt.Effect("stun"),
+            ExpandMode  = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            Modulate    = new Color("#C8A0FF", 0.8f),
+            Material    = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add },
+            Visible     = false,
+        };
+        content.AddChild(_stunRing);
+        SetProcess(false);
+
         MouseEntered += OnMouseEntered;
         MouseExited  += OnMouseExited;
 
@@ -182,6 +197,7 @@ public partial class CardView : PanelContainer
 
         // Stunned overlay (board cards only)
         _stunnedOverlay.Visible = !IsHandCard && instance.IsStunned;
+        SetStunRing(!IsHandCard && instance.IsStunned);
 
         // Dim cards without any available action (board cards only)
         if (!IsHandCard)
@@ -207,10 +223,30 @@ public partial class CardView : PanelContainer
         ClearChildren(_pips);
         ClearChildren(_glow);
         _stunnedOverlay.Visible = false;
+        SetStunRing(false);
 
         _panelStyle.BgColor     = UITheme.BgCardHand;
         _panelStyle.BorderColor = UITheme.BorderDefault;
         AddThemeStyleboxOverride("panel", _panelStyle);
+    }
+
+/// <summary>True while the stun ring is shown (read by E2E).</summary>
+    public bool StunRingVisible => _stunRing.Visible;
+
+    private void SetStunRing(bool on)
+    {
+        _stunRing.Visible = on;
+        SetProcess(on);
+    }
+
+    public override void _Process(double delta)
+    {
+        var area = _stunRing.GetParent<Control>().Size;
+        float side = Math.Min(area.X, area.Y) * 0.9f;
+        _stunRing.Size        = new Vector2(side, side);
+        _stunRing.Position    = (area - _stunRing.Size) / 2;
+        _stunRing.PivotOffset = _stunRing.Size / 2;
+        _stunRing.Rotation   += (float)delta * 1.6f;
     }
 
     private void BuildPips(CardLevel level)

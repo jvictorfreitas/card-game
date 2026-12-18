@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using CardGame.Core.Domain;
 using CardGame.Core.Infrastructure;
 using CardGame.Core.Services;
@@ -108,6 +108,38 @@ public partial class E2EScenario : Node
         Place(s, new BoardPosition(P2, 0, 2), Def(Faction.Destruction, CardLevel.Base, "ability-mage"));
         return "range dragon ready";
     }
+
+    /// <summary>
+    /// Issue #36. P1 active. Hand: Order Fada Base (Curar, OnEnter, 1 target ally). Damaged Order
+    /// Guerreiro (1 damage) at P1[1,2] — the only heal target.
+    /// </summary>
+    public string SetupFairyHeal()
+    {
+        var s = Reset();
+        Hand(s, P1, Def(Faction.Order, CardLevel.Base, "ability-fairy"));
+        var hurt = Place(s, new BoardPosition(P1, 1, 2), OrderWarrior());
+        hurt.AccumulatedDamage = 1;
+        return $"hurt power={hurt.CurrentPower}";
+    }
+
+    /// <summary>
+    /// Issue #36. P1 active. Hand: Order Dragão Avançado (Fogo) + Order Demônio Avançado (Terra) —
+    /// their hand+hand fusion is the Legendary Chamas Abissais (OnEnter: 2 damage to a chosen enemy +
+    /// 1 random discard). Enemy Guerreiro Avançado at P2[1,2] survives the 2 damage; P2 holds cards.
+    /// </summary>
+    public string SetupAbilityFusion()
+    {
+        var s = Reset();
+        Hand(s, P1, Advanced(Faction.Order, Archetype.Dragon, Element.Fire));
+        Hand(s, P1, Advanced(Faction.Order, Archetype.Demon,  Element.Earth));
+        Place(s, new BoardPosition(P2, 1, 2), Def(Faction.Destruction, CardLevel.Advanced, only: Archetype.Warrior));
+        if (s.Player2.Hand.Count == 0) Hand(s, P2, EnemyWarrior());
+        return $"p2 hand={s.Player2.Hand.Count}";
+    }
+
+    private static CardDefinition Advanced(Faction faction, Archetype archetype, Element element) =>
+        GameManager.Instance.Catalog.All.First(d => d.Faction == faction && d.Level == CardLevel.Advanced
+            && d.Archetypes.SequenceEqual(new[] { archetype }) && d.Elements[0] == element);
 
     /// <summary>P1 active. Hand: two identical Order Warriors Base. P1[0,0] occupied (first free back-row column = 1).</summary>
     public string SetupHandHandFusion()
@@ -270,6 +302,13 @@ public partial class E2EScenario : Node
         root.GetNode("MainVBox/HandAreaSlot").GetChildren().OfType<CardView>()
             .Count(v => !v.IsQueuedForDeletion() && v.Modulate.A < 0.99f);
 
+    /// <summary>Issue #36: the rotating stun ring is shown on the card in a board cell.</summary>
+    public bool StunRingAt(Node root, int cellIndex) =>
+        (root.FindChild($"Cell_{cellIndex}", true, false) as BoardCell)?.GetCardView()?.StunRingVisible ?? false;
+
+    /// <summary>Issue #36: opacity of the end-of-game panel (-1 when not shown).</summary>
+    public float GameEndAlpha(Node root) =>
+        root.GetChildren().OfType<GameEndPanel>().FirstOrDefault() is { Visible: true } panel ? panel.Modulate.A : -1f;
     /// <summary>Leftover effect sprites, numbers or ghosts on the FX layer.</summary>
     public int FxLeftovers(Node root) =>
         root.FindChild("FxLayer", true, false)?.GetChildren().Count(c => !((Node)c).IsQueuedForDeletion()) ?? -1;
