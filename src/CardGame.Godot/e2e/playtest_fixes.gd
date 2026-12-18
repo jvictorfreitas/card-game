@@ -326,6 +326,33 @@ func scenario_card_art() -> void:
 	await click_cell(17)             # summon at P1[0,2]
 	check(helper.ArtAt(gs, 17) == "card_mage", "summoned Mage shows card_mage (%s)" % helper.ArtAt(gs, 17))
 
+func scenario_animation_queue() -> void:
+	print("E2E scenario: issue #32 — animation queue: block, skip, events wait")
+	await start_scene("SetupMageBase")
+	helper.SetAnimationSpeed(1.0)
+	check(not helper.AnimationPlaying(gs) and not helper.AnimationBlockerVisible(gs), "idle: nothing playing, no blocker")
+
+	helper.EnqueueTestAnimation(gs, 30.0)
+	await get_tree().process_frame
+	check(helper.AnimationPlaying(gs) and helper.AnimationBlockerVisible(gs), "animation playing: blocker shown")
+	await click_hand(0)              # lands on the blocker: skips, does not select
+	check(not helper.AnimationPlaying(gs) and not helper.AnimationBlockerVisible(gs), "click skipped the animation")
+	check(highlights("ValidDestination") == 0, "the click did not select the hand card")
+	await click_hand(0)
+	check(highlights("ValidDestination") > 0, "after the animation the hand card is selectable again")
+	await click_button("Cancelar")
+
+	helper.EnqueueTestAnimation(gs, 30.0)
+	await get_tree().process_frame
+	check(helper.SendEndPhase(), "end turn resolved by the Core during the animation")
+	check(helper.TurnNumber() == 2, "Core is already on turn 2")
+	check(button("Estou pronto") == null, "Hot Seat overlay waits for the animation")
+	await click_at(Vector2(960, 540))
+	check(button("Estou pronto") != null, "after skipping, the queued turn change shows the Hot Seat overlay")
+	check(not helper.AnimationPlaying(gs), "queue drained")
+	check(match_log().contains("ANIM") and match_log().contains("pulou E2E-teste"), "skip recorded in the match log")
+	helper.SetAnimationSpeed(0.0)
+
 func scenario_deck_count() -> void:
 	print("E2E scenario: HUD deck count")
 	await start_scene("SetupMageBase")
@@ -338,6 +365,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	helper = load("res://e2e/E2EScenario.cs").new()
 	add_child(helper)
+	helper.SetAnimationSpeed(0.0)   # DEC-UI-012: tests never wait for animations
 
 	await scenario_combat_updates_power()
 	await scenario_direct_attack_and_stunned()
@@ -349,6 +377,7 @@ func _ready() -> void:
 	await scenario_deck_count()
 	await scenario_surrender()
 	await scenario_card_art()
+	await scenario_animation_queue()
 
 	if failures.is_empty():
 		print("E2E PASS playtest_fixes")

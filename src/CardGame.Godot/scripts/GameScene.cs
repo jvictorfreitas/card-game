@@ -45,6 +45,7 @@ public partial class GameScene : Control
     private CardDetailsPanel  _cardDetailsPanel  = null!;
     private GameEndPanel      _gameEndPanel      = null!;
     private SurrenderConfirmPanel _surrenderConfirm = null!;
+    private AnimationQueue    _animations        = null!;
 
     // ── Controllers ───────────────────────────────────────────────────────────
     private SelectionController _selection = null!;
@@ -164,6 +165,11 @@ public partial class GameScene : Control
             _surrenderConfirm.Present(GameManager.Instance.State.CurrentPlayer);
         MoveChild(_gameEndPanel, -1);
 
+        // DEC-UI-012: animation queue on top of everything; while it plays it takes every click
+        _animations = new AnimationQueue();
+        AddChild(_animations);
+        _animations.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
         // ── Wire SelectionController C# events ────────────────────────────────
         _selection.FusionCommandReady           += ShowFusionPreview;
         _selection.SelectTargetCommandReady     += OnSelectTargetCommandReady;
@@ -207,13 +213,32 @@ public partial class GameScene : Control
 
     // ── Event processing ──────────────────────────────────────────────────────
 
+    /// <summary>
+    /// DEC-UI-012: each Core event becomes a step of the animation queue, played in order; the
+    /// pending-choice check runs after the batch. Events arriving while an animation plays wait
+    /// in the queue, so the Hot Seat overlay (TurnStartedEvent) appears only after them.
+    /// </summary>
     private void OnEventsDispatched(IReadOnlyList<GameEvent> events)
     {
         foreach (var ev in events)
-            ProcessEvent(ev);
+        {
+            var captured = ev;
+            _animations.Enqueue(new AnimationStep
+            {
+                Name    = ev.GetType().Name,
+                Start   = () => ProcessEvent(captured),
+                Animate = AnimationFor(captured),
+            });
+        }
 
-        CheckPendingChoice();
+        _animations.Enqueue(new AnimationStep { Name = "CheckPendingChoice", Start = CheckPendingChoice });
     }
+
+    /// <summary>
+    /// Animation of an event, played after its immediate UI update. Phase 2 (issue #32) only builds
+    /// the queue: no event has an animation yet; Phases 3–4 fill this in.
+    /// </summary>
+    private Func<Tween?>? AnimationFor(GameEvent ev) => null;
 
     private void ProcessEvent(GameEvent ev)
     {

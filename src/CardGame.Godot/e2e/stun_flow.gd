@@ -203,6 +203,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	helper = load("res://e2e/E2EScenario.cs").new()
 	add_child(helper)
+	helper.SetAnimationSpeed(0.0)   # DEC-UI-012: tests never wait for animations
 
 	await scenario_mage_base()
 	await scenario_mage_legendary()
