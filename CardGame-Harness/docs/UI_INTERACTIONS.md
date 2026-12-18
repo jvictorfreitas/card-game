@@ -326,3 +326,28 @@ Permitido durante escolha pendente: o botão continua disponível e a escolha é
 
 O painel de detalhes não deve exibir informações de cartas na mão do adversário.
 O Battle Log não deve revelar quais cartas específicas foram compradas ou descartadas da mão adversária antes de ser público.
+
+---
+
+## 14. Fila de animações (DEC-UI-012)
+
+```
+1. Comando enviado → Game Core resolve tudo na hora (estado final já definido)
+2. Cada GameEvent do resultado vira um passo da fila, na ordem dos eventos:
+   a. Início: atualização imediata da tela
+   b. Animação (opcional, Fases 3–4)
+   c. Fim: o que só acontece depois da animação
+3. Depois do último evento do lote: verificação de escolha pendente
+```
+
+| Situação | Comportamento |
+|---|---|
+| Animação tocando | Camada transparente cobre a tela: comandos bloqueados |
+| Clique durante a animação | Pula a animação atual (vai ao fim); o próximo passo começa normalmente |
+| Eventos novos durante a animação | Entram no fim da fila (inclusive resolução automática de escolha sem alvos) |
+| Troca de turno | A tela de passagem do Hot Seat só aparece depois das animações anteriores |
+| Velocidade | `user://settings.cfg`, seção `[animacao]`, chave `velocidade`: 1 = normal, 2 = dobro, 0 = instantâneo |
+| Testes automáticos (E2E) | Velocidade 0: a fila esvazia na hora, sem esperar quadros |
+| Log da partida | Linhas `ANIM`: início, pulo e fim de cada animação |
+
+A animação nunca decide nada: só mostra o que o Game Core já resolveu.

@@ -220,6 +220,38 @@ public partial class E2EScenario : Node
 
     public int TurnNumber() => State.TurnNumber;
 
+    // ── Animation queue (issue #32) ──────────────────────────────────────────
+
+    /// <summary>Animation speed for the run: E2E suites use 0 (instant) unless a scenario tests animations.</summary>
+    public void SetAnimationSpeed(float speed) => CardGame.Godot.UI.AnimationSettings.Speed = speed;
+
+    private static CardGame.Godot.UI.AnimationQueue Queue(Node root) =>
+        (CardGame.Godot.UI.AnimationQueue)root.FindChild("AnimationQueue", true, false);
+
+    public bool AnimationPlaying(Node root) => Queue(root).IsPlaying;
+
+    public bool AnimationBlockerVisible(Node root) => Queue(root).Visible;
+
+    /// <summary>Enqueues a test step that just waits <paramref name="seconds"/> (a stand-in for a real animation).</summary>
+    public void EnqueueTestAnimation(Node root, float seconds)
+    {
+        var queue = Queue(root);
+        queue.Enqueue(new CardGame.Godot.UI.AnimationStep
+        {
+            Name    = "E2E-teste",
+            Animate = () =>
+            {
+                var tween = queue.CreateTween();
+                tween.TweenInterval(seconds);
+                return tween;
+            },
+        });
+    }
+
+    /// <summary>Sends EndPhase for the current player straight to the Core (as the button would).</summary>
+    public bool SendEndPhase() =>
+        GameManager.Instance.Send(new CardGame.Core.Commands.EndPhaseCommand(State.CurrentPlayer)).IsSuccess;
+
     // ── Card art (issue #30) ─────────────────────────────────────────────────
 
     /// <summary>Art file name shown by the CardView in a board cell ("" when empty or hidden).</summary>
