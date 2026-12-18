@@ -220,6 +220,30 @@ public partial class E2EScenario : Node
 
     public int TurnNumber() => State.TurnNumber;
 
+    // ── Card art (issue #30) ─────────────────────────────────────────────────
+
+    /// <summary>Art file name shown by the CardView in a board cell ("" when empty or hidden).</summary>
+    public string ArtAt(Node root, int cellIndex) =>
+        (root.FindChild($"Cell_{cellIndex}", true, false) as BoardCell)?.GetCardView()?.ArtName ?? "";
+
+    /// <summary>Art name for a catalog definition id, e.g. "leg-Order-Mage+Zombie-Water" → "legend_mage_zombie".</summary>
+    public string ArtNameFor(string definitionId) =>
+        GameManager.Instance.Catalog.GetById(definitionId) is { } def ? CardGame.Godot.UI.CardArt.ArtName(def) : "?";
+
+    /// <summary>"cartas=N artes=M sem_arte=K" over the whole catalog; K lists definitions whose art did not load.</summary>
+    public string CatalogArtCoverage()
+    {
+        var all = GameManager.Instance.Catalog.All;
+        var missing = all.Where(d => CardGame.Godot.UI.CardArt.ForCard(d) is null).Select(d => d.Id).ToList();
+        var names = all.Select(CardGame.Godot.UI.CardArt.ArtName).Distinct().Count();
+        return $"cartas={all.Count} artes={names} sem_arte={missing.Count}" +
+               (missing.Count > 0 ? " " + string.Join(",", missing.Take(5)) : "");
+    }
+
+    public bool HasCardBacks() =>
+        CardGame.Godot.UI.CardArt.CardBack(Faction.Order) is not null &&
+        CardGame.Godot.UI.CardArt.CardBack(Faction.Destruction) is not null;
+
     public string GameResult() => State.Result.ToString();
 
     public int CurrentPlayer() => (int)State.CurrentPlayer;

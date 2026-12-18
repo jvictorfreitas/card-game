@@ -6,17 +6,20 @@ namespace CardGame.Godot.Components;
 
 /// <summary>
 /// Visual representation of a card in any context (hand or board).
-/// UI_DESIGN.md section 6 — states in section 7.
+/// UI_DESIGN.md section 6 — states in section 7. Art layout (issue #30, DEC-UI-001 revised):
+/// illustration filling the card, faction-colored frame, level pips (1/2/3), element glow at the
+/// bottom (two halves for two elements) and the Power in a badge. Texts live in CardDetailsPanel.
+/// Nodes are built in code; "PowerLabel" and "StunnedOverlay" keep their names (E2E reads them).
 /// </summary>
 public partial class CardView : PanelContainer
 {
-    private Label _nameLabel    = null!;
-    private Label _levelLabel   = null!;
-    private Label _powerLabel   = null!;
-    private Label _factionLabel = null!;
-    private Label _archLabel    = null!;
-    private Label _abilityLabel = null!;
-    private ColorRect _stunnedOverlay = null!;
+    private TextureRect   _art         = null!;
+    private TextureRect   _back        = null!;
+    private HBoxContainer _glow        = null!;
+    private HBoxContainer _pips        = null!;
+    private Panel         _powerBadge  = null!;
+    private Label         _powerLabel  = null!;
+    private ColorRect     _stunnedOverlay = null!;
 
     private StyleBoxFlat _panelStyle = null!;
 
@@ -38,37 +41,88 @@ public partial class CardView : PanelContainer
     }
     private bool _isHandCard;
 
+    /// <summary>Name of the art file shown (e.g. "legend_mage_zombie"); empty when hidden. Read by E2E.</summary>
+    public string ArtName { get; private set; } = "";
+
     [Signal]
     public delegate void CardClickedEventHandler(CardView card);
 
     public override void _Ready()
     {
-        _nameLabel    = GetNode<Label>("MarginContainer/VBoxContainer/NameLabel");
-        _levelLabel   = GetNode<Label>("MarginContainer/VBoxContainer/LevelLabel");
-        _powerLabel   = GetNode<Label>("MarginContainer/VBoxContainer/PowerLabel");
-        _factionLabel = GetNode<Label>("MarginContainer/VBoxContainer/FactionLabel");
-        _archLabel    = GetNode<Label>("MarginContainer/VBoxContainer/ArchLabel");
-        _abilityLabel = GetNode<Label>("MarginContainer/VBoxContainer/AbilityLabel");
-        _stunnedOverlay = GetNode<ColorRect>("StunnedOverlay");
-
         _panelStyle = new StyleBoxFlat();
         _panelStyle.BgColor = IsHandCard ? UITheme.BgCardHand : UITheme.BgCard;
-        _panelStyle.SetBorderWidthAll(2);
+        _panelStyle.SetBorderWidthAll(3);
         _panelStyle.BorderColor = UITheme.BorderDefault;
-        _panelStyle.SetCornerRadiusAll(4);
+        _panelStyle.SetCornerRadiusAll(6);
         AddThemeStyleboxOverride("panel", _panelStyle);
 
-        _nameLabel.AddThemeColorOverride("font_color", UITheme.TextPrimary);
-        _levelLabel.AddThemeColorOverride("font_color", UITheme.TextSecondary);
+        // Content area inside the frame; clips the art to the card
+        var content = new Control { ClipContents = true };
+        AddChild(content);
+
+        _art = FullRectTexture();
+        content.AddChild(_art);
+
+        // Element glow: bottom 45% of the card, one gradient per element
+        _glow = new HBoxContainer();
+        _glow.AddThemeConstantOverride("separation", 0);
+        _glow.SetAnchorsPreset(LayoutPreset.FullRect);
+        _glow.AnchorTop = 0.55f;
+        content.AddChild(_glow);
+
+        // Level pips, top-left
+        _pips = new HBoxContainer { Position = new Vector2(4, 4) };
+        _pips.AddThemeConstantOverride("separation", 3);
+        content.AddChild(_pips);
+
+        // Power badge, bottom-right
+        _powerBadge = new Panel { CustomMinimumSize = new Vector2(30, 30) };
+        _powerBadge.SetAnchorsPreset(LayoutPreset.BottomRight);
+        _powerBadge.OffsetLeft = -32; _powerBadge.OffsetTop = -32;
+        _powerBadge.OffsetRight = -2; _powerBadge.OffsetBottom = -2;
+        var badgeStyle = new StyleBoxFlat { BgColor = new Color(UITheme.BgDeep, 0.88f) };
+        badgeStyle.SetCornerRadiusAll(15);
+        badgeStyle.SetBorderWidthAll(2);
+        badgeStyle.BorderColor = UITheme.TextPower;
+        _powerBadge.AddThemeStyleboxOverride("panel", badgeStyle);
+        content.AddChild(_powerBadge);
+
+        _powerLabel = new Label
+        {
+            Name = "PowerLabel",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment   = VerticalAlignment.Center,
+        };
+        _powerLabel.SetAnchorsPreset(LayoutPreset.FullRect);
+        _powerLabel.AddThemeFontSizeOverride("font_size", 17);
         _powerLabel.AddThemeColorOverride("font_color", UITheme.TextPower);
-        _factionLabel.AddThemeColorOverride("font_color", UITheme.TextSecondary);
-        _archLabel.AddThemeColorOverride("font_color", UITheme.TextSecondary);
-        _abilityLabel.AddThemeColorOverride("font_color", UITheme.TextMuted);
+        _powerLabel.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _powerLabel.AddThemeConstantOverride("outline_size", 4);
+        _powerBadge.AddChild(_powerLabel);
+
+        _back = FullRectTexture();
+        _back.Visible = false;
+        content.AddChild(_back);
+
+        _stunnedOverlay = new ColorRect { Name = "StunnedOverlay", Color = new Color(UITheme.StateStunned, 0.65f), Visible = false };
+        _stunnedOverlay.SetAnchorsPreset(LayoutPreset.FullRect);
+        content.AddChild(_stunnedOverlay);
 
         MouseEntered += OnMouseEntered;
         MouseExited  += OnMouseExited;
 
         ApplyInputRouting();
+    }
+
+    private static TextureRect FullRectTexture()
+    {
+        var rect = new TextureRect
+        {
+            ExpandMode  = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+        };
+        rect.SetAnchorsPreset(LayoutPreset.FullRect);
+        return rect;
     }
 
     /// <summary>
@@ -79,10 +133,9 @@ public partial class CardView : PanelContainer
     /// </summary>
     private void ApplyInputRouting()
     {
-        // Hand: root STOP receives the click whether children are PASS (default) or IGNORE.
         MouseFilter = _isHandCard ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
-        if (!_isHandCard)
-            SetSubtreeMouseFilterIgnore(this);
+        // Children never take clicks: the root (hand) or the BoardCell (board) handles them.
+        SetSubtreeMouseFilterIgnore(this);
     }
 
     private static void SetSubtreeMouseFilterIgnore(Node node)
@@ -104,26 +157,23 @@ public partial class CardView : PanelContainer
 
         var def = instance.Definition;
 
-        _nameLabel.Text = def.Name;
-        _nameLabel.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        _nameLabel.ClipText = true;
-        _powerLabel.Text   = instance.CurrentPower.ToString();
-        _factionLabel.Text = def.Faction.ToString();
-        _archLabel.Text    = string.Join("+", def.Archetypes.Take(2).Select(ArchetypeName));
-        _abilityLabel.Text = AbilityNames.Get(def.AbilityId);
+        ArtName = CardArt.ArtName(def);
+        _art.Texture = CardArt.ForCard(def);
+        _art.Visible = true;
+        _back.Visible = false;
+        _powerBadge.Visible = true;
 
-        _levelLabel.Text = def.Level.ToString();
-        _levelLabel.AddThemeColorOverride("font_color", def.Level switch
-        {
-            CardLevel.Base      => UITheme.LevelBase,
-            CardLevel.Advanced  => UITheme.LevelAdvanced,
-            _                   => UITheme.LevelLegendary
-        });
+        // Power: lower than base (damage/debuff) in red, higher (buff) in green
+        _powerLabel.Text = instance.CurrentPower.ToString();
+        _powerLabel.AddThemeColorOverride("font_color",
+            instance.CurrentPower < def.BasePower ? UITheme.TextHpLow
+            : instance.CurrentPower > def.BasePower ? UITheme.TextHpOk
+            : UITheme.TextPower);
 
-        // Faction border color
-        _panelStyle.BorderColor = def.Faction == Faction.Order
-            ? UITheme.FactionOrder
-            : UITheme.FactionDestruction;
+        BuildPips(def.Level);
+        BuildGlow(def.Elements);
+
+        _panelStyle.BorderColor = FactionColor(def.Faction);
         AddThemeStyleboxOverride("panel", _panelStyle);
 
         // Stunned overlay (board cards only)
@@ -134,26 +184,86 @@ public partial class CardView : PanelContainer
             Modulate = (instance.CanMove || instance.CanAttack)
                 ? Colors.White
                 : new Color(0.55f, 0.55f, 0.55f, 1f);
+
+        ApplyInputRouting();
     }
 
-    /// <summary>Shows face-down representation (opponent hand).</summary>
-    public void BindHidden()
+    /// <summary>Shows the face-down card back of a faction (deck, opponent hand).</summary>
+    public void BindHidden(Faction faction)
     {
         Instance = null;
+        ArtName  = "";
         _currentState = CardVisualState.Normal;
         _isHovered    = false;
 
-        _nameLabel.Text    = "■ ■ ■ ■";
-        _levelLabel.Text   = "?";
-        _powerLabel.Text   = "—";
-        _factionLabel.Text = "";
-        _archLabel.Text    = "";
-        _abilityLabel.Text = "";
+        _back.Texture = CardArt.CardBack(faction);
+        _back.Visible = true;
+        _art.Visible  = false;
+        _powerBadge.Visible = false;
+        ClearChildren(_pips);
+        ClearChildren(_glow);
         _stunnedOverlay.Visible = false;
 
         _panelStyle.BgColor     = UITheme.BgCardHand;
         _panelStyle.BorderColor = UITheme.BorderDefault;
         AddThemeStyleboxOverride("panel", _panelStyle);
+    }
+
+    private void BuildPips(CardLevel level)
+    {
+        ClearChildren(_pips);
+        var (count, color) = level switch
+        {
+            CardLevel.Base     => (1, UITheme.PipBase),
+            CardLevel.Advanced => (2, UITheme.PipAdvanced),
+            _                  => (3, UITheme.PipLegendary),
+        };
+        for (int i = 0; i < count; i++)
+        {
+            var pip = new Panel { CustomMinimumSize = new Vector2(9, 9) };
+            var style = new StyleBoxFlat { BgColor = color };
+            style.SetCornerRadiusAll(5);   // round pip (containers reset rotation, so no diamond)
+            style.SetBorderWidthAll(1);
+            style.BorderColor = Colors.Black;
+            pip.AddThemeStyleboxOverride("panel", style);
+            _pips.AddChild(pip);
+        }
+    }
+
+    private void BuildGlow(IReadOnlyList<Element> elements)
+    {
+        ClearChildren(_glow);
+        foreach (var element in elements.Distinct())
+        {
+            var gradient = new Gradient();
+            gradient.SetColor(0, new Color(UITheme.ElementColor(element), 0f));
+            gradient.SetColor(1, new Color(UITheme.ElementColor(element), 0.75f));
+            var texture = new GradientTexture2D
+            {
+                Gradient = gradient,
+                FillFrom = new Vector2(0, 0),
+                FillTo   = new Vector2(0, 1),
+                Width = 8, Height = 64,
+            };
+            var rect = new TextureRect
+            {
+                Texture = texture,
+                ExpandMode  = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.Scale,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                SizeFlagsVertical   = SizeFlags.ExpandFill,
+            };
+            _glow.AddChild(rect);
+        }
+    }
+
+    private static void ClearChildren(Node node)
+    {
+        foreach (var child in node.GetChildren())
+        {
+            node.RemoveChild(child);
+            child.QueueFree();
+        }
     }
 
     /// <summary>Applies the visual state (selected, valid target, enemy, etc.).</summary>
@@ -166,9 +276,7 @@ public partial class CardView : PanelContainer
             CardVisualState.FusionMaterial => UITheme.BorderMaterial,
             CardVisualState.ValidTarget    => UITheme.BorderValid,
             CardVisualState.EnemyTarget    => UITheme.BorderEnemy,
-            _ when Instance != null        => Instance.Definition.Faction == Faction.Order
-                                                ? UITheme.FactionOrder
-                                                : UITheme.FactionDestruction,
+            _ when Instance != null        => FactionColor(Instance.Definition.Faction),
             _                              => UITheme.BorderDefault
         };
         if (_isHovered && state == CardVisualState.Normal)
@@ -201,22 +309,15 @@ public partial class CardView : PanelContainer
         _isHovered = false;
         if (_currentState == CardVisualState.Normal)
         {
-            _panelStyle.BorderColor = Instance?.Definition.Faction == Faction.Order
-                ? UITheme.FactionOrder : UITheme.FactionDestruction;
+            _panelStyle.BorderColor = Instance is null
+                ? UITheme.BorderDefault
+                : FactionColor(Instance.Definition.Faction);
             AddThemeStyleboxOverride("panel", _panelStyle);
         }
     }
 
-    private static string ArchetypeName(Archetype arch) => arch switch
-    {
-        Archetype.Warrior => "Guerreiro",
-        Archetype.Mage    => "Mago",
-        Archetype.Dragon  => "Dragão",
-        Archetype.Zombie  => "Zumbi",
-        Archetype.Fairy   => "Fada",
-        Archetype.Demon   => "Demônio",
-        _                 => arch.ToString()
-    };
+    private static Color FactionColor(Faction faction) =>
+        faction == Faction.Order ? UITheme.FactionOrder : UITheme.FactionDestruction;
 }
 
 public enum CardVisualState

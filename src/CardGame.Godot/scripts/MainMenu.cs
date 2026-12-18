@@ -9,6 +9,9 @@ namespace CardGame.Godot;
 /// </summary>
 public partial class MainMenu : CanvasLayer
 {
+    public override void _Ready() =>
+        GameScene.AddBackgroundArt(GetNode<Control>("Background"), "menu");   // issue #30
+
     // Called by the "pressed" signal of StartButton (connected in .tscn)
     private void _OnStartButtonPressed()
     {

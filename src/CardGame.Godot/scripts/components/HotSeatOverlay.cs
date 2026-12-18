@@ -12,6 +12,7 @@ public partial class HotSeatOverlay : Control
 {
     private Label  _playerLabel = null!;
     private Button _readyButton = null!;
+    private TextureRect _cardBack = null!;
 
     [Signal]
     public delegate void ReadyConfirmedEventHandler();
@@ -38,6 +39,17 @@ public partial class HotSeatOverlay : Control
         vbox.AddThemeConstantOverride("separation", 24);
         center.AddChild(vbox);
 
+        // Card back of the incoming player's faction (issue #30)
+        _cardBack = new TextureRect
+        {
+            ExpandMode  = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            CustomMinimumSize = new Vector2(160, 240),
+            SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        vbox.AddChild(_cardBack);
+
         _playerLabel = new Label();
         _playerLabel.HorizontalAlignment = HorizontalAlignment.Center;
         _playerLabel.AddThemeFontSizeOverride("font_size", UITheme.FontSizeTitle + 8);
@@ -62,8 +74,10 @@ public partial class HotSeatOverlay : Control
         Visible = false;
     }
 
-    public void ShowForPlayer(PlayerId player)
+    public void ShowForPlayer(PlayerId player, Faction faction)
     {
+        _cardBack.Texture = UI.CardArt.CardBack(faction);
+        _cardBack.Visible = _cardBack.Texture != null;
         _playerLabel.Text = player == PlayerId.Player1 ? "Vez do Jogador 1" : "Vez do Jogador 2";
         Show();
     }
