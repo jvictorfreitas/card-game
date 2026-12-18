@@ -56,6 +56,9 @@ public partial class PlayerHUD : Panel
     /// <summary>Screen center of the HP text (damage number position).</summary>
     public Vector2 HpCenter => _hpLabel.GetGlobalRect().GetCenter();
 
+    /// <summary>Screen center of the hand count (opponent discard animation position).</summary>
+    public Vector2 HandCenter => _handLabel.GetGlobalRect().GetCenter();
+
     /// <summary>Refreshes the HUD from the current PlayerState.</summary>
     public void Refresh(PlayerState player, bool isOpponent)
     {

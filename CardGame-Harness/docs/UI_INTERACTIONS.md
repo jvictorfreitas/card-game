@@ -335,7 +335,7 @@ O Battle Log não deve revelar quais cartas específicas foram compradas ou desc
 1. Comando enviado → Game Core resolve tudo na hora (estado final já definido)
 2. Cada GameEvent do resultado vira um passo da fila, na ordem dos eventos:
    a. Início: atualização imediata da tela
-   b. Animação (opcional, Fases 3–4)
+   b. Animação (opcional, Fases 3–4: §14A e §14B)
    c. Fim: o que só acontece depois da animação
 3. Depois do último evento do lote: verificação de escolha pendente
 ```
@@ -366,3 +366,20 @@ A animação nunca decide nada: só mostra o que o Game Core já resolveu.
 - O número sobre a carta é o **Poder perdido** (Poder antes − Poder depois; 0 se a unidade saiu do tabuleiro). Combate não tem evento de dano por unidade (KI-006).
 - Efeitos, números e cartas fantasma ficam numa camada própria acima do tabuleiro e não bloqueiam cliques; a carta em movimento passa por cima das casas vizinhas.
 - Cada passo termina no estado final do Core mesmo se for pulado ou instantâneo (velocidade 0).
+
+### 14B. Animações de habilidades e estados (Fase 4, issue #36)
+
+| Evento | Animação | Duração |
+|---|---|---|
+| `AbilityTriggeredEvent` | A carta de origem pulsa e o nome da habilidade flutua acima dela | 0,35 s |
+| `UnitStunnedEvent` | Anel violeta e "Atordoado" sobre a carta, que pulsa; enquanto atordoada, um anel gira sobre a carta (some quando o atordoamento expira) | 0,45 s |
+| `UnitHealedEvent` | Brilho de cura e "+N" em verde; o Poder é atualizado no brilho | 0,5 s |
+| `AbilityDamageDealtEvent` | Explosão no elemento da carta de origem (Fogo, Água, Terra, Ar), "−N" e tremor; o Poder é atualizado no impacto | 0,45 s |
+| `CardFusedEvent` | Os materiais (de onde estavam, mão ou tabuleiro) convergem para o destino e somem numa espiral; o resultado surge com um "pop" | ≈0,8 s |
+| `CardDiscardedByAbilityEvent` | A carta descartada queima e some: a arte dela, se a mão é a do jogador da vez; o verso da facção junto à contagem da mão do oponente, se a mão está oculta | 0,5 s |
+| Início do turno | Depois de "Estou pronto": faixa "Turno N — Jogador X" atravessa a tela; depois, a compra (§14A) | 1,1 s |
+| `GameEndedEvent` | A tela de fim de jogo aparece em fade | 0,6 s |
+
+- O dano de habilidade não informa a origem: a UI usa a habilidade que está sendo resolvida (último `AbilityTriggeredEvent` ou `TargetSelectedEvent`). Sem origem conhecida, usa o efeito de impacto.
+- O descarte do oponente não revela a carta (DEC-UI-005).
+- Log da partida: `ANIM   faixa "Turno N — Jogador X"` ao confirmar a passagem do Hot Seat.

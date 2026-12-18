@@ -408,6 +408,20 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 - Critérios de aceitação: sem a ação disponível, a carta da mão não oferece destinos de invocação e o jogador vê o motivo; qualquer comando rejeitado pelo Core mostra o motivo em português no ActionPanel; confirmação do Game Designer.
 - Resolução: —
 
+### KI-018 — Efeitos visuais das animações aparecem deslocados para cima e para a esquerda
+- Classificação: bug
+- Severidade: cosmético
+- Status: Aguardando validação manual — correção aplicada em 2026-12-18 (issue GitHub #36)
+- Versão afetada: v0.1.0-alpha, commit 52995c8 (Fase 3, PR #35)
+- Detectado em: capturas de tela da Fase 4 (fusão, dano de habilidade, atordoamento) em 2026-12-18
+- Descrição: os efeitos (`fx_*`) de `BoardAnimator.Effect` cresciam por `Scale` com `PivotOffset` e apareciam deslocados ≈¼ do tamanho para cima e para a esquerda do centro da casa, em vez de centralizados na carta. Afeta corte, impacto e fumaça da Fase 3 e os efeitos novos da Fase 4. Os números flutuantes e o anel de atordoamento (posicionados por tamanho e posição diretos) não tinham o problema.
+- Passos de reprodução: atacar uma unidade e observar o corte/impacto sobre o alvo; ou fundir e observar a espiral sobre o destino.
+- Evidência: capturas de tela da sessão de desenvolvimento da Fase 4 (antes: espiral centrada à esquerda da carta; depois: centrada).
+- Referência de regra: UI_INTERACTIONS §14A/§14B.
+- Histórico de correções: 2026-12-18 (issue #36) — `Effect` passa a crescer redimensionando o sprite em volta do centro (sem `Scale`/pivô).
+- Critérios de aceitação: efeitos centralizados na carta atingida; confirmação do Game Designer.
+- Resolução: —
+
 ---
 
 ## Histórico resolvido

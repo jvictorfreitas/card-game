@@ -167,6 +167,193 @@ public sealed class BoardAnimator
         return tween;
     }
 
+    // ── Abilities and states (Phase 4, issue #36) ─────────────────────────────
+
+    public const float StunTime     = 0.45f;
+    public const float HealTime     = 0.5f;
+    public const float AbilityHit   = 0.15f;
+    public const float AbilityTime  = 0.45f;
+    public const float TriggerTime  = 0.35f;
+    public const float FuseGather   = 0.45f;
+    public const float FuseReveal   = 0.35f;
+    public const float DiscardTime  = 0.5f;
+    public const float BannerSlide  = 0.25f;
+    public const float BannerHold   = 0.6f;
+    public const float GameEndTime  = 0.6f;
+
+    /// <summary>Ring of stun energy and a "Atordoado" word over the card; the card pulses.</summary>
+    public Tween Stun(CardView view, Vector2 center)
+    {
+        Effect("stun", center, view.Size.X * 1.6f, StunTime + 0.2f, new Color("#C8A0FF"));
+        FloatingText("Atordoado", new Color("#C8A0FF"), center, 22);
+        return Pulse(view, 1.1f, StunTime);
+    }
+
+    /// <summary>
+    /// Effect + floating number at a card; <paramref name="hit"/> runs at the hit (re-render).
+    /// Used for healing (green "+N") and ability damage ("-N", with a shake).
+    /// </summary>
+    public Tween Burst(CardView? view, Vector2 center, float size, string fx, Color? tint,
+                       string text, Color textColor, bool shake, Action hit, float duration)
+    {
+        var tween = _fx.CreateTween();
+        Effect(fx, center, size * 1.5f, duration + 0.15f, tint);
+        tween.TweenInterval(AbilityHit);
+        tween.TweenCallback(Callable.From(() =>
+        {
+            hit();
+            FloatingText(text, textColor, center);
+            if (shake && view is not null && GodotObject.IsInstanceValid(view)) Shake(view);
+        }));
+        tween.TweenInterval(Math.Max(0.05f, duration - AbilityHit));
+        return tween;
+    }
+
+    /// <summary>The ability's source card pulses and the ability name floats above it.</summary>
+    public Tween AbilityTriggered(CardView view, Vector2 center, string abilityName)
+    {
+        FloatingText(abilityName, UITheme.LogAbility, center - new Vector2(0, view.Size.Y * 0.35f), 20);
+        return Pulse(view, 1.08f, TriggerTime);
+    }
+
+    /// <summary>
+    /// Fusion: ghosts of the materials (their art, where they were) converge on the result cell and
+    /// fade into a spiral, then the result card appears with a pop.
+    /// </summary>
+    public Tween Fuse(IReadOnlyList<(Texture2D? Art, Rect2 Rect)> materials, CardView result, Vector2 center)
+    {
+        var tween = _fx.CreateTween();
+        result.ZIndex = RaisedZ;
+        result.PivotOffset = result.Size / 2;
+        result.Modulate = new Color(result.Modulate, 0f);
+        result.Scale = new Vector2(0.6f, 0.6f);
+
+        var ghosts = new List<TextureRect>();
+        foreach (var (art, rect) in materials)
+        {
+            var ghost = new TextureRect
+            {
+                Texture     = art,
+                ExpandMode  = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+                Size        = rect.Size,
+                PivotOffset = rect.Size / 2,
+            };
+            _fx.AddChild(ghost);
+            ghost.GlobalPosition = rect.Position;
+            ghosts.Add(ghost);
+        }
+
+        tween.SetParallel();
+        foreach (var ghost in ghosts)
+        {
+            var target = center - ghost.Size / 2 - _fx.GlobalPosition;
+            tween.TweenProperty(ghost, "position", target, FuseGather)
+                 .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.In);
+            tween.TweenProperty(ghost, "scale", new Vector2(0.5f, 0.5f), FuseGather);
+            tween.TweenProperty(ghost, "modulate:a", 0.3f, FuseGather).SetEase(Tween.EaseType.In);
+        }
+        tween.SetParallel(false);
+        tween.TweenCallback(Callable.From(() =>
+        {
+            foreach (var g in ghosts) g.QueueFree();
+            Effect("fusion", center, result.Size.X * 2.2f, FuseReveal + 0.35f);
+        }));
+        tween.TweenProperty(result, "modulate:a", 1f, FuseReveal);
+        tween.Parallel().TweenProperty(result, "scale", Vector2.One, FuseReveal)
+             .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        tween.TweenCallback(Callable.From(() => Lower(result)));
+        return tween;
+    }
+
+    /// <summary>A discarded card (its art, or the face-down back for a hidden hand) burns and fades.</summary>
+    public Tween Discard(Texture2D? texture, Rect2 rect)
+    {
+        var ghost = new TextureRect
+        {
+            Texture     = texture,
+            ExpandMode  = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Size        = rect.Size,
+        };
+        _fx.AddChild(ghost);
+        ghost.GlobalPosition = rect.Position;
+        Effect("fire", rect.GetCenter(), rect.Size.Y * 1.3f, DiscardTime + 0.2f);
+
+        var tween = _fx.CreateTween().SetParallel();
+        tween.TweenProperty(ghost, "modulate", new Color(1f, 0.45f, 0.2f, 0f), DiscardTime)
+             .SetEase(Tween.EaseType.In);
+        tween.TweenProperty(ghost, "position:y", ghost.Position.Y - 24, DiscardTime);
+        tween.Chain().TweenCallback(Callable.From(ghost.QueueFree));
+        return tween;
+    }
+
+    /// <summary>"Turno N — Jogador X" strip that slides across the middle of the screen.</summary>
+    public Tween TurnBanner(string text)
+    {
+        var screen = _fx.Size;
+        var strip = new PanelContainer { Name = "TurnBanner", MouseFilter = Control.MouseFilterEnum.Ignore };
+        var style = new StyleBoxFlat { BgColor = new Color(UITheme.BgDeep, 0.85f) };
+        style.BorderWidthTop = style.BorderWidthBottom = 2;
+        style.BorderColor = UITheme.LogAbility;
+        style.ContentMarginTop = style.ContentMarginBottom = 14;
+        strip.AddThemeStyleboxOverride("panel", style);
+        var label = new Label
+        {
+            Text = text,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        label.AddThemeFontSizeOverride("font_size", 36);
+        label.AddThemeColorOverride("font_color", UITheme.TextPrimary);
+        label.AddThemeColorOverride("font_outline_color", Colors.Black);
+        label.AddThemeConstantOverride("outline_size", 6);
+        strip.AddChild(label);
+        _fx.AddChild(strip);
+        strip.Size = new Vector2(screen.X, 0);
+        strip.ResetSize();
+        strip.Size = new Vector2(screen.X, strip.Size.Y);
+        var y = (screen.Y - strip.Size.Y) / 2;
+        strip.Position = new Vector2(-screen.X, y);
+
+        var tween = _fx.CreateTween();
+        tween.TweenProperty(strip, "position:x", 0f, BannerSlide)
+             .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+        tween.TweenInterval(BannerHold);
+        tween.TweenProperty(strip, "position:x", screen.X, BannerSlide)
+             .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.In);
+        tween.TweenCallback(Callable.From(strip.QueueFree));
+        return tween;
+    }
+
+    /// <summary>The end-of-game panel fades in.</summary>
+    public Tween GameEnd(Control panel)
+    {
+        panel.Modulate = new Color(panel.Modulate, 0f);
+        var tween = _fx.CreateTween();
+        tween.TweenProperty(panel, "modulate:a", 1f, GameEndTime).SetEase(Tween.EaseType.Out);
+        return tween;
+    }
+
+    /// <summary>Scale up and back around the card's center.</summary>
+    private Tween Pulse(CardView view, float peak, float duration)
+    {
+        view.ZIndex = RaisedZ;
+        view.PivotOffset = view.Size / 2;
+        var tween = _fx.CreateTween();
+        tween.TweenProperty(view, "scale", new Vector2(peak, peak), duration / 2)
+             .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        tween.TweenProperty(view, "scale", Vector2.One, duration / 2)
+             .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+        tween.TweenCallback(Callable.From(() => Lower(view)));
+        return tween;
+    }
+
+    /// <summary>Effect texture name for an element (fx_fire, fx_water, fx_earth, fx_air).</summary>
+    public static string ElementFx(CardGame.Core.Domain.Element element) => element.ToString().ToLowerInvariant();
+
     // ── Pieces (fire-and-forget: not part of the step's duration) ─────────────
 
     /// <summary>Additive effect sprite (fx_{name}) that grows and fades at a point.</summary>
@@ -179,16 +366,19 @@ public sealed class BoardAnimator
             ExpandMode  = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter = Control.MouseFilterEnum.Ignore,
-            Size        = new Vector2(size, size),
-            PivotOffset = new Vector2(size, size) / 2,
-            Scale       = new Vector2(0.6f, 0.6f),
             Modulate    = tint ?? Colors.White,
             Material    = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add },
         };
         _fx.AddChild(sprite);
-        sprite.GlobalPosition = center - sprite.Size / 2;
+        // Grows by resizing around the center (no Scale/pivot: scaled sprites ended off-center)
+        void Grow(float factor)
+        {
+            sprite.Size           = new Vector2(size, size) * factor;
+            sprite.GlobalPosition = center - sprite.Size / 2;
+        }
+        Grow(0.6f);
         var tween = _fx.CreateTween().SetParallel();
-        tween.TweenProperty(sprite, "scale", new Vector2(1.15f, 1.15f), duration)
+        tween.TweenMethod(Callable.From<float>(Grow), 0.6f, 1.15f, duration)
              .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
         tween.TweenProperty(sprite, "modulate:a", 0f, duration).SetEase(Tween.EaseType.In);
         tween.Chain().TweenCallback(Callable.From(sprite.QueueFree));

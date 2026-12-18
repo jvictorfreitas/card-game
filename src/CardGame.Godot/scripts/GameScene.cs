@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using CardGame.Core.Commands;
 using CardGame.Core.Domain;
 using CardGame.Core.Events;
@@ -48,6 +48,7 @@ public partial class GameScene : Control
     private AnimationQueue    _animations        = null!;
     private BoardAnimator     _animator          = null!;
     private readonly List<Guid> _drawnThisTurn   = new();   // drawn at turn start, animated after "Estou pronto"
+    private Guid?             _abilitySource;            // ability being resolved (element of its damage effect)
 
     // ── Controllers ───────────────────────────────────────────────────────────
     private SelectionController _selection = null!;
@@ -235,8 +236,8 @@ public partial class GameScene : Control
     }
 
     /// <summary>
-    /// Queue step of one event. Phase 3 (issue #34) animates the actions; any other event is an
-    /// instant step (ProcessEvent) until Phase 4. Each step's Start/Finish alone leave the UI in the
+    /// Queue step of one event. Phase 3 (issue #34) animates the actions, Phase 4 (issue #36) the
+    /// abilities and states; any other event is an instant step (ProcessEvent). Each step's Start/Finish alone leave the UI in the
     /// Core's final state, so an instant (speed 0) or skipped step ends exactly like an animated one.
     /// </summary>
     private AnimationStep StepFor(GameEvent ev)
@@ -381,9 +382,206 @@ public partial class GameScene : Control
                     },
                 };
 
+            // ── Phase 4 (issue #36): abilities and states ─────────────────────────
+            case AbilityTriggeredEvent e:
+            {
+                BoardCell? cell = null;
+                return new AnimationStep
+                {
+                    Name  = name,
+                    Start = () =>
+                    {
+                        _abilitySource = e.SourceInstanceId;
+                        cell = CellOf(e.SourceInstanceId);
+                        _battleLog.AddEntry($"{AbilityNames.Get(e.AbilityId)} ativado.", UITheme.LogAbility);
+                    },
+                    Animate = () => cell?.GetCardView() is { } view
+                        ? _animator.AbilityTriggered(view, cell.GetGlobalRect().GetCenter(), AbilityNames.Get(e.AbilityId))
+                        : null,
+                    Finish = () => cell?.ResetCardLayout(),
+                };
+            }
+
+            case TargetSelectedEvent e:
+                return new AnimationStep { Name = name, Start = () => _abilitySource = e.AbilitySourceId };
+
+            case UnitStunnedEvent e:
+            {
+                BoardCell? cell = null;
+                return new AnimationStep
+                {
+                    Name  = name,
+                    Start = () =>
+                    {
+                        UpdateBoardCard(e.InstanceId);
+                        cell = CellOf(e.InstanceId);
+                        _battleLog.AddEntry("Unidade atordoada.", UITheme.LogAbility);
+                    },
+                    Animate = () => cell?.GetCardView() is { } view
+                        ? _animator.Stun(view, cell.GetGlobalRect().GetCenter())
+                        : null,
+                    Finish = () => cell?.ResetCardLayout(),
+                };
+            }
+
+            case UnitHealedEvent e:
+            {
+                BoardCell? cell = null;
+                return new AnimationStep
+                {
+                    Name  = name,
+                    Start = () =>
+                    {
+                        cell = CellOf(e.InstanceId);
+                        _battleLog.AddEntry($"Cura aplicada. Dano acumulado: {e.NewAccumulatedDamage}.", UITheme.LogHeal);
+                    },
+                    Animate = () => cell is null ? null
+                        : _animator.Burst(cell.GetCardView(), cell.GetGlobalRect().GetCenter(), cell.Size.X,
+                            "heal", null, $"+{e.Amount}", UITheme.LogHeal, shake: false,
+                            hit: () => UpdateBoardCard(e.InstanceId), BoardAnimator.HealTime),
+                    Finish = () =>
+                    {
+                        UpdateBoardCard(e.InstanceId);
+                        cell?.ResetCardLayout();
+                    },
+                };
+            }
+
+            case AbilityDamageDealtEvent e:
+            {
+                BoardCell? cell = null;
+                var fx = "impact";
+                return new AnimationStep
+                {
+                    Name  = name,
+                    Start = () =>
+                    {
+                        cell = CellOf(e.TargetInstanceId);
+                        // The event has no source: use the element of the ability being resolved
+                        if (_abilitySource is { } src && DefinitionOf(src) is { } def && def.Elements.Count > 0)
+                            fx = BoardAnimator.ElementFx(def.Elements[0]);
+                        _battleLog.AddEntry($"Dano de habilidade: {e.Amount}.", UITheme.LogDamage);
+                    },
+                    Animate = () => cell is null ? null
+                        : _animator.Burst(cell.GetCardView(), cell.GetGlobalRect().GetCenter(), cell.Size.X,
+                            fx, null, $"-{e.Amount}", UITheme.LogDamage, shake: true,
+                            hit: () => UpdateBoardCard(e.TargetInstanceId), BoardAnimator.AbilityTime),
+                    Finish = () =>
+                    {
+                        UpdateBoardCard(e.TargetInstanceId);
+                        cell?.ResetCardLayout();
+                    },
+                };
+            }
+
+            case CardFusedEvent e:
+            {
+                var materials = new List<(Texture2D? Art, Rect2 Rect)>();
+                CardView? result = null;
+                return new AnimationStep
+                {
+                    Name  = name,
+                    Start = () =>
+                    {
+                        _selection.Cancel();
+                        foreach (var id in new[] { e.Material1InstanceId, e.Material2InstanceId })
+                        {
+                            var view = CellOf(id)?.GetCardView() ?? HandViewOf(id);
+                            if (view?.Instance is { } inst)
+                                materials.Add((CardArt.ForCard(inst.Definition), view.GetGlobalRect()));
+                        }
+                        for (int i = 0; i < BoardCoordinates.TotalCells; i++)
+                        {
+                            var cv = _cells[i].GetCardView();
+                            if (cv?.Instance?.InstanceId == e.Material1InstanceId ||
+                                cv?.Instance?.InstanceId == e.Material2InstanceId)
+                                _cells[i].ClearCard();
+                        }
+                        var card = state.Board.GetAt(e.ResultPosition);
+                        if (card != null) result = PlaceCardOnBoard(card, e.ResultPosition);
+                        RefreshHand();
+                        RefreshHuds();
+                        _battleLog.AddEntry($"Fusão em {e.ResultPosition}.", UITheme.LogAbility);
+                    },
+                    Animate = () => result is null ? null
+                        : _animator.Fuse(materials, result, CellAt(e.ResultPosition).GetGlobalRect().GetCenter()),
+                    Finish = () => CellAt(e.ResultPosition).ResetCardLayout(),
+                };
+            }
+
+            case CardDiscardedEvent or CardDiscardedByAbilityEvent:
+            {
+                var (player, instanceId) = ev switch
+                {
+                    CardDiscardedEvent d => (d.Player, d.InstanceId),
+                    CardDiscardedByAbilityEvent d => (d.Player, d.InstanceId),
+                    _ => throw new InvalidOperationException(),
+                };
+                Texture2D? texture = null;
+                var rect = new Rect2();
+                return new AnimationStep
+                {
+                    Name  = name,
+                    Start = () =>
+                    {
+                        // The current player's hand is shown; the opponent's is hidden (card back at its HUD)
+                        if (player == state.CurrentPlayer && HandViewOf(instanceId) is { Instance: { } inst } view)
+                        {
+                            texture = CardArt.ForCard(inst.Definition);
+                            rect    = view.GetGlobalRect();
+                        }
+                        else
+                        {
+                            var hud  = player == state.CurrentPlayer ? _activeHud : _opponentHud;
+                            var size = new Vector2(UITheme.CardWidthHand, UITheme.CardHeightHand) * 0.7f;
+                            texture  = CardArt.CardBack(CardArt.FactionOf(state.GetPlayer(player)));
+                            rect     = new Rect2(hud.HandCenter - size / 2, size);
+                        }
+                        RefreshHand();
+                        RefreshHuds();   // opponent hand count
+                        _battleLog.AddEntry("Carta descartada.", UITheme.LogEvent);
+                    },
+                    Animate = () => _animator.Discard(texture, rect),
+                };
+            }
+
+            case GameEndedEvent e:
+                return new AnimationStep
+                {
+                    Name  = name,
+                    Start = () =>
+                    {
+                        _selection.Cancel();
+                        _battleLog.AddEntry($"Fim de jogo! {e.Result}", UITheme.LogAbility);
+                        _gameEndPanel.Present(e.Result);
+                    },
+                    Animate = () => _animator.GameEnd(_gameEndPanel),
+                    Finish  = () => _gameEndPanel.Modulate = new Color(_gameEndPanel.Modulate, 1f),
+                };
+
             default:
                 return new AnimationStep { Name = name, Start = () => ProcessEvent(ev) };
         }
+    }
+
+    /// <summary>Board cell currently drawing the unit with this instance id (null if not on the board).</summary>
+    private BoardCell? CellOf(Guid instanceId)
+    {
+        foreach (var cell in _cells)
+            if (cell.GetCardView()?.Instance?.InstanceId == instanceId)
+                return cell;
+        return null;
+    }
+
+    /// <summary>Definition of a card instance wherever it is (board drawing, hands, graveyards).</summary>
+    private CardDefinition? DefinitionOf(Guid instanceId)
+    {
+        if (CellOf(instanceId)?.GetCardView()?.Instance is { } shown) return shown.Definition;
+        var state = GameManager.Instance.State;
+        foreach (var player in new[] { state.Player1, state.Player2 })
+            foreach (var card in player.Hand.Concat(player.Graveyard).Concat(player.FusionZone))
+                if (card.InstanceId == instanceId) return card.Definition;
+        return null;
     }
 
     /// <summary>Power of the unit after the Core resolved everything (0 if it is no longer on its position).</summary>
@@ -409,24 +607,6 @@ public partial class GameScene : Control
 
         switch (ev)
         {
-            case CardFusedEvent e:
-            {
-                _selection.Cancel();
-                for (int i = 0; i < BoardCoordinates.TotalCells; i++)
-                {
-                    var cv = _cells[i].GetCardView();
-                    if (cv?.Instance?.InstanceId == e.Material1InstanceId ||
-                        cv?.Instance?.InstanceId == e.Material2InstanceId)
-                        _cells[i].ClearCard();
-                }
-                var result = state.Board.GetAt(e.ResultPosition);
-                if (result != null) PlaceCardOnBoard(result, e.ResultPosition);
-                RefreshHand();
-                RefreshHuds();
-                _battleLog.AddEntry($"Fusão em {e.ResultPosition}.", UITheme.LogAbility);
-                break;
-            }
-
             case CardDrawnEvent e:
                 // The draw animation plays after "Estou pronto" (behind the Hot Seat overlay it would be hidden).
                 // Turn-start draws arrive before TurnStartedEvent, so the player is not yet the current one.
@@ -455,43 +635,13 @@ public partial class GameScene : Control
                 _battleLog.AddEntry("Turno encerrado.", UITheme.LogEvent);
                 break;
 
-            case UnitStunnedEvent e:
-                UpdateBoardCard(e.InstanceId);
-                _battleLog.AddEntry("Unidade atordoada.", UITheme.LogAbility);
-                break;
-
             case StunExpiredEvent e:
-                UpdateBoardCard(e.InstanceId);
+                UpdateBoardCard(e.InstanceId);   // the stun ring goes away with the re-render
                 _battleLog.AddEntry("Atordoamento expirou.", UITheme.LogEvent);
-                break;
-
-            case UnitHealedEvent e:
-                UpdateBoardCard(e.InstanceId);
-                _battleLog.AddEntry($"Cura aplicada. Dano acumulado: {e.NewAccumulatedDamage}.", UITheme.LogHeal);
-                break;
-
-            case AbilityDamageDealtEvent e:
-                UpdateBoardCard(e.TargetInstanceId);
-                _battleLog.AddEntry($"Dano de habilidade: {e.Amount}.", UITheme.LogDamage);
-                break;
-
-            case AbilityTriggeredEvent e:
-                _battleLog.AddEntry($"{AbilityNames.Get(e.AbilityId)} ativado.", UITheme.LogAbility);
-                break;
-
-            case CardDiscardedEvent or CardDiscardedByAbilityEvent:
-                RefreshHand();
-                _battleLog.AddEntry("Carta descartada.", UITheme.LogEvent);
                 break;
 
             case PlayerSurrenderedEvent e:
                 _battleLog.AddEntry($"{PlayerLabel(e.Player)} desistiu.", UITheme.LogEvent);
-                break;
-
-            case GameEndedEvent e:
-                _selection.Cancel();
-                _battleLog.AddEntry($"Fim de jogo! {e.Result}", UITheme.LogAbility);
-                _gameEndPanel.Present(e.Result);
                 break;
         }
     }
@@ -502,15 +652,23 @@ public partial class GameScene : Control
     {
         _hotSeatOverlay.Hide();
         RefreshHand();
+        var state = GameManager.Instance.State;
+
+        // Phase 4 (issue #36): "Turno N — Jogador X" banner, then the draw
+        var banner = $"Turno {state.TurnNumber} — {PlayerLabel(state.CurrentPlayer)}";
+        PlaytestLog.Line("ANIM", $"faixa \"{banner}\"");
 
         // Phase 3 (issue #34): the cards drawn at the start of this turn fly in from the deck
-        if (_drawnThisTurn.Count == 0) return;
         var drawn = _drawnThisTurn.ToHashSet();
         _drawnThisTurn.Clear();
         var views = _handAreaSlot.GetChildren().OfType<CardView>()
             .Where(v => !v.IsQueuedForDeletion() && v.Instance is { } i && drawn.Contains(i.InstanceId))
             .ToList();
-        var state = GameManager.Instance.State;
+        if (!AnimationSettings.Instant)   // hidden behind the banner; the draw step's Finish shows them
+            foreach (var v in views) v.Modulate = new Color(v.Modulate, 0f);
+
+        _animations.Enqueue(new AnimationStep { Name = "Turno", Animate = () => _animator.TurnBanner(banner) });
+        if (views.Count == 0) return;
         _animations.Enqueue(new AnimationStep
         {
             Name    = "Compra",
