@@ -46,6 +46,8 @@ public partial class GameScene : Control
     private GameEndPanel      _gameEndPanel      = null!;
     private SurrenderConfirmPanel _surrenderConfirm = null!;
     private AnimationQueue    _animations        = null!;
+    private BoardAnimator     _animator          = null!;
+    private readonly List<Guid> _drawnThisTurn   = new();   // drawn at turn start, animated after "Estou pronto"
 
     // ── Controllers ───────────────────────────────────────────────────────────
     private SelectionController _selection = null!;
@@ -165,6 +167,12 @@ public partial class GameScene : Control
             _surrenderConfirm.Present(GameManager.Instance.State.CurrentPlayer);
         MoveChild(_gameEndPanel, -1);
 
+        // Phase 3 (issue #34): click-through layer for effects, numbers and ghosts, above raised cards
+        var fxLayer = new Control { Name = "FxLayer", MouseFilter = MouseFilterEnum.Ignore, ZIndex = 20 };
+        AddChild(fxLayer);
+        fxLayer.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _animator = new BoardAnimator(fxLayer);
+
         // DEC-UI-012: animation queue on top of everything; while it plays it takes every click
         _animations = new AnimationQueue();
         AddChild(_animations);
@@ -221,24 +229,179 @@ public partial class GameScene : Control
     private void OnEventsDispatched(IReadOnlyList<GameEvent> events)
     {
         foreach (var ev in events)
-        {
-            var captured = ev;
-            _animations.Enqueue(new AnimationStep
-            {
-                Name    = ev.GetType().Name,
-                Start   = () => ProcessEvent(captured),
-                Animate = AnimationFor(captured),
-            });
-        }
+            _animations.Enqueue(StepFor(ev));
 
         _animations.Enqueue(new AnimationStep { Name = "CheckPendingChoice", Start = CheckPendingChoice });
     }
 
     /// <summary>
-    /// Animation of an event, played after its immediate UI update. Phase 2 (issue #32) only builds
-    /// the queue: no event has an animation yet; Phases 3–4 fill this in.
+    /// Queue step of one event. Phase 3 (issue #34) animates the actions; any other event is an
+    /// instant step (ProcessEvent) until Phase 4. Each step's Start/Finish alone leave the UI in the
+    /// Core's final state, so an instant (speed 0) or skipped step ends exactly like an animated one.
     /// </summary>
-    private Func<Tween?>? AnimationFor(GameEvent ev) => null;
+    private AnimationStep StepFor(GameEvent ev)
+    {
+        var state = GameManager.Instance.State;
+        var name  = ev.GetType().Name;
+
+        switch (ev)
+        {
+            case CardSummonedEvent e:
+            {
+                Vector2? from = null;
+                CardView? view = null;
+                return new AnimationStep
+                {
+                    Name  = name,
+                    Start = () =>
+                    {
+                        from = HandViewOf(e.InstanceId)?.GlobalPosition;
+                        _selection.Cancel();
+                        var card = state.Board.GetAt(e.Position);
+                        if (card != null) view = PlaceCardOnBoard(card, e.Position);
+                        RefreshHand();
+                        RefreshHuds();
+                        _battleLog.AddEntry($"Carta invocada em {e.Position}.", UITheme.LogEvent);
+                    },
+                    Animate = () => view is null ? null : _animator.Summon(view, from),
+                    Finish  = () => CellAt(e.Position).ResetCardLayout(),
+                };
+            }
+
+            case CardMovedEvent e:
+            {
+                CardView? view = null;
+                var offset = Vector2.Zero;
+                return new AnimationStep
+                {
+                    Name  = name,
+                    Start = () =>
+                    {
+                        _selection.Cancel();
+                        offset = CellAt(e.From).GlobalPosition - CellAt(e.To).GlobalPosition;
+                        CellAt(e.From).ClearCard();
+                        var card = state.Board.GetAt(e.To);
+                        if (card != null) view = PlaceCardOnBoard(card, e.To);
+                        _battleLog.AddEntry($"Carta moveu para {e.To}.", UITheme.LogEvent);
+                    },
+                    Animate = () => view is null ? null : _animator.Move(view, offset),
+                    Finish  = () => CellAt(e.To).ResetCardLayout(),
+                };
+            }
+
+            case CardAttackedEvent e:
+            {
+                // KI-006 (F6): combat damage has no per-unit event — both sides are re-rendered from
+                // the Core at the hit (or in Finish). Destroyed units stay drawn until CardDestroyedEvent.
+                CardView? attacker = null, target = null;
+                int attackerBefore = 0, targetBefore = 0;
+                return new AnimationStep
+                {
+                    Name  = name,
+                    Start = () =>
+                    {
+                        attacker = CellAt(e.AttackerPosition).GetCardView();
+                        target   = CellAt(e.TargetPosition).GetCardView();
+                        attackerBefore = attacker?.ShownPower ?? 0;
+                        targetBefore   = target?.ShownPower ?? 0;
+                        _battleLog.AddEntry($"Ataque de {e.AttackerPosition} em {e.TargetPosition}.", UITheme.LogDamage);
+                    },
+                    Animate = () =>
+                    {
+                        int attackerLost = attackerBefore - PowerAfter(attacker, e.AttackerPosition);
+                        int targetLost   = targetBefore   - PowerAfter(target,   e.TargetPosition);
+                        var targetCenter   = CellAt(e.TargetPosition).GetGlobalRect().GetCenter();
+                        var attackerCenter = CellAt(e.AttackerPosition).GetGlobalRect().GetCenter();
+                        var size = CellAt(e.TargetPosition).Size.X;
+                        return _animator.Attack(attacker, CellAt(e.AttackerPosition), CellAt(e.TargetPosition),
+                            impact: () =>
+                            {
+                                _animator.Effect("slash",  targetCenter, size * 1.4f, 0.35f);
+                                _animator.Effect("impact", targetCenter, size * 1.1f, 0.4f);
+                                if (target is not null)
+                                {
+                                    UpdateBoardCardAt(e.TargetPosition);
+                                    _animator.Shake(target);
+                                    if (targetLost > 0) _animator.FloatingText($"-{targetLost}", UITheme.LogDamage, targetCenter);
+                                }
+                            },
+                            retaliation: target is not null && attackerLost > 0
+                                ? () =>
+                                {
+                                    UpdateBoardCardAt(e.AttackerPosition);
+                                    _animator.Effect("impact", attackerCenter, size * 0.9f, 0.35f);
+                                    if (attacker is not null) _animator.Shake(attacker);
+                                    _animator.FloatingText($"-{attackerLost}", UITheme.LogDamage, attackerCenter);
+                                }
+                                : null);
+                    },
+                    Finish = () =>
+                    {
+                        UpdateBoardCardAt(e.AttackerPosition);
+                        UpdateBoardCardAt(e.TargetPosition);
+                        CellAt(e.AttackerPosition).ResetCardLayout();
+                        CellAt(e.TargetPosition).ResetCardLayout();
+                    },
+                };
+            }
+
+            case CardDestroyedEvent e:
+            {
+                CardView? view = null;
+                return new AnimationStep
+                {
+                    Name  = name,
+                    Start = () =>
+                    {
+                        _selection.Cancel();
+                        view = CellAt(e.Position).GetCardView();
+                        _battleLog.AddEntry($"Carta destruída em {e.Position}.", UITheme.LogDamage);
+                    },
+                    Animate = () => view is null ? null
+                        : _animator.Destroy(view, CellAt(e.Position).GetGlobalRect().GetCenter()),
+                    Finish  = () => CellAt(e.Position).ClearCard(),
+                };
+            }
+
+            case DamageDealtToPlayerEvent e:
+                return new AnimationStep
+                {
+                    Name  = name,
+                    Start = () =>
+                    {
+                        RefreshHuds();
+                        _battleLog.AddEntry(
+                            $"{PlayerLabel(e.Target)} recebeu {e.Amount} de dano. HP: {e.RemainingHp}.",
+                            UITheme.LogDamage);
+                    },
+                    Animate = () =>
+                    {
+                        var hud = e.Target == state.CurrentPlayer ? _activeHud : _opponentHud;
+                        return _animator.PlayerHit(hud, hud.HpCenter, e.Amount);
+                    },
+                };
+
+            default:
+                return new AnimationStep { Name = name, Start = () => ProcessEvent(ev) };
+        }
+    }
+
+    /// <summary>Power of the unit after the Core resolved everything (0 if it is no longer on its position).</summary>
+    private static int PowerAfter(CardView? view, BoardPosition pos)
+    {
+        var now = GameManager.Instance.State.Board.GetAt(pos);
+        return view?.Instance is { } inst && now?.InstanceId == inst.InstanceId ? now.CurrentPower : 0;
+    }
+
+    private BoardCell CellAt(BoardPosition pos) => _cells[BoardCoordinates.CellIndex(pos, _bottomPlayer)];
+
+    private CardView? HandViewOf(Guid instanceId)
+    {
+        foreach (var child in _handAreaSlot.GetChildren())
+            if (child is CardView view && !view.IsQueuedForDeletion() && view.Instance?.InstanceId == instanceId)
+                return view;
+        return null;
+    }
 
     private void ProcessEvent(GameEvent ev)
     {
@@ -246,38 +409,6 @@ public partial class GameScene : Control
 
         switch (ev)
         {
-            case CardSummonedEvent e:
-            {
-                _selection.Cancel();
-                var card = state.Board.GetAt(e.Position);
-                if (card != null) PlaceCardOnBoard(card, e.Position);
-                RefreshHand();
-                RefreshHuds();
-                _battleLog.AddEntry($"Carta invocada em {e.Position}.", UITheme.LogEvent);
-                break;
-            }
-
-            case CardMovedEvent e:
-            {
-                _selection.Cancel();
-                var fromIdx = BoardCoordinates.CellIndex(e.From, _bottomPlayer);
-                var toIdx   = BoardCoordinates.CellIndex(e.To,   _bottomPlayer);
-                _cells[fromIdx].ClearCard();
-                var card = state.Board.GetAt(e.To);
-                if (card != null) PlaceCardOnBoardAt(card, toIdx);
-                _battleLog.AddEntry($"Carta moveu para {e.To}.", UITheme.LogEvent);
-                break;
-            }
-
-            case CardDestroyedEvent e:
-            {
-                _selection.Cancel();
-                var idx = BoardCoordinates.CellIndex(e.Position, _bottomPlayer);
-                _cells[idx].ClearCard();
-                _battleLog.AddEntry($"Carta destruída em {e.Position}.", UITheme.LogDamage);
-                break;
-            }
-
             case CardFusedEvent e:
             {
                 _selection.Cancel();
@@ -296,22 +427,10 @@ public partial class GameScene : Control
                 break;
             }
 
-            case CardAttackedEvent e:
-                // KI-006 (F6): combat damage has no per-unit event — re-render both sides.
-                // Destroyed units are already off the board here; CardDestroyedEvent clears them.
-                UpdateBoardCardAt(e.AttackerPosition);
-                UpdateBoardCardAt(e.TargetPosition);
-                _battleLog.AddEntry($"Ataque de {e.AttackerPosition} em {e.TargetPosition}.", UITheme.LogDamage);
-                break;
-
-            case DamageDealtToPlayerEvent e:
-                RefreshHuds();
-                _battleLog.AddEntry(
-                    $"{PlayerLabel(e.Target)} recebeu {e.Amount} de dano. HP: {e.RemainingHp}.",
-                    UITheme.LogDamage);
-                break;
-
-            case CardDrawnEvent:
+            case CardDrawnEvent e:
+                // The draw animation plays after "Estou pronto" (behind the Hot Seat overlay it would be hidden).
+                // Turn-start draws arrive before TurnStartedEvent, so the player is not yet the current one.
+                _drawnThisTurn.Add(e.InstanceId);
                 RefreshHand();
                 RefreshHuds(); // deck count
                 break;
@@ -331,6 +450,8 @@ public partial class GameScene : Control
                 break;
 
             case TurnEndedEvent:
+                // The Core emits the next player's CardDrawnEvents before TurnStartedEvent: reset here
+                _drawnThisTurn.Clear();
                 _battleLog.AddEntry("Turno encerrado.", UITheme.LogEvent);
                 break;
 
@@ -381,6 +502,26 @@ public partial class GameScene : Control
     {
         _hotSeatOverlay.Hide();
         RefreshHand();
+
+        // Phase 3 (issue #34): the cards drawn at the start of this turn fly in from the deck
+        if (_drawnThisTurn.Count == 0) return;
+        var drawn = _drawnThisTurn.ToHashSet();
+        _drawnThisTurn.Clear();
+        var views = _handAreaSlot.GetChildren().OfType<CardView>()
+            .Where(v => !v.IsQueuedForDeletion() && v.Instance is { } i && drawn.Contains(i.InstanceId))
+            .ToList();
+        var state = GameManager.Instance.State;
+        _animations.Enqueue(new AnimationStep
+        {
+            Name    = "Compra",
+            Animate = () => _animator.Draw(views, _activeHud.DeckRect,
+                CardArt.CardBack(CardArt.FactionOf(state.GetPlayer(state.CurrentPlayer)))),
+            Finish  = () =>
+            {
+                foreach (var v in views)
+                    if (IsInstanceValid(v)) v.Modulate = new Color(v.Modulate, 1f);
+            },
+        });
     }
 
     private void ShowFusionPreview(FuseCommand cmd)
@@ -476,18 +617,19 @@ public partial class GameScene : Control
 
     // ── Board helpers ────────────────────────────────────────────────────────
 
-    private void PlaceCardOnBoard(CardInstance card, BoardPosition pos)
+    private CardView PlaceCardOnBoard(CardInstance card, BoardPosition pos)
     {
         var idx = BoardCoordinates.CellIndex(pos, _bottomPlayer);
-        PlaceCardOnBoardAt(card, idx);
+        return PlaceCardOnBoardAt(card, idx);
     }
 
-    private void PlaceCardOnBoardAt(CardInstance card, int cellIndex)
+    private CardView PlaceCardOnBoardAt(CardInstance card, int cellIndex)
     {
         var view = _cardViewScene.Instantiate<CardView>();
         view.IsHandCard = false;
         _cells[cellIndex].PlaceCard(view);
         view.Bind(card);
+        return view;
     }
 
     private void RefreshBoard()

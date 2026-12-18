@@ -353,6 +353,77 @@ func scenario_animation_queue() -> void:
 	check(match_log().contains("ANIM") and match_log().contains("pulou E2E-teste"), "skip recorded in the match log")
 	helper.SetAnimationSpeed(0.0)
 
+## Waits (real time) until the animation queue is idle; false on timeout.
+func wait_animations(max_seconds: float = 5.0) -> bool:
+	var waited := 0.0
+	while helper.AnimationPlaying(gs) and waited < max_seconds:
+		await get_tree().create_timer(0.05).timeout
+		waited += 0.05
+	return not helper.AnimationPlaying(gs)
+
+func scenario_action_animations() -> void:
+	print("E2E scenario: issue #34 — action animations end in the Core's final state")
+	await start_scene("SetupMageBase")
+	helper.SetAnimationSpeed(1.0)
+
+	# Summon (Warrior, no pending choice): flies from the hand to the cell
+	await click_hand(1)
+	await click_cell(17)             # P1[0,2]
+	check(helper.AnimationPlaying(gs), "summon: animation playing")
+	check(await wait_animations(), "summon: animation finished")
+	check(helper.ArtAt(gs, 17) == "card_warrior", "summon: card in the destination cell")
+
+	# Move: slides to the front row
+	await click_cell(17)
+	await click_cell(12)             # P1[1,2]
+	check(helper.AnimationPlaying(gs), "move: animation playing")
+	check(await wait_animations(), "move: animation finished")
+	check(helper.IsOccupied(P1, 1, 2) and helper.ArtAt(gs, 12) == "card_warrior" and helper.ArtAt(gs, 17) == "",
+		"move: card drawn only at the destination")
+	check(helper.CardsNotAtRest(gs) == "", "summon/move: cards back at rest (%s)" % helper.CardsNotAtRest(gs))
+
+	# Attack + retaliation + destroy (lane 1 defender dies; lane 2 attacker dies by retaliation)
+	await start_scene("SetupCombatLanes")
+	await click_cell(11)
+	await click_cell(6)
+	check(helper.AnimationPlaying(gs), "attack: animation playing")
+	check(await wait_animations(), "attack + destroy: animations finished")
+	check(not helper.IsOccupied(P2, 1, 1) and helper.ArtAt(gs, 6) == "", "attack: destroyed defender removed after its animation")
+	check(power_label(11) == str(helper.CurrentPower(P1, 1, 1)), "attack: attacker Power label matches Core (%s)" % power_label(11))
+	await click_cell(13)
+	await click_cell(8)
+	await click_at(Vector2(960, 540))   # skip the attack: the destroy animation still plays after it
+	check(await wait_animations(), "skipped attack: queue drained")
+	check(not helper.IsOccupied(P1, 1, 3) and helper.ArtAt(gs, 13) == "", "retaliation: attacker removed")
+	check(power_label(8) == str(helper.CurrentPower(P2, 1, 3)), "retaliation: defender Power label matches Core (%s)" % power_label(8))
+	check(helper.CardsNotAtRest(gs) == "", "attack: cards back at rest (%s)" % helper.CardsNotAtRest(gs))
+	var mlog := match_log()
+	check(mlog.contains("ANIM   início CardAttackedEvent") and mlog.contains("ANIM   início CardDestroyedEvent")
+		and mlog.contains("ANIM   pulou CardAttackedEvent"), "attack/destroy animations and the skip are in the match log")
+
+	# Direct attack: damage to the player animates the HUD
+	await start_scene("SetupDirectAndStunned")
+	await click_cell(10)
+	await click_cell(5)
+	check(await wait_animations(), "direct attack: animations finished")
+	check(match_log().contains("ANIM   início DamageDealtToPlayerEvent"), "direct attack: player hit animated")
+	check(visible_label("HP: %d/20" % helper.LifePoints(P2)), "direct attack: HUD shows the new HP")
+
+	# Draw: after "Estou pronto" the drawn cards fly from the deck and end revealed.
+	# P2 starts its turn with a full hand (no draw); back on P1's turn, P1 (empty hand) draws 5.
+	check(await click_button("Encerrar Turno"), "end turn (P1)")
+	check(await click_button("Estou pronto"), "hot seat confirmed (P2, nothing drawn)")
+	check(not match_log().contains("ANIM   início Compra"), "no draw animation without drawn cards")
+	check(await click_button("Encerrar Turno"), "end turn (P2)")
+	check(await wait_animations(), "end turn: animations finished")
+	check(await click_button("Estou pronto"), "hot seat confirmed (P1 drew %d)" % helper.HandCount(P1))
+	check(match_log().contains("ANIM   início Compra"), "draw: animation started after the hot seat")
+	check(await wait_animations(), "draw: animation finished")
+	check(helper.HiddenHandCards(gs) == 0, "draw: every hand card revealed")
+	await get_tree().create_timer(1.2).timeout
+	check(helper.FxLeftovers(gs) == 0, "no leftover effects or numbers (%d)" % helper.FxLeftovers(gs))
+	helper.SetAnimationSpeed(0.0)
+
 func scenario_deck_count() -> void:
 	print("E2E scenario: HUD deck count")
 	await start_scene("SetupMageBase")
@@ -378,6 +449,7 @@ func _ready() -> void:
 	await scenario_surrender()
 	await scenario_card_art()
 	await scenario_animation_queue()
+	await scenario_action_animations()
 
 	if failures.is_empty():
 		print("E2E PASS playtest_fixes")

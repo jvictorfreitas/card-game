@@ -44,6 +44,9 @@ public partial class CardView : PanelContainer
     /// <summary>Name of the art file shown (e.g. "legend_mage_zombie"); empty when hidden. Read by E2E.</summary>
     public string ArtName { get; private set; } = "";
 
+    /// <summary>Power currently drawn on the badge (the value before a pending re-render; used for damage numbers).</summary>
+    public int ShownPower { get; private set; }
+
     [Signal]
     public delegate void CardClickedEventHandler(CardView card);
 
@@ -164,6 +167,7 @@ public partial class CardView : PanelContainer
         _powerBadge.Visible = true;
 
         // Power: lower than base (damage/debuff) in red, higher (buff) in green
+        ShownPower = instance.CurrentPower;
         _powerLabel.Text = instance.CurrentPower.ToString();
         _powerLabel.AddThemeColorOverride("font_color",
             instance.CurrentPower < def.BasePower ? UITheme.TextHpLow
