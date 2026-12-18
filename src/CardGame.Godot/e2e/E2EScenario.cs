@@ -248,6 +248,32 @@ public partial class E2EScenario : Node
         });
     }
 
+    /// <summary>
+    /// Board cards not back at rest after animations (offsets 4/-4, scale 1, z 0, opaque), as "Cell_i"
+    /// names; "" when every card is at rest. Issue #34.
+    /// </summary>
+    public string CardsNotAtRest(Node root)
+    {
+        var bad = new List<string>();
+        foreach (var node in root.FindChildren("Cell_*", "", true, false))
+        {
+            if (node is not BoardCell cell || cell.GetCardView() is not { } v) continue;
+            bool rest = v.OffsetLeft == 4 && v.OffsetTop == 4 && v.OffsetRight == -4 && v.OffsetBottom == -4
+                        && v.Scale == Vector2.One && v.ZIndex == 0 && Mathf.IsEqualApprox(v.Modulate.A, 1f);
+            if (!rest) bad.Add(cell.Name);
+        }
+        return string.Join(",", bad);
+    }
+
+    /// <summary>Hand cards still transparent (a draw animation that did not reveal them).</summary>
+    public int HiddenHandCards(Node root) =>
+        root.GetNode("MainVBox/HandAreaSlot").GetChildren().OfType<CardView>()
+            .Count(v => !v.IsQueuedForDeletion() && v.Modulate.A < 0.99f);
+
+    /// <summary>Leftover effect sprites, numbers or ghosts on the FX layer.</summary>
+    public int FxLeftovers(Node root) =>
+        root.FindChild("FxLayer", true, false)?.GetChildren().Count(c => !((Node)c).IsQueuedForDeletion()) ?? -1;
+
     /// <summary>Sends EndPhase for the current player straight to the Core (as the button would).</summary>
     public bool SendEndPhase() =>
         GameManager.Instance.Send(new CardGame.Core.Commands.EndPhaseCommand(State.CurrentPlayer)).IsSuccess;

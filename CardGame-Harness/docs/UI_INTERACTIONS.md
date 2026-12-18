@@ -351,3 +351,18 @@ O Battle Log não deve revelar quais cartas específicas foram compradas ou desc
 | Log da partida | Linhas `ANIM`: início, pulo e fim de cada animação |
 
 A animação nunca decide nada: só mostra o que o Game Core já resolveu.
+
+### 14A. Animações das ações (Fase 3, issue #34)
+
+| Evento | Animação | Duração |
+|---|---|---|
+| `CardSummonedEvent` | A carta sai da posição que ocupava na mão e pousa na casa | 0,35 s |
+| `CardMovedEvent` | A carta desliza da casa de origem para a de destino | 0,25 s |
+| `CardAttackedEvent` | Investida até 60% do caminho; no impacto: corte e impacto, tremor e número de Poder perdido no alvo; volta; se o atacante perdeu Poder: impacto, tremor e número nele (retaliação) | ≈0,85 s |
+| `DamageDealtToPlayerEvent` | O HUD do jogador atingido treme e mostra o dano | 0,45 s |
+| `CardDestroyedEvent` | A carta encolhe e some sobre uma nuvem de fumaça; só então sai da casa | 0,5 s |
+| Compra no início do turno | Depois de "Estou pronto", cada carta comprada sai do monte (verso) e entra na mão, uma após a outra | 0,35 s + 0,08 s por carta |
+
+- O número sobre a carta é o **Poder perdido** (Poder antes − Poder depois; 0 se a unidade saiu do tabuleiro). Combate não tem evento de dano por unidade (KI-006).
+- Efeitos, números e cartas fantasma ficam numa camada própria acima do tabuleiro e não bloqueiam cliques; a carta em movimento passa por cima das casas vizinhas.
+- Cada passo termina no estado final do Core mesmo se for pulado ou instantâneo (velocidade 0).

@@ -51,6 +51,19 @@ public partial class BoardCell : Panel
         cardView.OffsetBottom = -4;
     }
 
+    /// <summary>Puts the CardView back at rest (offsets, scale, z, opacity) after an animation (DEC-UI-012).</summary>
+    public void ResetCardLayout()
+    {
+        if (_cardView is null) return;
+        _cardView.OffsetLeft   = 4;
+        _cardView.OffsetTop    = 4;
+        _cardView.OffsetRight  = -4;
+        _cardView.OffsetBottom = -4;
+        _cardView.Scale    = Vector2.One;
+        _cardView.ZIndex   = 0;
+        _cardView.Modulate = new Color(_cardView.Modulate, 1f);
+    }
+
     /// <summary>Removes and frees the current CardView, if any.</summary>
     public void ClearCard()
     {
