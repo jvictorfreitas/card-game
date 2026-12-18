@@ -19,7 +19,7 @@ Princípios:
 - Diferenciação visual de níveis (Base / Advanced / Legendary), facções (Order / Destruction) e estados (selecionado, atordoado, sem ação).
 
 Restrições:
-- Representações provisórias para as cartas; sem arte individual para as 432 definições.
+- Arte por arquétipo e por Lendário híbrido, não por definição (DEC-UI-001 revisada em 2026-12-18): 6 ilustrações de arquétipo (Base, Avançado e Lendário especializado) + 15 de Lendários híbridos. Nível, facção e elemento aparecem na moldura, não na ilustração. Arquivos e convenção de nomes: §6.
 - Todos os Design Tokens centralizados em um recurso `Theme` do Godot (`res://themes/main_theme.tres`).
 
 ---
@@ -191,19 +191,29 @@ GameEndPanel (Panel)
 
 Cada `CardView` exibe, conforme o contexto (mão ou tabuleiro):
 
-| Informação | Sempre visível | Apenas tabuleiro |
-|---|---|---|
-| Nome | ✓ | ✓ |
-| Nível | ✓ | ✓ |
-| Poder atual | ✓ | ✓ |
-| Facção (cor de borda) | ✓ | ✓ |
-| Arquétipos | ✓ | ✓ |
-| Elementos | ✓ | ✓ |
-| Habilidade (resumo) | ✓ | ✓ |
-| Estado (Atordoado, etc.) | — | ✓ |
-| Disponibilidade de ação | — | ✓ |
+Layout com arte (issue #30, DEC-UI-001 revisada). A carta não tem texto além do Poder; nome, nível, facção, arquétipos, elementos, habilidade e estado ficam no painel de detalhes (`CardDetailsPanel`), que também mostra a ilustração.
 
-Representação visual provisória: retângulo colorido com texto. Sem arte individual por definição.
+| Elemento visual | Representa |
+|---|---|
+| Ilustração ocupando a carta | Arquétipo (ou dupla de arquétipos do híbrido) |
+| Cor da moldura | Facção: Ordem `#C4A44A`, Destruição `#8B3030` (estados de seleção trocam a cor, §7) |
+| Pontos no canto superior esquerdo | Nível: 1 Base `#A8B8C8`, 2 Avançado `#E0B060`, 3 Lendário `#D890E8` |
+| Brilho na parte de baixo | Elemento: Fogo `#E0703A`, Água `#3A8FE0`, Ar `#A8D8C8`, Terra `#8A6A3A`; dois elementos = duas metades |
+| Selo no canto inferior direito | Poder atual: dourado = base, vermelho = abaixo da base, verde = acima |
+| Camada roxa | Atordoado (apenas tabuleiro) |
+| Carta escurecida | Sem ação disponível (apenas tabuleiro) |
+| Verso da facção | Monte de compra (HUD) e tela de passagem do Hot Seat |
+
+**Arquivos** (`src/CardGame.Godot/assets/art/`, importados por `tools/import-art.ps1` a partir da pasta das imagens originais):
+
+| Pasta | Arquivos | Formato |
+|---|---|---|
+| `cards/` | `card_{arquétipo}.jpg`, `legend_{a}_{b}.jpg` (arquétipos na ordem warrior, mage, dragon, zombie, fairy, demon) | 512×768 |
+| `backs/` | `cardback_order.jpg`, `cardback_destruction.jpg` | 512×768 |
+| `fx/` | `fx_{efeito}.png` (transparente; usados nas animações, DEC-UI-012) | 512×512 |
+| `bg/` | `bg_board.jpg`, `bg_menu.jpg` | 1920×1080 |
+
+O mapeamento carta → arquivo é uma regra (`CardArt.ArtName`), não uma lista: a arte final substitui os arquivos sem mudança de código. Arquivo ausente não é erro: o híbrido usa a arte do primeiro arquétipo, e fundos ausentes mantêm a cor lisa.
 
 ---
 

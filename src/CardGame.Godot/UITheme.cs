@@ -44,6 +44,25 @@ public static class UITheme
     public static readonly Color LevelAdvanced  = new("#7A6040");
     public static readonly Color LevelLegendary = new("#7A4A7A");
 
+    // ── Level pips on the card art (brighter than the Level* text colors) ─────
+    public static readonly Color PipBase      = new("#A8B8C8");
+    public static readonly Color PipAdvanced  = new("#E0B060");
+    public static readonly Color PipLegendary = new("#D890E8");
+
+    // ── Element glow (DEC-UI-012) ─────────────────────────────────────────────
+    public static readonly Color ElementFire  = new("#E0703A");
+    public static readonly Color ElementWater = new("#3A8FE0");
+    public static readonly Color ElementAir   = new("#A8D8C8");
+    public static readonly Color ElementEarth = new("#8A6A3A");
+
+    public static Color ElementColor(CardGame.Core.Domain.Element element) => element switch
+    {
+        CardGame.Core.Domain.Element.Fire  => ElementFire,
+        CardGame.Core.Domain.Element.Water => ElementWater,
+        CardGame.Core.Domain.Element.Air   => ElementAir,
+        _                                  => ElementEarth,
+    };
+
     // ── Battle Log entries ────────────────────────────────────────────────────
     public static readonly Color LogEvent   = new("#A0A0C8");
     public static readonly Color LogDamage  = new("#E07070");

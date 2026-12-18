@@ -312,6 +312,20 @@ func scenario_surrender() -> void:
 	check(helper.GameResult() == "Player2Wins", "opponent wins after pending choice (%s)" % helper.GameResult())
 	check(visible_label("Jogador 2 Venceu!"), "end screen after pending choice")
 
+func scenario_card_art() -> void:
+	print("E2E scenario: issue #30 — card art mapping and rendering")
+	await start_scene("SetupMageBase")
+	check(helper.CatalogArtCoverage() == "cartas=432 artes=21 sem_arte=0", "every catalog card has art (%s)" % helper.CatalogArtCoverage())
+	check(helper.ArtNameFor("leg-Order-Mage+Zombie-Water") == "legend_mage_zombie", "hybrid → legend_mage_zombie")
+	check(helper.ArtNameFor("leg-Destruction-Dragon+Zombie-Water+Earth") == "legend_dragon_zombie", "two-element hybrid → legend_dragon_zombie")
+	check(helper.ArtNameFor("leg-Order-Fairy-Air") == "card_fairy", "specialized legendary → card_fairy (%s)" % helper.ArtNameFor("leg-Order-Fairy-Air"))
+	check(helper.HasCardBacks(), "both faction card backs load")
+	check(helper.ArtAt(gs, 19) == "card_warrior", "board unit P1[0,4] shows card_warrior (%s)" % helper.ArtAt(gs, 19))
+	check(power_label(19) == "2", "power badge shows the Core power (%s)" % power_label(19))
+	await click_hand(0)              # Mago Base
+	await click_cell(17)             # summon at P1[0,2]
+	check(helper.ArtAt(gs, 17) == "card_mage", "summoned Mage shows card_mage (%s)" % helper.ArtAt(gs, 17))
+
 func scenario_deck_count() -> void:
 	print("E2E scenario: HUD deck count")
 	await start_scene("SetupMageBase")
@@ -334,6 +348,7 @@ func _ready() -> void:
 	await scenario_summon_action_used()
 	await scenario_deck_count()
 	await scenario_surrender()
+	await scenario_card_art()
 
 	if failures.is_empty():
 		print("E2E PASS playtest_fixes")

@@ -19,6 +19,7 @@ public partial class CardDetailsPanel : Panel
     private Label _powerLabel     = null!;
     private Label _abilityLabel   = null!;
     private Label _statusLabel    = null!;
+    private TextureRect _art      = null!;
 
     public override void _Ready()
     {
@@ -44,6 +45,17 @@ public partial class CardDetailsPanel : Panel
         vbox.AddThemeConstantOverride("separation", 5);
         vbox.MouseFilter = MouseFilterEnum.Ignore;
         margin.AddChild(vbox);
+
+        // Illustration at the top (issue #30)
+        _art = new TextureRect
+        {
+            ExpandMode  = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            CustomMinimumSize = new Vector2(0, 170),
+            ClipContents = true,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        vbox.AddChild(_art);
 
         _nameLabel      = MakeLabel(UITheme.TextPrimary,   UITheme.FontSizeHud);
         _levelLabel     = MakeLabel(UITheme.TextSecondary, UITheme.FontSizeStat);
@@ -71,6 +83,7 @@ public partial class CardDetailsPanel : Panel
     {
         var def = card.Definition;
 
+        _art.Texture         = CardArt.ForCard(def);
         _nameLabel.Text      = def.Name;
         _levelLabel.Text     = $"Nível: {LevelName(def.Level)}";
         _factionLabel.Text   = $"Facção: {FactionName(def.Faction)}";

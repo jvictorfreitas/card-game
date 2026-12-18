@@ -64,6 +64,9 @@ public partial class GameScene : Control
         _handAreaSlot    = GetNode<HBoxContainer>("MainVBox/HandAreaSlot");
         _actionPanelSlot = GetNode<Control>("MainVBox/ActionPanelSlot");
 
+        // Board background art (issue #30); without the image the flat ColorRect stays
+        AddBackgroundArt(GetNode<Control>("Background"), "board");
+
         // Grid spacing
         _boardContainer.AddThemeConstantOverride("h_separation", UITheme.Gutter / 2);
         _boardContainer.AddThemeConstantOverride("v_separation", UITheme.Gutter / 2);
@@ -150,7 +153,7 @@ public partial class GameScene : Control
         _cardDetailsPanel.OffsetLeft   = 10;
         _cardDetailsPanel.OffsetRight  = 260;
         _cardDetailsPanel.OffsetTop    = 200;
-        _cardDetailsPanel.OffsetBottom = 580;
+        _cardDetailsPanel.OffsetBottom = 640;   // room for the illustration (issue #30)
 
         // DEC-GAM-001: surrender confirmation, on top of everything except the end screen
         _surrenderConfirm = new SurrenderConfirmPanel();
@@ -296,7 +299,7 @@ public partial class GameScene : Control
                 RebuildBoardPerspective();
                 ClearHandArea();
                 RefreshHuds();
-                _hotSeatOverlay.ShowForPlayer(e.ActivePlayer);
+                _hotSeatOverlay.ShowForPlayer(e.ActivePlayer, CardArt.FactionOf(state.GetPlayer(e.ActivePlayer)));
                 _battleLog.AddEntry(
                     $"--- Turno {e.TurnNumber}: {PlayerLabel(e.ActivePlayer)} ---",
                     UITheme.LogEvent);
@@ -547,6 +550,22 @@ public partial class GameScene : Control
     }
 
     // ── Utilities ─────────────────────────────────────────────────────────────
+
+    /// <summary>Covers a background node with bg_{name} art, slightly darkened; no-op if the image is missing.</summary>
+    public static void AddBackgroundArt(Control background, string name)
+    {
+        if (CardArt.Background(name) is not { } texture) return;
+        var art = new TextureRect
+        {
+            Texture     = texture,
+            ExpandMode  = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            Modulate    = new Color(0.8f, 0.8f, 0.8f),
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        art.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        background.AddChild(art);
+    }
 
     private static string PlayerLabel(PlayerId id) =>
         id == PlayerId.Player1 ? "Jogador 1" : "Jogador 2";
