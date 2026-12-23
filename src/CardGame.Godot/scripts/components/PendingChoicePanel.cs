@@ -74,7 +74,7 @@ public partial class PendingChoicePanel : Panel
 
     public void Present(PendingChoice choice)
     {
-        _instructionLabel.Text  = $"Selecione {choice.RequiredCount} alvo(s): {AbilityNames.Get(choice.AbilityId)}";
+        _instructionLabel.Text  = $"Selecione {choice.RequiredCount} alvo(s): {AbilityTexts.Name(choice.AbilityId)}";
         _progressLabel.Text     = $"0 / {choice.RequiredCount}";
         _confirmButton.Disabled = true;
         Show();

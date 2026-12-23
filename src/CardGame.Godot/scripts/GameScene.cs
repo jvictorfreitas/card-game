@@ -393,10 +393,10 @@ public partial class GameScene : Control
                     {
                         _abilitySource = e.SourceInstanceId;
                         cell = CellOf(e.SourceInstanceId);
-                        _battleLog.AddEntry($"{AbilityNames.Get(e.AbilityId)} ativado.", UITheme.LogAbility);
+                        _battleLog.AddEntry($"{AbilityTexts.Name(e.AbilityId)} ativado.", UITheme.LogAbility);
                     },
                     Animate = () => cell?.GetCardView() is { } view
-                        ? _animator.AbilityTriggered(view, cell.GetGlobalRect().GetCenter(), AbilityNames.Get(e.AbilityId))
+                        ? _animator.AbilityTriggered(view, cell.GetGlobalRect().GetCenter(), AbilityTexts.Name(e.AbilityId))
                         : null,
                     Finish = () => cell?.ResetCardLayout(),
                 };

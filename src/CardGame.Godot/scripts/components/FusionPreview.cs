@@ -18,6 +18,12 @@ public partial class FusionPreview : Control
     private Control _mat2CardArea   = null!;
     private Control _resultCardArea = null!;
     private Label   _resultCaption  = null!;
+
+    // Result details (issue #39): same content as the side details panel, without art/status.
+    private VBoxContainer   _detailsColumn      = null!;
+    private CardDetailsView _detailsView        = null!;
+    private Label           _detailsPlaceholder = null!;
+    private CardInstance?   _detailsDefault;   // chosen/only result; shown when no option is hovered
     private string? _hint;
     private Label   _errorLabel     = null!;
     private Label   _hintLabel      = null!;
@@ -50,7 +56,8 @@ public partial class FusionPreview : Control
         center.MouseFilter = MouseFilterEnum.Pass;
         AddChild(center);
 
-        var panelBox = new Panel();
+        // PanelContainer: grows with its content (two result options + details column, issue #39)
+        var panelBox = new PanelContainer();
         var panelStyle = new StyleBoxFlat();
         panelStyle.BgColor = UITheme.BgPanel;
         panelStyle.SetBorderWidthAll(2);
@@ -65,7 +72,6 @@ public partial class FusionPreview : Control
         margin.AddThemeConstantOverride("margin_right",  UITheme.PanelPadding + 4);
         margin.AddThemeConstantOverride("margin_top",    UITheme.PanelPadding);
         margin.AddThemeConstantOverride("margin_bottom", UITheme.PanelPadding);
-        margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         panelBox.AddChild(margin);
 
         var vbox = new VBoxContainer();
@@ -89,6 +95,7 @@ public partial class FusionPreview : Control
         (_mat2CardArea,   var _)          = AddCardSlot(hbox, "Material 2");
         AddSeparatorLabel(hbox, "→");
         (_resultCardArea, var resultSlot) = AddCardSlot(hbox, "Resultado");
+        BuildDetailsColumn(hbox);
 
         _ = mat1Slot; // suppress unused warning
         _resultCaption = resultSlot.GetChild<Label>(0);
@@ -153,6 +160,14 @@ public partial class FusionPreview : Control
         _resultCardArea.CustomMinimumSize = new Vector2(
             validation.RequiresResultChoice ? UITheme.CardWidthBoard * 2 + ResultOptionGap : UITheme.CardWidthBoard,
             UITheme.CardHeightBoard);
+
+        // Details of the result (issue #39): the only result, or the chosen option of a mixed
+        // Base+Base fusion; hovering an option shows it temporarily. Hidden for invalid fusions.
+        _detailsDefault = validation.IsValid && validation.ResultDefinition != null
+            ? CardInstance.Create(validation.ResultDefinition, cmd.Player)
+            : null;
+        _detailsColumn.Visible = validation.IsValid || validation.RequiresResultChoice;
+        ShowDetails(_detailsDefault);
 
         if (validation.RequiresResultChoice)
         {
@@ -253,6 +268,9 @@ public partial class FusionPreview : Control
                 TooltipText       = $"Criar {option.Name}",
             };
             button.Pressed += () => ChooseResult(cmd with { ResultArchetype = archetype });
+            var optionCard = CardInstance.Create(option, cmd.Player);
+            button.MouseEntered += () => ShowDetails(optionCard);
+            button.MouseExited  += () => ShowDetails(_detailsDefault);
             row.AddChild(button);
 
             var view = _cardViewScene.Instantiate<CardView>();
@@ -266,6 +284,41 @@ public partial class FusionPreview : Control
             if (cmd.ResultArchetype != null && !chosen)
                 view.Modulate = new Color(1, 1, 1, 0.45f);
         }
+    }
+
+    private void BuildDetailsColumn(HBoxContainer parent)
+    {
+        parent.AddChild(new VSeparator());
+
+        _detailsColumn = new VBoxContainer { Name = "ResultDetails", CustomMinimumSize = new Vector2(280, 0) };
+        _detailsColumn.AddThemeConstantOverride("separation", 6);
+        parent.AddChild(_detailsColumn);
+
+        var caption = new Label { Text = "Detalhes do resultado" };
+        caption.AddThemeFontSizeOverride("font_size", UITheme.FontSizeStat);
+        caption.AddThemeColorOverride("font_color", UITheme.TextSecondary);
+        _detailsColumn.AddChild(caption);
+
+        _detailsPlaceholder = new Label
+        {
+            Text         = "Passe o mouse sobre uma opção para ver os detalhes.",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
+        _detailsPlaceholder.AddThemeFontSizeOverride("font_size", UITheme.FontSizeStat);
+        _detailsPlaceholder.AddThemeColorOverride("font_color", UITheme.TextMuted);
+        _detailsColumn.AddChild(_detailsPlaceholder);
+
+        _detailsView = new CardDetailsView(showArt: false, showStatus: false);
+        _detailsColumn.AddChild(_detailsView);
+    }
+
+    /// <summary>Shows a result card in the details column, or the placeholder when null.</summary>
+    private void ShowDetails(CardInstance? card)
+    {
+        _detailsPlaceholder.Visible = card is null;
+        _detailsView.Visible        = card is not null;
+        if (card is not null)
+            _detailsView.Present(card);
     }
 
     private void ChooseResult(FuseCommand chosen)
