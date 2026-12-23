@@ -8,3 +8,8 @@
 - [x] 06 card-catalog
 - [ ] 07 godot-ui
 - [ ] 08 playtest
+- [ ] 09 fusion-atlas (prompts/09-fusion-atlas.md)
+  - [x] 09A fusion-recipe-enumeration (issue #45)
+  - [ ] 09B fusion-graph-model-and-layout (issue #46)
+  - [ ] 09C godot-fusion-atlas-ui (issue #47)
+  - [ ] 09D validation-and-playtest (issue #48)

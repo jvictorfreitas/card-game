@@ -450,6 +450,20 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 - Critérios de aceitação: nomes iguais a ABILITIES.md em todas as telas; confirmação do Game Designer.
 - Resolução: —
 
+### KI-021 — Carta criada por fusão tem nome diferente do catálogo
+- Classificação: bug
+- Severidade: cosmético (texto exibido ao jogador)
+- Status: Aberto — registrado na Etapa 09A em 2026-12-23; correção fora do escopo da etapa (decisão D4)
+- Versão afetada: v0.1.0-alpha (`FusionResolver`, desde a etapa 03)
+- Detectado em: planejamento da Etapa 09 (Fusion Atlas) em 2026-12-23, ao comparar o resultado do resolver com o catálogo
+- Descrição: `FusionResolver` monta a definição resultante em vez de usar a do catálogo. Id, nível, facção, arquétipos, elementos, Poder e habilidade coincidem com o catálogo (teste `ResolverResult_MatchesCatalogDefinition_InEveryRuleAttribute`), mas o nome não: "Warrior Fire Advanced" e "Warrior+Mage Fire Legendary" contra "Warrior Fire" e "Warrior Mage Fire" no `cards.json`. Uma Avançada comprada do deck e a mesma Avançada criada por fusão aparecem com nomes diferentes no painel de detalhes.
+- Passos de reprodução: fundir duas Bases e comparar o nome da Avançada resultante no painel com o de uma Avançada da mão.
+- Evidência: `src/CardGame.Core/Services/FusionResolver.cs` (`ResolveAdvanced`, `ResolveLegendary*`) × `src/CardGame.Core/data/cards.json`.
+- Referência de regra: CARD_CATALOG / DEC-CAT-001 (catálogo como fonte única de definições). O Fusion Atlas usa sempre a definição do catálogo.
+- Histórico de correções: —
+- Critérios de aceitação: carta resultante de fusão com o mesmo nome do catálogo; teste de regressão.
+- Resolução: —
+
 ---
 
 ## Histórico resolvido
