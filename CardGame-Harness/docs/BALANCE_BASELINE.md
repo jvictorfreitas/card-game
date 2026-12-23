@@ -87,7 +87,7 @@ Habilidades híbridas (Lendários): valores fixos, sem escala de nível. Ver ABI
 | Avançadas | 48 | CARD_CATALOG.md |
 | Especializadas | 96 | CARD_CATALOG.md |
 | Híbridas | 240 | CARD_CATALOG.md |
-| Receitas totais | 1368 por definição | CARD_CATALOG.md |
+| Receitas totais | 1608 por definição | CARD_CATALOG.md |
 | Arquétipos | 6 (Guerreiro, Mago, Dragão, Zumbi, Fada, Demônio) | CARD_CATALOG.md |
 | Elementos | 4 (Fogo, Água, Terra, Ar) | CARD_CATALOG.md |
 | Facções | 2 (Ordem, Destruição) | CARD_CATALOG.md |
@@ -98,4 +98,4 @@ Habilidades híbridas (Lendários): valores fixos, sem escala de nível. Ver ABI
 
 | Data | Parâmetro | Anterior | Novo | Decisão aprovada |
 |---|---|---|---|---|
-| (nenhuma) | — | — | — | — |
+| 2026-12-23 | Fusão Base+Base | mesmo arquétipo e elemento (1368 receitas) | mesmo elemento, arquétipos podem diferir com escolha do resultado (1608 receitas) | DEC-FUS-006 — Poder e ritmo serão reavaliados depois, por decisão do Game Designer |

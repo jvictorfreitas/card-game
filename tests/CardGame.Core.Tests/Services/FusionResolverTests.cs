@@ -69,13 +69,27 @@ public class FusionResolverTests
     }
 
     [Fact]
-    public void BaseBase_DifferentArchetype_IsInvalid()
+    public void BaseBase_DifferentArchetype_WithoutResultChoice_IsInvalid()
+    {
+        // DEC-FUS-006: the combination is allowed, but the player must pick the result.
+        var state = MakeActiveState();
+        var (i1, i2) = AddToHand(state, PlayerId.Player1,
+            Def(CardLevel.Base, "b1", Archetype.Warrior, Element.Fire),
+            Def(CardLevel.Base, "b2", Archetype.Mage,    Element.Fire));
+        var v = _sut.Validate(state, HH(PlayerId.Player1, i1, i2, BackRow(PlayerId.Player1)));
+        Assert.False(v.IsValid);
+        Assert.True(v.RequiresResultChoice);
+    }
+
+    [Fact]
+    public void BaseBase_DifferentArchetype_WithResultChoice_IsValid()
     {
         var state = MakeActiveState();
         var (i1, i2) = AddToHand(state, PlayerId.Player1,
             Def(CardLevel.Base, "b1", Archetype.Warrior, Element.Fire),
             Def(CardLevel.Base, "b2", Archetype.Mage,    Element.Fire));
-        Assert.False(_sut.Validate(state, HH(PlayerId.Player1, i1, i2, BackRow(PlayerId.Player1))).IsValid);
+        var cmd = HH(PlayerId.Player1, i1, i2, BackRow(PlayerId.Player1)) with { ResultArchetype = Archetype.Mage };
+        Assert.True(_sut.Validate(state, cmd).IsValid);
     }
 
     [Fact]
@@ -382,6 +396,194 @@ public class FusionResolverTests
         Assert.NotNull(v.ResultDefinition!.AbilityId);
     }
 
+    // ─── Base+Base with different archetypes (DEC-FUS-006) ───────────────────
+
+    [Theory]
+    [InlineData(Archetype.Warrior)]
+    [InlineData(Archetype.Mage)]
+    public void MixedBaseBase_ChosenArchetype_DefinesAdvancedResult(Archetype choice)
+    {
+        var state = MakeActiveState();
+        var (i1, i2) = AddToHand(state, PlayerId.Player1,
+            Def(CardLevel.Base, "b1", Archetype.Warrior, Element.Fire),
+            Def(CardLevel.Base, "b2", Archetype.Mage,    Element.Fire));
+        var cmd = HH(PlayerId.Player1, i1, i2, BackRow(PlayerId.Player1)) with { ResultArchetype = choice };
+
+        var v = _sut.Validate(state, cmd);
+
+        Assert.True(v.IsValid);
+        Assert.Equal(CardLevel.Advanced, v.ResultDefinition!.Level);
+        Assert.Equal(4, v.ResultDefinition.BasePower);
+        Assert.Equal(new[] { choice }, v.ResultDefinition.Archetypes);
+        Assert.Equal(new[] { Element.Fire }, v.ResultDefinition.Elements);
+        Assert.Equal($"adv-Order-{choice}-Fire", v.ResultDefinition.Id);
+    }
+
+    [Fact]
+    public void MixedBaseBase_ResultOptions_AreBothArchetypes_InCanonicalOrder()
+    {
+        var def1 = Def(CardLevel.Base, "b1", Archetype.Mage,    Element.Water);
+        var def2 = Def(CardLevel.Base, "b2", Archetype.Warrior, Element.Water);
+        var target = BackRow(PlayerId.Player1);
+
+        var s1 = MakeActiveState();
+        var (a, b) = AddToHand(s1, PlayerId.Player1, def1, def2);
+        var r1 = _sut.Validate(s1, HH(PlayerId.Player1, a, b, target));
+
+        var s2 = MakeActiveState();
+        var (c, d) = AddToHand(s2, PlayerId.Player1, def1, def2);
+        var r2 = _sut.Validate(s2, HH(PlayerId.Player1, d, c, target)); // reversed
+
+        var expected = new[] { "adv-Order-Warrior-Water", "adv-Order-Mage-Water" };
+        Assert.Equal(expected, r1.ResultOptions.Select(o => o.Id));
+        Assert.Equal(expected, r2.ResultOptions.Select(o => o.Id));
+    }
+
+    [Fact]
+    public void MixedBaseBase_OrderDoesNotChangeChosenResult()
+    {
+        var def1 = Def(CardLevel.Base, "b1", Archetype.Dragon, Element.Air);
+        var def2 = Def(CardLevel.Base, "b2", Archetype.Fairy,  Element.Air);
+        var target = BackRow(PlayerId.Player1);
+
+        var s1 = MakeActiveState();
+        var (a, b) = AddToHand(s1, PlayerId.Player1, def1, def2);
+        var r1 = _sut.Validate(s1, HH(PlayerId.Player1, a, b, target) with { ResultArchetype = Archetype.Fairy });
+
+        var s2 = MakeActiveState();
+        var (c, d) = AddToHand(s2, PlayerId.Player1, def1, def2);
+        var r2 = _sut.Validate(s2, HH(PlayerId.Player1, d, c, target) with { ResultArchetype = Archetype.Fairy });
+
+        Assert.Equal(r1.ResultDefinition!.Id, r2.ResultDefinition!.Id);
+    }
+
+    [Fact]
+    public void MixedBaseBase_ChoiceOfThirdArchetype_IsInvalid()
+    {
+        var state = MakeActiveState();
+        var (i1, i2) = AddToHand(state, PlayerId.Player1,
+            Def(CardLevel.Base, "b1", Archetype.Warrior, Element.Fire),
+            Def(CardLevel.Base, "b2", Archetype.Mage,    Element.Fire));
+        var cmd = HH(PlayerId.Player1, i1, i2, BackRow(PlayerId.Player1)) with { ResultArchetype = Archetype.Dragon };
+
+        var v = _sut.Validate(state, cmd);
+
+        Assert.False(v.IsValid);
+        Assert.Equal(2, v.ResultOptions.Count); // options still offered to the preview
+    }
+
+    [Fact]
+    public void MixedBaseBase_DifferentElement_IsInvalid_WithoutOptions()
+    {
+        var state = MakeActiveState();
+        var (i1, i2) = AddToHand(state, PlayerId.Player1,
+            Def(CardLevel.Base, "b1", Archetype.Warrior, Element.Fire),
+            Def(CardLevel.Base, "b2", Archetype.Mage,    Element.Air)); // adjacent is not enough for B+B
+        var cmd = HH(PlayerId.Player1, i1, i2, BackRow(PlayerId.Player1)) with { ResultArchetype = Archetype.Warrior };
+
+        var v = _sut.Validate(state, cmd);
+
+        Assert.False(v.IsValid);
+        Assert.Empty(v.ResultOptions);
+    }
+
+    [Fact]
+    public void MixedBaseBase_DifferentFactions_IsInvalid()
+    {
+        var state = MakeActiveState();
+        var (i1, i2) = AddToHand(state, PlayerId.Player1,
+            Def(CardLevel.Base, "b1", Archetype.Warrior, Element.Fire, Faction.Order),
+            Def(CardLevel.Base, "b2", Archetype.Mage,    Element.Fire, Faction.Destruction));
+        var cmd = HH(PlayerId.Player1, i1, i2, BackRow(PlayerId.Player1)) with { ResultArchetype = Archetype.Warrior };
+        Assert.False(_sut.Validate(state, cmd).IsValid);
+    }
+
+    [Fact]
+    public void SameArchetypeBaseBase_HasSingleOption_ChoiceOptional()
+    {
+        var state = MakeActiveState();
+        var (i1, i2) = AddToHand(state, PlayerId.Player1,
+            Def(CardLevel.Base, "b1", Archetype.Zombie, Element.Earth),
+            Def(CardLevel.Base, "b2", Archetype.Zombie, Element.Earth));
+        var target = BackRow(PlayerId.Player1);
+
+        var noChoice   = _sut.Validate(state, HH(PlayerId.Player1, i1, i2, target));
+        var sameChoice = _sut.Validate(state, HH(PlayerId.Player1, i1, i2, target) with { ResultArchetype = Archetype.Zombie });
+        var badChoice  = _sut.Validate(state, HH(PlayerId.Player1, i1, i2, target) with { ResultArchetype = Archetype.Demon });
+
+        Assert.True(noChoice.IsValid);
+        Assert.False(noChoice.RequiresResultChoice);
+        Assert.True(sameChoice.IsValid);
+        Assert.False(badChoice.IsValid);
+    }
+
+    [Fact]
+    public void AdvancedBase_WithResultChoice_IsInvalid()
+    {
+        // The choice exists only for Base+Base; legendary identity rules are unchanged.
+        var state = MakeActiveState();
+        var (adv, bas) = AddToHand(state, PlayerId.Player1,
+            Def(CardLevel.Advanced, "a1", Archetype.Warrior, Element.Fire),
+            Def(CardLevel.Base,     "b1", Archetype.Mage,    Element.Fire));
+        var cmd = HH(PlayerId.Player1, adv, bas, BackRow(PlayerId.Player1)) with { ResultArchetype = Archetype.Warrior };
+        Assert.False(_sut.Validate(state, cmd).IsValid);
+    }
+
+    [Fact]
+    public void MixedBaseBase_MissingChoice_Execute_DoesNotModifyState()
+    {
+        var state = MakeActiveState();
+        var (i1, i2) = AddToHand(state, PlayerId.Player1,
+            Def(CardLevel.Base, "b1", Archetype.Warrior, Element.Fire),
+            Def(CardLevel.Base, "b2", Archetype.Mage,    Element.Fire));
+        var target = BackRow(PlayerId.Player1);
+
+        var result = _engine.Execute(state, HH(PlayerId.Player1, i1, i2, target));
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(2, state.Player1.Hand.Count);
+        Assert.Empty(state.Player1.FusionZone);
+        Assert.True(state.Player1.SummonOrFuseActionAvailable);
+        Assert.True(state.Board.IsEmpty(target));
+    }
+
+    [Fact]
+    public void MixedBaseBase_Execute_PlacesChosenAdvanced_AndConsumesMaterials()
+    {
+        var state = MakeActiveState();
+        var (i1, i2) = AddToHand(state, PlayerId.Player1,
+            Def(CardLevel.Base, "b1", Archetype.Warrior, Element.Fire),
+            Def(CardLevel.Base, "b2", Archetype.Mage,    Element.Fire));
+        var target = BackRow(PlayerId.Player1, col: 2);
+        var cmd = HH(PlayerId.Player1, i1, i2, target) with { ResultArchetype = Archetype.Warrior };
+
+        var result = _engine.Execute(state, cmd);
+
+        Assert.True(result.IsSuccess);
+        var unit = state.Board.GetAt(target);
+        Assert.NotNull(unit);
+        Assert.Equal("adv-Order-Warrior-Fire", unit!.Definition.Id);
+        Assert.Empty(state.Player1.Hand);
+        Assert.Equal(2, state.Player1.FusionZone.Count);
+        Assert.False(state.Player1.SummonOrFuseActionAvailable);
+    }
+
+    [Fact]
+    public void MixedBaseBase_BoardAndHand_WithChoice_IsValid()
+    {
+        var state = MakeActiveState();
+        var onBoard = CardInstance.Create(Def(CardLevel.Base, "b1", Archetype.Demon, Element.Earth), PlayerId.Player1);
+        var inHand  = CardInstance.Create(Def(CardLevel.Base, "b2", Archetype.Zombie, Element.Earth), PlayerId.Player1);
+        var pos = Place(state, onBoard, row: 1, col: 3);
+        state.Player1.Hand.Add(inHand);
+
+        var cmd = BH(PlayerId.Player1, onBoard, pos, inHand, pos) with { ResultArchetype = Archetype.Zombie };
+        var v = _sut.Validate(state, cmd);
+
+        Assert.True(v.IsValid);
+        Assert.Equal("adv-Order-Zombie-Earth", v.ResultDefinition!.Id);
+    }
+
     // ─── Positioning ──────────────────────────────────────────────────────────
 
     [Fact]
@@ -527,7 +729,7 @@ public class FusionResolverTests
         var state = MakeActiveState();
         var (i1, i2) = AddToHand(state, PlayerId.Player1,
             Def(CardLevel.Base, "b1", Archetype.Warrior, Element.Fire),
-            Def(CardLevel.Base, "b2", Archetype.Mage,    Element.Fire)); // different arch → invalid B+B
+            Def(CardLevel.Base, "b2", Archetype.Warrior, Element.Water)); // different element → invalid B+B
         var handBefore = state.Player1.Hand.Count;
 
         _sut.Validate(state, HH(PlayerId.Player1, i1, i2, BackRow(PlayerId.Player1)));

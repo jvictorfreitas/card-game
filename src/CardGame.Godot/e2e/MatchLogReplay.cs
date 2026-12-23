@@ -93,7 +93,8 @@ public static class MatchLogReplay
                                   Arg(args, "alvos").Trim('[', ']').Split(',', StringSplitOptions.RemoveEmptyEntries)
                                       .Select(id => BoardId(snap, id)).ToList()),
             "Fuse"         => new FuseCommand(player, Material(snap, Arg(args, "m1")), Material(snap, Arg(args, "m2")),
-                                  ParsePos(Arg(args, "destino"))),
+                                  ParsePos(Arg(args, "destino")),
+                                  OptArg(args, "resultado") is { } ra ? Enum.Parse<Archetype>(ra) : null),
             _ => throw new InvalidOperationException($"comando desconhecido '{type}'")
         };
     }
@@ -132,6 +133,13 @@ public static class MatchLogReplay
         var m = Regex.Match(args, $@"(?:^|\s){name}=(\[[^\]]*\]|\S+)");
         if (!m.Success) throw new InvalidOperationException($"argumento '{name}' ausente");
         return m.Groups[1].Value;
+    }
+
+    /// <summary>Optional argument (absent in logs written before it existed).</summary>
+    private static string? OptArg(string args, string name)
+    {
+        var m = Regex.Match(args, $@"(?:^|\s){name}=(\S+)");
+        return m.Success ? m.Groups[1].Value : null;
     }
 
     private static BoardPosition ParsePos(string text) => ParsePos(Pos.Match(text));

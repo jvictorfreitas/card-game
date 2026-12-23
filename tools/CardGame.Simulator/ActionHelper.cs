@@ -107,8 +107,7 @@ public static class ActionHelper
                 var target = new BoardPosition(player, 0, col);
                 if (!state.Board.IsEmpty(target)) continue;
                 var cmd = new FuseCommand(player, m1, m2, target);
-                if (_fusion.Validate(state, cmd).IsValid)
-                    fusions.Add(cmd);
+                AddValidFusions(fusions, state, cmd);
             }
         }
 
@@ -120,16 +119,14 @@ public static class ActionHelper
                 new FusionMaterial(bCard.InstanceId, bPos),
                 new FusionMaterial(hCard.InstanceId, null),
                 bPos);
-            if (_fusion.Validate(state, cmd).IsValid)
-                fusions.Add(cmd);
+            AddValidFusions(fusions, state, cmd);
 
             // Also try reversed material order (hand is mat1, board is mat2)
             var cmd2 = new FuseCommand(player,
                 new FusionMaterial(hCard.InstanceId, null),
                 new FusionMaterial(bCard.InstanceId, bPos),
                 bPos);
-            if (_fusion.Validate(state, cmd2).IsValid)
-                fusions.Add(cmd2);
+            AddValidFusions(fusions, state, cmd2);
         }
 
         // Board + Board → one of the two positions
@@ -143,12 +140,33 @@ public static class ActionHelper
             foreach (var target in new[] { pos1, pos2 })
             {
                 var cmd = new FuseCommand(player, m1, m2, target);
-                if (_fusion.Validate(state, cmd).IsValid)
-                    fusions.Add(cmd);
+                AddValidFusions(fusions, state, cmd);
             }
         }
 
         return fusions;
+    }
+
+    /// <summary>
+    /// Adds the command if valid. When the materials allow two results (DEC-FUS-006), adds one
+    /// command per result archetype so policies can choose among them.
+    /// </summary>
+    private static void AddValidFusions(List<FuseCommand> fusions, GameState state, FuseCommand cmd)
+    {
+        var validation = _fusion.Validate(state, cmd);
+        if (validation.IsValid)
+        {
+            fusions.Add(cmd);
+            return;
+        }
+        if (!validation.RequiresResultChoice) return;
+
+        foreach (var option in validation.ResultOptions)
+        {
+            var chosen = cmd with { ResultArchetype = option.Archetypes[0] };
+            if (_fusion.Validate(state, chosen).IsValid)
+                fusions.Add(chosen);
+        }
     }
 
     // ── Pending choice ─────────────────────────────────────────────────────────

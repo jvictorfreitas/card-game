@@ -84,6 +84,11 @@ Pré-condição: fase Action, SummonOrFuseActionAvailable == true
         - Botão "Confirmar Fusão" desabilitado
     → Se compatível:
         - FusionPreview exibe Material 1, Material 2, carta resultante completa
+    → Se Base+Base com arquétipos diferentes (DEC-FUS-006):
+        - FusionPreview exibe as duas Avançadas possíveis lado a lado ("Resultado — escolha um")
+        - "Confirmar Fusão" fica desabilitado até o jogador clicar em uma delas
+        - A escolha é revalidada no Game Core; a não escolhida fica esmaecida
+        - A escolha segue para a seleção do destino (4C) e para o FuseCommand (ResultArchetype)
         - Células de destino válidas destacadas
 
 4C. Seleção do destino (quando necessário)

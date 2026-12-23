@@ -36,11 +36,16 @@ public sealed class FusionResolver
         if (mat1.Definition.Faction != mat2.Definition.Faction)
             return Fail("Both fusion materials must belong to the same faction.");
 
-        if (!ValidateCombination(mat1.Definition, mat2.Definition, out var combError, out var resultDef))
+        var options = ResolveResultOptions(mat1.Definition, mat2.Definition, out var combError);
+        if (options.Count == 0)
             return Fail(combError!);
 
+        if (!TryChooseResult(cmd.ResultArchetype, mat1.Definition, mat2.Definition, options,
+                out var resultDef, out var choiceError))
+            return Fail(choiceError!) with { ResultOptions = options };
+
         if (!ValidateTargetPosition(cmd, state, out var posError))
-            return Fail(posError!);
+            return Fail(posError!) with { ResultOptions = options };
 
         return new FusionValidation
         {
@@ -48,6 +53,7 @@ public sealed class FusionResolver
             Material1 = mat1,
             Material2 = mat2,
             ResultDefinition = resultDef,
+            ResultOptions = options,
             ResultPosition = cmd.Target,
             AnyMaterialFromBoard = cmd.Material1.BoardPosition.HasValue || cmd.Material2.BoardPosition.HasValue
         };
@@ -68,61 +74,92 @@ public sealed class FusionResolver
         return card?.InstanceId == material.InstanceId ? card : null;
     }
 
-    private static bool ValidateCombination(
+    /// <summary>
+    /// Every result the two definitions can produce, in canonical order (independent of material
+    /// order). Empty, with <paramref name="error"/> set, when they cannot be fused.
+    /// </summary>
+    private static IReadOnlyList<CardDefinition> ResolveResultOptions(
         CardDefinition def1,
         CardDefinition def2,
-        out string? error,
-        out CardDefinition? resultDef)
+        out string? error)
     {
-        resultDef = null;
+        error = null;
 
         if (def1.Level == CardLevel.Base && def2.Level == CardLevel.Base)
         {
-            if (def1.Archetypes[0] != def2.Archetypes[0])
-            {
-                error = "Base+Base fusion requires matching archetypes.";
-                return false;
-            }
             if (def1.Elements[0] != def2.Elements[0])
             {
                 error = "Base+Base fusion requires matching elements.";
-                return false;
+                return [];
             }
-            resultDef = ResolveAdvanced(def1);
-            error = null;
-            return true;
+            // DEC-FUS-006: archetypes may differ; the result takes the archetype of either material.
+            return new[] { def1.Archetypes[0], def2.Archetypes[0] }
+                .Distinct()
+                .OrderBy(a => (int)a)
+                .Select(arch => ResolveAdvanced(def1.Faction, arch, def1.Elements[0]))
+                .ToArray();
         }
 
         // Legendary-producing combinations require elemental compatibility
         if (!AreElementsCompatible(def1.Elements[0], def2.Elements[0]))
         {
             error = $"Elements {def1.Elements[0]} and {def2.Elements[0]} are incompatible for fusion.";
-            return false;
+            return [];
         }
 
         if (def1.Level == CardLevel.Advanced && def2.Level == CardLevel.Base)
-        {
-            resultDef = ResolveLegendaryAdvancedBase(def1);
-            error = null;
-            return true;
-        }
+            return [ResolveLegendaryAdvancedBase(def1)];
 
         if (def1.Level == CardLevel.Base && def2.Level == CardLevel.Advanced)
-        {
-            resultDef = ResolveLegendaryAdvancedBase(def2);
-            error = null;
-            return true;
-        }
+            return [ResolveLegendaryAdvancedBase(def2)];
 
         if (def1.Level == CardLevel.Advanced && def2.Level == CardLevel.Advanced)
+            return [ResolveLegendaryAdvancedAdvanced(def1, def2)];
+
+        error = "Invalid level combination for fusion.";
+        return [];
+    }
+
+    /// <summary>
+    /// Applies the player's result choice (DEC-FUS-006). Mandatory when there are two options;
+    /// otherwise optional, and only a Base+Base fusion may name the (single) result archetype.
+    /// </summary>
+    private static bool TryChooseResult(
+        Archetype? choice,
+        CardDefinition def1,
+        CardDefinition def2,
+        IReadOnlyList<CardDefinition> options,
+        out CardDefinition? resultDef,
+        out string? error)
+    {
+        resultDef = null;
+        error     = null;
+
+        if (choice is null)
         {
-            resultDef = ResolveLegendaryAdvancedAdvanced(def1, def2);
-            error = null;
+            if (options.Count > 1)
+            {
+                error = "Choose the result archetype: these materials can produce more than one Advanced card.";
+                return false;
+            }
+            resultDef = options[0];
             return true;
         }
 
-        error = "Invalid level combination for fusion.";
-        return false;
+        var isBaseBase = def1.Level == CardLevel.Base && def2.Level == CardLevel.Base;
+        if (!isBaseBase)
+        {
+            error = "A result archetype can only be chosen in a Base+Base fusion.";
+            return false;
+        }
+
+        resultDef = options.FirstOrDefault(o => o.Archetypes[0] == choice.Value);
+        if (resultDef is null)
+        {
+            error = "The chosen result archetype must be the archetype of one of the materials.";
+            return false;
+        }
+        return true;
     }
 
     private static bool ValidateTargetPosition(FuseCommand cmd, GameState state, out string? error)
@@ -197,11 +234,8 @@ public sealed class FusionResolver
         };
     }
 
-    private static CardDefinition ResolveAdvanced(CardDefinition baseCard)
+    private static CardDefinition ResolveAdvanced(Faction faction, Archetype arch, Element elem)
     {
-        var arch    = baseCard.Archetypes[0];
-        var elem    = baseCard.Elements[0];
-        var faction = baseCard.Faction;
         return new CardDefinition
         {
             Id         = $"adv-{faction}-{arch}-{elem}",
