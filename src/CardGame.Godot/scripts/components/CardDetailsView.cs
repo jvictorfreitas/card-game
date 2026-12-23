@@ -79,10 +79,10 @@ public partial class CardDetailsView : VBoxContainer
 
         _art.Texture         = _showArt ? CardArt.ForCard(def) : null;
         _nameLabel.Text      = def.Name;
-        _levelLabel.Text     = $"Nível: {LevelName(def.Level)}";
-        _factionLabel.Text   = $"Facção: {FactionName(def.Faction)}";
-        _archetypeLabel.Text = $"Arquétipo: {string.Join("/", def.Archetypes.Select(ArchetypeName))}";
-        _elementLabel.Text   = $"Elemento: {string.Join("/", def.Elements.Select(ElementName))}";
+        _levelLabel.Text     = $"Nível: {CardTexts.LevelName(def.Level)}";
+        _factionLabel.Text   = $"Facção: {CardTexts.FactionName(def.Faction)}";
+        _archetypeLabel.Text = $"Arquétipo: {string.Join("/", def.Archetypes.Select(CardTexts.ArchetypeName))}";
+        _elementLabel.Text   = $"Elemento: {string.Join("/", def.Elements.Select(CardTexts.ElementName))}";
         _powerLabel.Text     = $"Poder: {card.CurrentPower}  (base {def.BasePower})";
         _abilityLabel.Text   = def.AbilityId != null ? $"Habilidade: {AbilityTexts.Name(def.AbilityId)}" : "";
         _effectLabel.Text    = AbilityTexts.Effect(card);
@@ -109,39 +109,4 @@ public partial class CardDetailsView : VBoxContainer
         AddChild(lbl);
         return lbl;
     }
-
-    private static string LevelName(CardLevel level) => level switch
-    {
-        CardLevel.Base      => "Base",
-        CardLevel.Advanced  => "Avançada",
-        CardLevel.Legendary => "Lendária",
-        _                   => level.ToString(),
-    };
-
-    private static string FactionName(Faction faction) => faction switch
-    {
-        Faction.Order       => "Ordem",
-        Faction.Destruction => "Destruição",
-        _                   => faction.ToString(),
-    };
-
-    private static string ArchetypeName(Archetype a) => a switch
-    {
-        Archetype.Warrior => "Guerreiro",
-        Archetype.Mage    => "Mago",
-        Archetype.Dragon  => "Dragão",
-        Archetype.Zombie  => "Zumbi",
-        Archetype.Fairy   => "Fada",
-        Archetype.Demon   => "Demônio",
-        _                 => a.ToString(),
-    };
-
-    private static string ElementName(Element e) => e switch
-    {
-        Element.Water => "Água",
-        Element.Earth => "Terra",
-        Element.Fire  => "Fogo",
-        Element.Air   => "Ar",
-        _             => e.ToString(),
-    };
 }

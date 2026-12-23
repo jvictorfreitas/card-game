@@ -109,6 +109,7 @@ MainMenu (CanvasLayer)
        └─ VBoxContainer
             ├─ Label (título do jogo)
             ├─ Button "Iniciar Partida"
+            ├─ Button "Receitas de fusão"   (Fusion Atlas, §4.6)
             └─ Button "Sair"
 ```
 
@@ -171,6 +172,34 @@ GameEndPanel (Panel)
   ├─ Button "Nova Partida"
   └─ Button "Menu Principal"
 ```
+
+### 4.6 Receitas de fusão — Fusion Atlas (Etapa 09C, DEC-ATL-001 a 005)
+
+Tela read-only, em `scenes/FusionAtlas.tscn` (script `scripts/FusionAtlasScreen.cs`). Os dados vêm do cache `CardGame.Core.Atlas.FusionAtlas`; a tela não lê nem altera partida (`GameManager` não é usado).
+
+```
+FusionAtlas (Control, FusionAtlasScreen)
+  ├─ Background (ColorRect BgDeep + arte bg_menu)
+  ├─ Root (VBoxContainer)
+  │    ├─ TopBar: "← Voltar ao menu" · título · [Ordem][Destruição] · Search (LineEdit)
+  │    │          · "−" · "+" · "Restaurar vista" · "Centralizar" · "Limpar seleção"
+  │    └─ Body (HBoxContainer)
+  │         ├─ FilterPanel (250 px): Arquétipo, Elemento, Nível, Tipo de fusão (CheckBox),
+  │         │                        Lendárias (Todas / Só especializadas / Só híbridas), "Limpar filtros"
+  │         ├─ Canvas (AtlasCanvas, expande): mapa desenhado em _Draw
+  │         └─ SidePanel (420 px): carta ou receita selecionada, listas de receitas com links
+  └─ SearchPopup (lista de até 12 resultados sob a busca)
+```
+
+- **Mapa:** layout radial do Core (09B), Guerreiro no topo; nomes dos setores fora do anel Base; anéis e divisões de setor como guias discretas.
+- **Zoom semântico** (limites em `AtlasZoomSettings`, exportados em `FusionAtlasScreen`: mín. 0,08, máx. 2,5, intermediário a partir de 0,40, próximo a partir de 0,90):
+  - *Distante:* pontos por nível (cinza Base, dourado Avançada, lilás Lendária; anel extra = híbrida), ligações carta → carta (DEC-ATL-004), nomes dos setores.
+  - *Intermediário:* miniatura da arte (52×78 unidades, proporção 2:3), borda na cor do nível (dupla para híbrida), marcadores de elemento nas cores de DEC-UI-012, losangos de receita (cor por tipo: Base+Base dourado, Avançada+Base verde-água, Avançada+Avançada lilás; vazado = receita com escolha) e arestas.
+  - *Próximo:* também nome, arquétipos · elementos (PT-BR) e Poder no canto; "×2" junto à receita de duas cópias.
+- **Seleção:** borda/anel `AtlasSelection`; o que não está relacionado fica com opacidade `AtlasDimmedAlpha` (0,14); arestas das receitas destacadas em branco.
+- **Painel lateral:** sem seleção, contagem visível e legenda; com carta, `CardDetailsView` (sem status de partida), "Produzida por (N)" e "Usada em (N)"; com receita, tipo, aviso de cópias/escolha, ingredientes → resultado e a carta resultante. Nomes com o nível entre parênteses, porque o catálogo repete nomes entre níveis.
+- **Tokens:** cores do Atlas em `UITheme` (seção Fusion Atlas); textos PT-BR em `ui/CardTexts.cs`.
+- **Resolução:** mesmo stretch `canvas_items` do jogo; validado por captura em 1920 × 1080 e 1280 × 720.
 
 ---
 

@@ -69,6 +69,34 @@ public static class UITheme
     public static readonly Color LogHeal    = new("#70C090");
     public static readonly Color LogAbility = new("#A070D0");
 
+    // ── Fusion Atlas (Etapa 09C) ──────────────────────────────────────────────
+    public static readonly Color AtlasBackdrop        = new("#0A0A12E6");
+    public static readonly Color AtlasGuide           = new("#9898B81A");   // rings and sector lines
+    public static readonly Color AtlasSectorLabel     = new("#9898B8B0");
+    public static readonly Color AtlasLinkAdvanced    = new("#E0B06026");   // far zoom, card → Advanced
+    public static readonly Color AtlasLinkLegendary   = new("#D890E81C");   // far zoom, card → Legendary
+    public static readonly Color AtlasEdge            = new("#9898B830");   // recipe edges, mid/close zoom
+    public static readonly Color AtlasEdgeHighlight   = new("#E8E8F0D0");
+    public static readonly Color AtlasRecipeBaseBase  = new("#E0B060");
+    public static readonly Color AtlasRecipeAdvBase   = new("#6BC4B0");
+    public static readonly Color AtlasRecipeAdvAdv    = new("#D890E8");
+    public static readonly Color AtlasSelection       = new("#FFD980");
+    public const float AtlasDimmedAlpha = 0.14f;
+
+    public static Color AtlasRecipeColor(CardGame.Core.Atlas.FusionRecipeKind kind) => kind switch
+    {
+        CardGame.Core.Atlas.FusionRecipeKind.BaseBase     => AtlasRecipeBaseBase,
+        CardGame.Core.Atlas.FusionRecipeKind.AdvancedBase => AtlasRecipeAdvBase,
+        _                                                 => AtlasRecipeAdvAdv,
+    };
+
+    public static Color LevelPip(CardGame.Core.Domain.CardLevel level) => level switch
+    {
+        CardGame.Core.Domain.CardLevel.Base     => PipBase,
+        CardGame.Core.Domain.CardLevel.Advanced => PipAdvanced,
+        _                                       => PipLegendary,
+    };
+
     // ── Size tokens (pixels at 1920×1080 reference) ───────────────────────────
     public const int CardWidthBoard  = 100;
     public const int CardHeightBoard = 140;

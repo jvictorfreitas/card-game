@@ -49,10 +49,16 @@ custom_minimum_size = Vector2(240, 48)
 layout_mode = 2
 text = "Iniciar Partida"
 
+[node name="AtlasButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1873402215]
+custom_minimum_size = Vector2(240, 48)
+layout_mode = 2
+text = "Receitas de fusão"
+
 [node name="QuitButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1539214984]
 custom_minimum_size = Vector2(240, 48)
 layout_mode = 2
 text = "Sair"
 
 [connection signal="pressed" from="CenterContainer/VBoxContainer/StartButton" to="." method="_OnStartButtonPressed"]
+[connection signal="pressed" from="CenterContainer/VBoxContainer/AtlasButton" to="." method="_OnAtlasButtonPressed"]
 [connection signal="pressed" from="CenterContainer/VBoxContainer/QuitButton" to="." method="_OnQuitButtonPressed"]
