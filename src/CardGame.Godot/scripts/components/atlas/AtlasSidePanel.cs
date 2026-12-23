@@ -27,6 +27,10 @@ public partial class AtlasSidePanel : PanelContainer
 
     /// <summary>Text of the recipe rows shown, for the E2E checks.</summary>
     public IReadOnlyList<string> RowTexts => _rowTexts;
+
+    /// <summary>Godot-visible copies for the E2E driver.</summary>
+    public string[] RowTextArray => _rowTexts.ToArray();
+    public string TitleText => _title.Text;
     private readonly List<string> _rowTexts = [];
 
     public override void _Ready()

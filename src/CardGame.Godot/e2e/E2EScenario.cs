@@ -243,6 +243,40 @@ public partial class E2EScenario : Node
 
     // ── Queries (read-only) ──────────────────────────────────────────────────
 
+    /// <summary>
+    /// Everything that defines the current match, as text (Etapa 09D): identity of the GameState
+    /// object, seed, turn, phase, players (HP, action, every zone with instance ids in order) and
+    /// every board cell (instance, damage, buffs, stun, actions). Two equal fingerprints mean the
+    /// match did not change — used to prove the Fusion Atlas is read-only.
+    /// </summary>
+    public string StateFingerprint()
+    {
+        var s = State;
+        var sb = new System.Text.StringBuilder();
+        sb.Append($"obj={System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(s)} seed={GameManager.Instance.Seed} ");
+        sb.Append($"turn={s.TurnNumber} phase={s.Phase} current={s.CurrentPlayer} result={s.Result} pending={s.PendingChoice?.AbilityId}\n");
+
+        static string Zone(IEnumerable<CardInstance> cards) =>
+            string.Join(",", cards.Select(c => $"{c.InstanceId}:{c.Definition.Id}"));
+
+        foreach (var id in new[] { P1, P2 })
+        {
+            var p = s.GetPlayer(id);
+            sb.Append($"{id} hp={p.LifePoints} action={p.SummonOrFuseActionAvailable}\n");
+            sb.Append($"  deck={Zone(p.Deck)}\n  hand={Zone(p.Hand)}\n  grave={Zone(p.Graveyard)}\n");
+            sb.Append($"  fusion={Zone(p.FusionZone)}\n  removed={Zone(p.RemovedFromGame)}\n");
+            for (var row = 0; row < 2; row++)
+            for (var col = 0; col < 5; col++)
+            {
+                var c = s.Board.GetAt(new BoardPosition(id, row, col));
+                if (c is null) continue;
+                sb.Append($"  [{row},{col}] {c.InstanceId}:{c.Definition.Id} dmg={c.AccumulatedDamage} " +
+                          $"buff={c.PowerBuffs} debuff={c.PowerDebuffs} stun={c.IsStunned} move={c.CanMove} atk={c.CanAttack}\n");
+            }
+        }
+        return sb.ToString();
+    }
+
     public int CurrentPower(int player, int row, int col) =>
         State.Board.GetAt(new BoardPosition((PlayerId)player, row, col))?.CurrentPower ?? -1;
 

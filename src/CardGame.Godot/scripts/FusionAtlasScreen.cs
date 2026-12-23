@@ -299,6 +299,14 @@ public partial class FusionAtlasScreen : Control
         _search.TextChanged += text => RunSearch(text);
         _search.TextSubmitted += _ => SelectSearchResult(0);
         _search.FocusEntered += () => RunSearch(_search.Text);
+        // The LineEdit consumes Esc, so _UnhandledInput never sees it while the search has focus.
+        _search.GuiInput += e =>
+        {
+            if (!e.IsActionPressed("ui_cancel")) return;
+            _searchPopup.Visible = false;
+            _search.ReleaseFocus();
+            _search.AcceptEvent();
+        };
         row.AddChild(_search);
 
         row.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0) });
