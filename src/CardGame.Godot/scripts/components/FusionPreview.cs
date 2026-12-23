@@ -17,6 +17,8 @@ public partial class FusionPreview : Control
     private Control _mat1CardArea   = null!;
     private Control _mat2CardArea   = null!;
     private Control _resultCardArea = null!;
+    private Label   _resultCaption  = null!;
+    private string? _hint;
     private Label   _errorLabel     = null!;
     private Label   _hintLabel      = null!;
     private Button  _confirmBtn     = null!;
@@ -89,7 +91,7 @@ public partial class FusionPreview : Control
         (_resultCardArea, var resultSlot) = AddCardSlot(hbox, "Resultado");
 
         _ = mat1Slot; // suppress unused warning
-        _ = resultSlot;
+        _resultCaption = resultSlot.GetChild<Label>(0);
 
         // Error / incompatible message
         _errorLabel = new Label();
@@ -133,6 +135,7 @@ public partial class FusionPreview : Control
     public void Present(FuseCommand cmd, FusionValidation validation, string? hint = null)
     {
         _pendingCmd = cmd;
+        _hint       = hint;
         _hintLabel.Text    = hint ?? "";
         _hintLabel.Visible = hint != null && validation.IsValid;
 
@@ -146,7 +149,26 @@ public partial class FusionPreview : Control
         PopulateCardArea(_mat1CardArea, mat1);
         PopulateCardArea(_mat2CardArea, mat2);
 
-        if (validation.IsValid && validation.ResultDefinition != null)
+        _resultCaption.Text = validation.RequiresResultChoice ? "Resultado — escolha um" : "Resultado";
+        _resultCardArea.CustomMinimumSize = new Vector2(
+            validation.RequiresResultChoice ? UITheme.CardWidthBoard * 2 + ResultOptionGap : UITheme.CardWidthBoard,
+            UITheme.CardHeightBoard);
+
+        if (validation.RequiresResultChoice)
+        {
+            // DEC-FUS-006: Base+Base of different archetypes — the player picks the Advanced card.
+            PopulateResultOptions(cmd, validation);
+            var choiceMissing = cmd.ResultArchetype is null;
+            _errorLabel.Text     = choiceMissing ? "" : UI.FusionMessages.ToPortuguese(validation.Error);
+            _errorLabel.Visible  = !validation.IsValid && !choiceMissing;
+            _confirmBtn.Disabled = !validation.IsValid;
+            if (choiceMissing)
+            {
+                _hintLabel.Text    = "Clique na Avançada que deseja criar.";
+                _hintLabel.Visible = true;
+            }
+        }
+        else if (validation.IsValid && validation.ResultDefinition != null)
         {
             var tempResult = CardInstance.Create(validation.ResultDefinition, cmd.Player);
             PopulateCardArea(_resultCardArea, tempResult);
@@ -199,6 +221,57 @@ public partial class FusionPreview : Control
         label.AddThemeFontSizeOverride("font_size", UITheme.FontSizeTitle);
         label.AddThemeColorOverride("font_color", UITheme.TextHpLow);
         area.AddChild(label);
+    }
+
+    private const int ResultOptionGap = 12;
+
+    /// <summary>
+    /// Shows every possible result side by side as a button (DEC-FUS-006). Preview CardViews
+    /// ignore the mouse (F2), so each card sits inside a flat Button that takes the click.
+    /// Choosing re-runs the Core preview with the chosen archetype — no rule is evaluated here.
+    /// </summary>
+    private void PopulateResultOptions(FuseCommand cmd, FusionValidation validation)
+    {
+        foreach (var child in _resultCardArea.GetChildren().ToArray())
+        {
+            _resultCardArea.RemoveChild(child);
+            child.QueueFree();
+        }
+
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", ResultOptionGap);
+        row.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _resultCardArea.AddChild(row);
+
+        foreach (var option in validation.ResultOptions)
+        {
+            var archetype = option.Archetypes[0];
+            var button = new Button
+            {
+                Flat              = true,
+                CustomMinimumSize = new Vector2(UITheme.CardWidthBoard, UITheme.CardHeightBoard),
+                TooltipText       = $"Criar {option.Name}",
+            };
+            button.Pressed += () => ChooseResult(cmd with { ResultArchetype = archetype });
+            row.AddChild(button);
+
+            var view = _cardViewScene.Instantiate<CardView>();
+            view.IsHandCard = false;
+            view.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            button.AddChild(view);
+            view.Bind(CardInstance.Create(option, cmd.Player));
+
+            var chosen = cmd.ResultArchetype == archetype;
+            view.SetVisualState(chosen ? CardVisualState.Selected : CardVisualState.Normal);
+            if (cmd.ResultArchetype != null && !chosen)
+                view.Modulate = new Color(1, 1, 1, 0.45f);
+        }
+    }
+
+    private void ChooseResult(FuseCommand chosen)
+    {
+        UI.PlaytestLog.FusionResultChosen(chosen);
+        Present(chosen, GameManager.Instance.PreviewFusion(chosen), _hint);
     }
 
     private void PopulateCardArea(Control area, CardInstance? card)

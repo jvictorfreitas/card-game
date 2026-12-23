@@ -130,6 +130,13 @@ public static class PlaytestLog
               $"destino={cmd.Target} {outcome}");
     }
 
+    /// <summary>Player picked which Advanced card a mixed Base+Base fusion creates (DEC-FUS-006).</summary>
+    public static void FusionResultChosen(FuseCommand cmd)
+    {
+        if (!Enabled) return;
+        Write($"FUSÃO  resultado escolhido arquétipo={cmd.ResultArchetype}");
+    }
+
     /// <summary>Preview closed by the player (confirmed or cancelled).</summary>
     public static void FusionPreviewClosed(bool confirmed)
     {
@@ -178,7 +185,8 @@ public static class PlaytestLog
         MoveCommand m         => $"Move(jogador={m.Player} de={m.From} para={m.To})",
         AttackCommand a       => $"Attack(jogador={a.Player} atacante={a.Attacker} alvo={a.Target})",
         FuseCommand f         => $"Fuse(jogador={f.Player} m1={Id(f.Material1.InstanceId)}@{f.Material1.BoardPosition?.ToString() ?? "mão"} " +
-                                 $"m2={Id(f.Material2.InstanceId)}@{f.Material2.BoardPosition?.ToString() ?? "mão"} destino={f.Target})",
+                                 $"m2={Id(f.Material2.InstanceId)}@{f.Material2.BoardPosition?.ToString() ?? "mão"} destino={f.Target}" +
+                                 (f.ResultArchetype is { } ra ? $" resultado={ra}" : "") + ")",
         SelectTargetCommand t => $"SelectTarget(jogador={t.Player} alvos=[{string.Join(",", t.SelectedTargets.Select(Id))}])",
         EndPhaseCommand e     => $"EndPhase(jogador={e.Player})",
         SurrenderCommand e    => $"Surrender(jogador={e.Player})",

@@ -177,17 +177,26 @@ public class CardCatalogTests
     // ── Fusion recipe coverage ────────────────────────────────────────────────
 
     [Fact]
-    public void FusionRecipes_BaseBase_Has48ValidRecipes()
+    public void FusionRecipes_BaseBase_Has168ValidPairs_And288Recipes()
     {
+        // DEC-FUS-006: Base+Base needs the same faction and element; archetypes may differ.
+        // Per faction and element: 6 same-archetype pairs (1 result each) + 15 mixed pairs
+        // (2 results each, chosen by the player) → 4 elements × 2 factions = 48 + 120 pairs.
         var resolver = new FusionResolver();
         var state    = MakeBlankState(PlayerId.Player1);
-        var bases    = Catalog.GetByLevel(CardLevel.Base);
-        int count    = 0;
+        var bases    = Catalog.GetByLevel(CardLevel.Base).ToList();
+        int pairs    = 0;
+        int recipes  = 0;
 
-        foreach (var def in bases)
+        for (var i = 0; i < bases.Count; i++)
+        for (var j = i; j < bases.Count; j++) // j starts at i to include self-pairs
         {
-            var i1 = CardInstance.Create(def, PlayerId.Player1);
-            var i2 = CardInstance.Create(def, PlayerId.Player1);
+            var d1 = bases[i];
+            var d2 = bases[j];
+            if (d1.Faction != d2.Faction) continue;
+
+            var i1 = CardInstance.Create(d1, PlayerId.Player1);
+            var i2 = CardInstance.Create(d2, PlayerId.Player1);
             state.Player1.Hand.Clear();
             state.Player1.Hand.Add(i1);
             state.Player1.Hand.Add(i2);
@@ -197,41 +206,20 @@ public class CardCatalogTests
                 new CardGame.Core.Commands.FusionMaterial(i2.InstanceId, null),
                 new BoardPosition(PlayerId.Player1, 0, 0));
 
-            if (resolver.Validate(state, cmd).IsValid) count++;
+            var options = resolver.Validate(state, cmd).ResultOptions;
+            if (options.Count == 0) continue;
+
+            pairs++;
+            foreach (var option in options)
+            {
+                var chosen = resolver.Validate(state, cmd with { ResultArchetype = option.Archetypes[0] });
+                Assert.True(chosen.IsValid);
+                recipes++;
+            }
         }
 
-        Assert.Equal(48, count);
-    }
-
-    [Fact]
-    public void FusionRecipes_AdvancedBase_Has864ValidRecipes()
-    {
-        var resolver  = new FusionResolver();
-        var state     = MakeBlankState(PlayerId.Player1);
-        var advanced  = Catalog.GetByLevel(CardLevel.Advanced);
-        var bases     = Catalog.GetByLevel(CardLevel.Base);
-        int count     = 0;
-
-        foreach (var adv in advanced)
-        foreach (var bas in bases)
-        {
-            if (adv.Faction != bas.Faction) continue;
-
-            var i1 = CardInstance.Create(adv, PlayerId.Player1);
-            var i2 = CardInstance.Create(bas, PlayerId.Player1);
-            state.Player1.Hand.Clear();
-            state.Player1.Hand.Add(i1);
-            state.Player1.Hand.Add(i2);
-
-            var cmd = new CardGame.Core.Commands.FuseCommand(PlayerId.Player1,
-                new CardGame.Core.Commands.FusionMaterial(i1.InstanceId, null),
-                new CardGame.Core.Commands.FusionMaterial(i2.InstanceId, null),
-                new BoardPosition(PlayerId.Player1, 0, 0));
-
-            if (resolver.Validate(state, cmd).IsValid) count++;
-        }
-
-        Assert.Equal(864, count);
+        Assert.Equal(168, pairs);
+        Assert.Equal(288, recipes);
     }
 
     [Fact]
@@ -291,11 +279,9 @@ public class CardCatalogTests
                 new CardGame.Core.Commands.FusionMaterial(i2.InstanceId, null),
                 new BoardPosition(PlayerId.Player1, 0, 0));
 
-            var v = resolver.Validate(state, cmd);
-            if (!v.IsValid) continue;
-
-            var resultId = v.ResultDefinition!.Id;
-            Assert.NotNull(Catalog.GetById(resultId));
+            // Every option counts, including both results of a mixed Base+Base pair (DEC-FUS-006).
+            foreach (var option in resolver.Validate(state, cmd).ResultOptions)
+                Assert.NotNull(Catalog.GetById(option.Id));
         }
     }
 

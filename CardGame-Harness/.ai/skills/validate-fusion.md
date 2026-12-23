@@ -4,7 +4,9 @@ Teste matriz de níveis, facção, elemento, origem, comutatividade e atomicidad
 ## Cenários obrigatórios
 
 ### Compatibilidade
-- Base+Base: mesmo arquétipo e elemento → aceitar; arquétipo diferente → rejeitar; elemento diferente → rejeitar.
+- Base+Base: mesmo arquétipo e elemento → aceitar sem escolha; elemento diferente → rejeitar.
+- Base+Base com arquétipos diferentes e mesmo elemento (DEC-FUS-006): sem escolha de resultado → rejeitar sem alterar estado; escolha de um dos dois arquétipos → aceitar e gerar a Avançada escolhida; terceiro arquétipo → rejeitar; a prévia oferece as duas opções.
+- Escolha de resultado em Avançado+Base ou Avançado+Avançado → rejeitar.
 - Avançado+Base: qualquer arquétipo, elemento igual ou adjacente → aceitar; elemento oposto → rejeitar.
 - Avançado+Avançado: qualquer arquétipo, elemento igual ou adjacente → aceitar; elemento oposto → rejeitar.
 - Lendária como material → rejeitar.

@@ -25,11 +25,16 @@ public sealed record AttackCommand(
 /// <summary>Origem de um material de fusão: mão (BoardPosition nulo) ou tabuleiro.</summary>
 public readonly record struct FusionMaterial(Guid InstanceId, BoardPosition? BoardPosition);
 
+/// <param name="ResultArchetype">
+/// Archetype of the resulting Advanced card. Required only for Base+Base fusions whose materials
+/// have different archetypes, and then must be one of the two (DEC-FUS-006). Leave null otherwise.
+/// </param>
 public sealed record FuseCommand(
     PlayerId Player,
     FusionMaterial Material1,
     FusionMaterial Material2,
-    BoardPosition Target)
+    BoardPosition Target,
+    Archetype? ResultArchetype = null)
     : GameCommand(Player);
 
 public sealed record EndPhaseCommand(PlayerId Player) : GameCommand(Player);

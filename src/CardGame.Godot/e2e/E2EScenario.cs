@@ -174,6 +174,37 @@ public partial class E2EScenario : Node
         return "back row full";
     }
 
+    /// <summary>
+    /// DEC-FUS-006. P1 active, turn 1. Hand: Guerreiro Base Fogo + Mago Base Fogo (same element,
+    /// different archetypes → the player chooses the Advanced result). Back row empty.
+    /// </summary>
+    public string SetupMixedBaseFusion()
+    {
+        var s = Reset();
+        Hand(s, P1, CatalogDef("base-Order-Warrior-Fire"));
+        Hand(s, P1, CatalogDef("base-Order-Mage-Fire"));
+        return "hand: Warrior Fire + Mage Fire";
+    }
+
+    /// <summary>
+    /// KI-005. P1 active, turn 1. Hand: Guerreiro Base Fogo + Guerreiro Base Água (different
+    /// elements → Base+Base is invalid, with a PT-BR reason).
+    /// </summary>
+    public string SetupIncompatibleBaseFusion()
+    {
+        var s = Reset();
+        Hand(s, P1, CatalogDef("base-Order-Warrior-Fire"));
+        Hand(s, P1, CatalogDef("base-Order-Warrior-Water"));
+        return "hand: Warrior Fire + Warrior Water";
+    }
+
+    /// <summary>Id of the card definition at a board position ("" when empty).</summary>
+    public string DefinitionIdAt(int player, int row, int col) =>
+        State.Board.GetAt(new BoardPosition((PlayerId)player, row, col))?.Definition.Id ?? "";
+
+    private static CardDefinition CatalogDef(string id) =>
+        GameManager.Instance.Catalog.GetById(id) ?? throw new InvalidOperationException($"'{id}' not in catalog");
+
     // ── Match log (PlaytestLog) ───────────────────────────────────────────────
 
     public string MatchLogPath() => CardGame.Godot.UI.PlaytestLog.CurrentPath ?? "";

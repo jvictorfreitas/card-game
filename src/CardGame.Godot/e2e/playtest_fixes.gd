@@ -219,18 +219,52 @@ func scenario_hand_hand_fusion() -> void:
 		"back row full: preview invalid with PT-BR reason")
 	await click_button("Cancelar")
 
-	await start_scene("SetupMageBase")  # hand: Mago Base + Guerreiro Base
+	await start_scene("SetupIncompatibleBaseFusion")  # hand: Guerreiro Fogo + Guerreiro Água
 	await click_button("Fundir")
 	await click_hand(0)
 	await click_hand(1)
-	check(not button_enabled("Confirmar Fusão") and visible_label("Base + Base exige o mesmo arquétipo."),
+	check(not button_enabled("Confirmar Fusão") and visible_label("Base + Base exige o mesmo elemento."),
 		"incompatible: preview invalid with PT-BR reason")
 	check(await click_overlay_button("Cancelar"), "preview cancelled")
-	check(not visible_label("Base + Base exige o mesmo arquétipo."), "preview closed after cancelling")
+	check(not visible_label("Base + Base exige o mesmo elemento."), "preview closed after cancelling")
 	mlog = match_log()
 	check(mlog.contains("válida=não motivo=\""), "KI-016: log records the invalid preview with its reason")
 	check(mlog.contains("FUSÃO  prévia cancelada") and not mlog.contains("FUSÃO  prévia confirmada"),
 		"KI-016: log records the cancellation")
+
+## Buttons of the result options in the fusion preview (DEC-FUS-006), in canonical order.
+func result_option_buttons() -> Array:
+	var found := []
+	for b in gs.find_children("*", "Button", true, false):
+		if b.tooltip_text.begins_with("Criar ") and b.is_visible_in_tree():
+			found.append(b)
+	return found
+
+func scenario_mixed_base_fusion() -> void:
+	print("E2E scenario: DEC-FUS-006 — Base+Base of different archetypes, player picks the Advanced result")
+	await start_scene("SetupMixedBaseFusion")  # hand: Guerreiro Fogo + Mago Fogo
+	await click_button("Fundir")
+	await click_hand(0)
+	await click_hand(1)
+	var options := result_option_buttons()
+	check(options.size() == 2, "preview offers two Advanced results")
+	check(visible_label("Resultado — escolha um"), "result caption asks for a choice")
+	check(visible_label("Clique na Avançada que deseja criar."), "hint explains the choice")
+	check(not button_enabled("Confirmar Fusão"), "confirm disabled until a result is chosen")
+	check(not visible_label("Escolha qual Avançada a fusão vai criar."), "missing choice is not shown as an error")
+	if options.size() < 2:
+		return
+
+	await click_at(options[1].get_global_rect().get_center())  # Warrior < Mage → index 1 = Mago
+	check(button_enabled("Confirmar Fusão"), "confirm enabled after choosing")
+	check(match_log().contains("FUSÃO  resultado escolhido arquétipo=Mage"), "log records the chosen archetype")
+
+	check(await click_button("Confirmar Fusão"), "preview confirmed")
+	check(highlights("ValidDestination") == 5, "free back-row cells offered as destinations")
+	await click_cell(18)             # P1[0,3]
+	check(helper.DefinitionIdAt(P1, 0, 3) == "adv-Order-Mage-Fire", "chosen Advanced (Mago Fogo) placed at P1[0,3]")
+	check(helper.HandCount(P1) == 0, "both hand materials consumed")
+	check(match_log().contains(" resultado=Mage)"), "command log carries the choice (replayable)")
 
 func scenario_board_board_fusion() -> void:
 	print("E2E scenario: DEC-UI-010 — board+board fusion, player picks one of the two material positions")
@@ -522,6 +556,7 @@ func _ready() -> void:
 	await scenario_range_dragon_back_row()
 	await scenario_enemy_details()
 	await scenario_hand_hand_fusion()
+	await scenario_mixed_base_fusion()
 	await scenario_board_board_fusion()
 	await scenario_summon_action_used()
 	await scenario_deck_count()
