@@ -197,6 +197,8 @@ func scenario_hand_hand_fusion() -> void:
 	check(button_enabled("Confirmar Fusão"), "preview shown right after the 2nd material (confirm enabled)")
 	check(highlights("ValidDestination") == 0, "no destination asked before the preview")
 	check(visible_label("Após confirmar, clique no destino na retaguarda."), "preview explains the next step")
+	var pd: String = helper.PreviewDetails(gs)
+	check(pd != "" and pd != "placeholder" and pd.contains(" | "), "#39: preview shows the result details (%s)" % pd)
 
 	var mlog := match_log()
 	check(mlog.contains("FUSÃO  prévia aberta m1=") and mlog.contains("@mão") and mlog.contains("válida=sim resultado="),
@@ -225,6 +227,7 @@ func scenario_hand_hand_fusion() -> void:
 	await click_hand(1)
 	check(not button_enabled("Confirmar Fusão") and visible_label("Base + Base exige o mesmo elemento."),
 		"incompatible: preview invalid with PT-BR reason")
+	check(helper.PreviewDetails(gs) == "", "#39: invalid preview shows no result details")
 	check(await click_overlay_button("Cancelar"), "preview cancelled")
 	check(not visible_label("Base + Base exige o mesmo elemento."), "preview closed after cancelling")
 	mlog = match_log()
@@ -254,9 +257,17 @@ func scenario_mixed_base_fusion() -> void:
 	check(not visible_label("Escolha qual Avançada a fusão vai criar."), "missing choice is not shown as an error")
 	if options.size() < 2:
 		return
+	check(helper.PreviewDetails(gs) == "placeholder", "#39: details ask to hover an option before the choice (%s)" % helper.PreviewDetails(gs))
+	options[0].emit_signal("mouse_entered")
+	var d: String = helper.PreviewDetails(gs)
+	check(d.begins_with("Warrior Fire Advanced | Contínua:"), "#39: hovering the Guerreiro option shows its details (%s)" % d)
+	options[0].emit_signal("mouse_exited")
+	check(helper.PreviewDetails(gs) == "placeholder", "#39: leaving the option restores the placeholder")
 
 	await click_at(options[1].get_global_rect().get_center())  # Warrior < Mage → index 1 = Mago
 	check(button_enabled("Confirmar Fusão"), "confirm enabled after choosing")
+	d = helper.PreviewDetails(gs)
+	check(d.begins_with("Mage Fire Advanced | Ao entrar: atordoa 1 inimigo à sua escolha"), "#39: chosen option details shown (%s)" % d)
 	check(match_log().contains("FUSÃO  resultado escolhido arquétipo=Mage"), "log records the chosen archetype")
 
 	check(await click_button("Confirmar Fusão"), "preview confirmed")
@@ -361,6 +372,24 @@ func scenario_card_art() -> void:
 	await click_cell(19)             # select the Warrior on P1[0,4]
 	var layout: String = helper.DetailsArtLayout(gs)
 	check(layout.begins_with("inteira=sim livre=sim arte=card_warrior"), "details panel: whole Base art, panel clear of board/HUD (%s)" % layout)
+	# Issue #39: what the ability does, with the card's own values; names follow ABILITIES.md
+	check(helper.DetailsEffect(gs).begins_with("Contínua: inimigos que alcançam esta unidade só podem atacar unidades com Provocar"),
+		"details panel: Provocar effect (%s)" % helper.DetailsEffect(gs))
+	check(helper.AbilityTextCoverage() == "habilidades=21 sem_texto=0 placeholders=0", "every ability has PT-BR name and effect (%s)" % helper.AbilityTextCoverage())
+	var t: String = helper.AbilityTextFor("leg-Order-Mage-Fire")
+	check(t.begins_with("Atordoar | Ao entrar: atordoa 2 inimigos à sua escolha"), "specialized Legendary Mage stuns 2 (%s)" % t)
+	t = helper.AbilityTextFor("adv-Order-Mage-Fire")
+	check(t.begins_with("Atordoar | Ao entrar: atordoa 1 inimigo à sua escolha"), "Advanced Mage stuns 1 (%s)" % t)
+	t = helper.AbilityTextFor("base-Order-Demon-Water")
+	check(t == "Descartar | Ao entrar: o oponente descarta 1 carta aleatória da mão.", "Base Demon discards 1 (%s)" % t)
+	t = helper.AbilityTextFor("leg-Order-Dragon+Demon-Fire")
+	check(t.begins_with("Chamas Abissais | Ao entrar: causa 2 de dano a um inimigo"), "Dragon+Demon is Chamas Abissais (%s)" % t)
+	t = helper.AbilityTextFor("leg-Order-Mage+Dragon-Fire")
+	check(t == "Sopro Arcano | Ao entrar: atordoa todos os inimigos da mesma coluna.", "Mage+Dragon is Sopro Arcano (%s)" % t)
+	t = helper.AbilityTextFor("leg-Order-Fairy+Demon-Air")
+	check(t.begins_with("Drenagem Vital | Ao entrar: causa até 2 de dano"), "Fairy+Demon is Drenagem Vital (%s)" % t)
+	t = helper.AbilityTextFor("leg-Order-Mage+Demon-Water")
+	check(t.begins_with("Ruptura Mental | "), "Mage+Demon is Ruptura Mental (%s)" % t)
 	helper.PresentDetails(gs, "leg-Order-Mage+Zombie-Water")
 	layout = helper.DetailsArtLayout(gs)
 	check(layout.begins_with("inteira=sim livre=sim arte=legend_mage_zombie"), "details panel: whole hybrid Legendary art (%s)" % layout)

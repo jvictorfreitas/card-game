@@ -23,7 +23,9 @@ Estado: nenhuma seleção ativa
 1. Jogador clica em carta da mão ou unidade do tabuleiro
    → Carta entra no estado "Selecionado"
    → ActionPanel exibe ações disponíveis para aquela carta
-   → DetailPanel exibe informações completas
+   → DetailPanel exibe informações completas: ilustração inteira (issue #40), nome, nível,
+     facção, arquétipo(s), elemento(s), Poder atual e base, habilidade com o que ela faz
+     (texto curto em PT-BR com os valores da própria carta, issue #39) e estado de ações
 
 2. Jogador clica em outra carta
    → Seleção anterior é cancelada
@@ -84,12 +86,19 @@ Pré-condição: fase Action, SummonOrFuseActionAvailable == true
         - Botão "Confirmar Fusão" desabilitado
     → Se compatível:
         - FusionPreview exibe Material 1, Material 2, carta resultante completa
+        - Coluna "Detalhes do resultado" (issue #39): nome, nível, facção, arquétipo(s),
+          elemento(s), Poder, habilidade e o que ela faz — mesmo conteúdo do DetailPanel (§2),
+          sem ilustração (a carta já aparece) e sem estado de ações
+        - Células de destino válidas destacadas
     → Se Base+Base com arquétipos diferentes (DEC-FUS-006):
         - FusionPreview exibe as duas Avançadas possíveis lado a lado ("Resultado — escolha um")
         - "Confirmar Fusão" fica desabilitado até o jogador clicar em uma delas
         - A escolha é revalidada no Game Core; a não escolhida fica esmaecida
         - A escolha segue para a seleção do destino (4C) e para o FuseCommand (ResultArchetype)
-        - Células de destino válidas destacadas
+        - Detalhes do resultado (issue #39): passar o mouse sobre uma opção mostra os detalhes
+          dela; sem opção sob o mouse, mostra a escolhida ou, antes da escolha, a orientação
+          "Passe o mouse sobre uma opção para ver os detalhes."
+    → Se incompatível: a coluna de detalhes não é exibida
 
 4C. Seleção do destino (quando necessário)
     - Fusão mão+mão: destino é qualquer célula vazia na retaguarda (DEC-UI-009)
