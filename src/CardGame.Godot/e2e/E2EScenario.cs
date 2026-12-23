@@ -285,6 +285,49 @@ public partial class E2EScenario : Node
                $"arte={System.IO.Path.GetFileNameWithoutExtension(tex.ResourcePath)} área={area.Size.X:0}x{area.Size.Y:0}";
     }
 
+    /// <summary>Issue #39: effect text (what the ability does) in the side details panel.</summary>
+    public string DetailsEffect(Node root)
+    {
+        var panel = root.FindChildren("*", nameof(Panel), true, false).OfType<CardDetailsPanel>().FirstOrDefault();
+        if (panel is null || !panel.Visible) return "";
+        return (panel.FindChild("Effect", true, false) as Label)?.Text ?? "";
+    }
+
+    /// <summary>
+    /// Issue #39: what the fusion preview details column shows — "" when hidden, "placeholder"
+    /// before a mixed-fusion choice, otherwise "name | effect".
+    /// </summary>
+    public string PreviewDetails(Node root)
+    {
+        var column = root.FindChild("ResultDetails", true, false) as Control;
+        if (column is null || !column.IsVisibleInTree()) return "";
+        var view = column.GetChildren().OfType<CardDetailsView>().First();
+        if (!view.Visible) return "placeholder";
+        var name   = (view.FindChild("Name",   true, false) as Label)?.Text ?? "";
+        var effect = (view.FindChild("Effect", true, false) as Label)?.Text ?? "";
+        return $"{name} | {effect}";
+    }
+
+    /// <summary>
+    /// Issue #39: every Core ability has a PT-BR name and effect, and no catalog card shows an
+    /// unreplaced value placeholder. Returns "habilidades=N sem_texto=K placeholders=M".
+    /// </summary>
+    public string AbilityTextCoverage()
+    {
+        var missing = AbilityRegistry.All.Keys.Count(id => !CardGame.Godot.UI.AbilityTexts.Has(id));
+        var leftovers = GameManager.Instance.Catalog.All
+            .Select(d => CardGame.Godot.UI.AbilityTexts.Effect(CardInstance.Create(d, P1)))
+            .Count(e => e == "" || e.Contains('{'));
+        return $"habilidades={AbilityRegistry.All.Count} sem_texto={missing} placeholders={leftovers}";
+    }
+
+    /// <summary>PT-BR name and effect of the ability of a catalog card, e.g. a Legendary Mage.</summary>
+    public string AbilityTextFor(string definitionId)
+    {
+        var card = CardInstance.Create(CatalogDef(definitionId), P1);
+        return $"{CardGame.Godot.UI.AbilityTexts.Name(card.Definition.AbilityId)} | {CardGame.Godot.UI.AbilityTexts.Effect(card)}";
+    }
+
     /// <summary>Shows a catalog card in the details panel (to check any art, e.g. a hybrid Legendary).</summary>
     public void PresentDetails(Node root, string definitionId)
     {

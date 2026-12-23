@@ -436,6 +436,20 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 - Critérios de aceitação: carta inteira visível para Base, Avançada e Lendária; textos legíveis sem sobreposição; confirmação do Game Designer.
 - Resolução: —
 
+### KI-020 — Nomes das habilidades híbridas na interface divergem de ABILITIES.md
+- Classificação: bug
+- Severidade: menor (texto exibido ao jogador)
+- Status: Aguardando validação manual — correção aplicada em 2026-12-23 (issue GitHub #39)
+- Versão afetada: v0.1.0-alpha (mapa `AbilityNames` da UI, desde a etapa 07)
+- Detectado em: preparação da issue #39 em 2026-12-23, ao comparar os nomes da UI com ABILITIES.md
+- Descrição: 10 das 15 habilidades híbridas apareciam na interface (painel de detalhes, nome flutuante, battle log, escolha pendente) com nomes que não existem nas regras — ex.: Mago+Dragão como "Chama Arcana" (regra: Sopro Arcano), Dragão+Demônio como "Devastação" (regra: Chamas Abissais), Mago+Demônio como "Drenagem Vital" (regra: Ruptura Mental; Drenagem Vital é de Fada+Demônio). Core, testes e docs já usavam os nomes de ABILITIES.md.
+- Passos de reprodução: formar uma Lendária Mago+Dragão e observar o nome da habilidade no painel de detalhes ou ao ativar.
+- Evidência: comparação automática nomes da UI × ABILITIES.md (antes: 5 iguais, 10 divergentes; depois: 15 iguais).
+- Referência de regra: ABILITIES.md (lista de híbridos).
+- Histórico de correções: 2026-12-23 (issue #39) — `AbilityNames` substituído por `AbilityTexts` (nome + efeito em PT-BR), com os nomes de ABILITIES.md; E2E confere nomes e efeitos de Sopro Arcano, Chamas Abissais, Drenagem Vital e Ruptura Mental.
+- Critérios de aceitação: nomes iguais a ABILITIES.md em todas as telas; confirmação do Game Designer.
+- Resolução: —
+
 ---
 
 ## Histórico resolvido
