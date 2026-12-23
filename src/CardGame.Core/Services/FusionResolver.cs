@@ -30,15 +30,10 @@ public sealed class FusionResolver
         if (mat2 is null)
             return Fail("Material 2 was not found in the expected zone.");
 
-        if (mat1.Definition.Level == CardLevel.Legendary || mat2.Definition.Level == CardLevel.Legendary)
-            return Fail("Legendary cards cannot be used as fusion materials.");
-
-        if (mat1.Definition.Faction != mat2.Definition.Faction)
-            return Fail("Both fusion materials must belong to the same faction.");
-
-        var options = ResolveResultOptions(mat1.Definition, mat2.Definition, out var combError);
-        if (options.Count == 0)
-            return Fail(combError!);
+        var combination = ResolveCombination(mat1.Definition, mat2.Definition);
+        if (!combination.IsValid)
+            return Fail(combination.Error!);
+        var options = combination.ResultOptions;
 
         if (!TryChooseResult(cmd.ResultArchetype, mat1.Definition, mat2.Definition, options,
                 out var resultDef, out var choiceError))
@@ -72,6 +67,27 @@ public sealed class FusionResolver
 
         var card = state.Board.GetAt(material.BoardPosition.Value);
         return card?.InstanceId == material.InstanceId ? card : null;
+    }
+
+    /// <summary>
+    /// Pure, state-free check of whether two definitions can be fused, and into what. Applies the
+    /// definition rules of <see cref="Validate"/> in the same order and with the same messages
+    /// (Legendary materials → faction → level/element/archetype combination); everything that
+    /// depends on a match (turn, phase, action, zones, target position, result choice) is left to
+    /// <see cref="Validate"/>. Used by the Fusion Atlas to enumerate recipes (Etapa 09A).
+    /// </summary>
+    public static FusionCombination ResolveCombination(CardDefinition def1, CardDefinition def2)
+    {
+        if (def1.Level == CardLevel.Legendary || def2.Level == CardLevel.Legendary)
+            return FusionCombination.Invalid("Legendary cards cannot be used as fusion materials.");
+
+        if (def1.Faction != def2.Faction)
+            return FusionCombination.Invalid("Both fusion materials must belong to the same faction.");
+
+        var options = ResolveResultOptions(def1, def2, out var error);
+        return options.Count == 0
+            ? FusionCombination.Invalid(error!)
+            : new FusionCombination(options, null);
     }
 
     /// <summary>

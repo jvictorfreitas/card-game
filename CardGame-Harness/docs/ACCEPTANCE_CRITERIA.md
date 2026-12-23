@@ -1,5 +1,5 @@
 # Critérios de aceitação
-- Catálogo 432 IDs únicos; 48/48/96/240; receitas 48/864/456; comutatividade e cobertura, rejeitar facções opostas e elementos opostos.
+- Catálogo 432 IDs únicos; 48/48/96/240; receitas 288/864/456 (Base+Base: 48 de mesmo arquétipo + 120 pares mistos × 2 escolhas, DEC-FUS-006 e DEC-ATL-002); comutatividade e cobertura, rejeitar facções opostas e elementos opostos.
 - Decks 40, 28/12, limite 3, sem lendárias, espelhados; RNG reproduzível.
 - Compra até 5, derrota apenas ao tentar comprar vazio; alternância e reset de ações.
 - Invocação na retaguarda, restrições de recém-invocada; movimento ortogonal, fronteiras e ocupação; ações inválidas sem mutação.
@@ -21,3 +21,4 @@
 - Playtest — balanceamento (DEC-PT-004): nenhuma alteração de parâmetro sem aprovação explícita do Game Designer; toda proposta com baseline, hipótese, impacto e riscos documentados; testes de regressão aprovados após cada alteração autorizada.
 - Playtest — relatórios (DEC-PT-005): relatórios identificam versão, catálogo, commit, configuração, seeds, políticas, partidas solicitadas/concluídas, interrompidas, erros, métricas e limitações; organizados por versão e ID de execução; evidências de reprodução preservadas.
 - Playtest — release (DEC-PT-006): versão identificada como v0.1.0-alpha; todos os critérios de RELEASE_CHECKLIST.md atendidos com evidência; nenhum item bloqueante em KNOWN_ISSUES.md.
+- Fusion Atlas — enumeração (09A, DEC-ATL-002/003): receitas obtidas de `FusionResolver.ResolveCombination` sobre o catálogo, sem lista manual; por facção 144 Base+Base (por elemento: 6 de mesmo arquétipo + 15 mistas × 2 escolhas), 432 Avançada+Base e 228 Avançada+Avançada (804 por facção; 1.608 no total); IDs e receitas únicos, inversões A+B/B+A unificadas; receitas alternativas e de duas cópias preservadas; resultados com a identidade do catálogo; nenhuma Lendária como ingrediente nem receita entre facções; toda carta não Base tem receita; `ResolveCombination` concorda com `Validate` para todo par de uma facção; nenhuma mutação de catálogo ou partida.
