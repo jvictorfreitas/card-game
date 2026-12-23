@@ -11,5 +11,5 @@
 - [ ] 09 fusion-atlas (prompts/09-fusion-atlas.md)
   - [x] 09A fusion-recipe-enumeration (issue #45)
   - [x] 09B fusion-graph-model-and-layout (issue #46)
-  - [ ] 09C godot-fusion-atlas-ui (issue #47)
+  - [x] 09C godot-fusion-atlas-ui (issue #47) — validação manual do Game Designer na 09D
   - [ ] 09D validation-and-playtest (issue #48)

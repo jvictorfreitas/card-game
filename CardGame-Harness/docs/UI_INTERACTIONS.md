@@ -397,3 +397,16 @@ A animação nunca decide nada: só mostra o que o Game Core já resolveu.
 - O dano de habilidade não informa a origem: a UI usa a habilidade que está sendo resolvida (último `AbilityTriggeredEvent` ou `TargetSelectedEvent`). Sem origem conhecida, usa o efeito de impacto.
 - O descarte do oponente não revela a carta (DEC-UI-005).
 - Log da partida: `ANIM   faixa "Turno N — Jogador X"` ao confirmar a passagem do Hot Seat.
+
+## 15. Receitas de fusão — Fusion Atlas (Etapa 09C, DEC-ATL-001 a 005)
+
+Tela exclusivamente informativa: nenhuma ação envia `GameCommand`, nenhuma altera partida, catálogo ou regras.
+
+1. **Abrir e sair:** "Receitas de fusão" no menu principal abre a tela na facção Ordem, com o mapa inteiro enquadrado. "← Voltar ao menu" volta ao menu principal.
+2. **Facção:** [Ordem] / [Destruição] mostram uma facção por vez. Ao trocar, mapa, filtros, busca e painel são recalculados; a seleção da outra facção é removida. A câmera é mantida (as duas facções têm o mesmo formato).
+3. **Navegação:** roda do mouse aproxima/afasta na direção do cursor; arrastar com o botão esquerdo (ou do meio) move o mapa; "−"/"+" mudam o zoom no centro; "Restaurar vista" volta ao enquadramento inicial; "Centralizar" leva a câmera à seleção. Arrastar mais de 5 px não conta como clique.
+4. **Seleção:** clicar numa carta a seleciona e destaca as receitas que a produzem com seus ingredientes, as receitas que a usam com o outro ingrediente e o resultado (DEC-ATL-005), e esmaece o resto. Clicar numa receita (losango, visível a partir do zoom intermediário ou quando destacada) destaca os dois ingredientes e o resultado. Clicar no fundo, "Limpar seleção" ou Esc limpa a seleção.
+5. **Painel lateral:** cada nome de carta é um link que seleciona a carta e centraliza a câmera nela; o losango no início da linha seleciona a receita. Receitas de duas cópias mostram "×2"; Base+Base mista mostra "(escolha)".
+6. **Busca:** ao digitar, até 12 cartas da facção e dos filtros atuais que contêm todas as palavras (nome, arquétipo, elemento, nível, tipo de Lendária, habilidade; sem acento nem maiúsculas). Clicar num resultado ou Enter (primeiro resultado) seleciona e centraliza. Esc fecha a lista.
+7. **Filtros:** marcar opções mostra só o que passa (nada marcado = todos). Uma receita só aparece com os dois ingredientes e o resultado visíveis. Se a seleção ficar oculta, ela é limpa.
+8. **Dica ao passar o mouse:** nome, nível, arquétipos, elementos e Poder da carta; tipo, ingredientes e resultado da receita.

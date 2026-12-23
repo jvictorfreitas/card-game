@@ -4,7 +4,7 @@ namespace CardGame.Godot;
 
 /// <summary>
 /// Main menu controller (UI_DESIGN §4.1).
-/// Provides "Iniciar Partida" and "Sair" actions.
+/// Provides "Iniciar Partida", "Receitas de fusão" (Fusion Atlas, Etapa 09C) and "Sair" actions.
 /// Signal connections are defined in MainMenu.tscn.
 /// </summary>
 public partial class MainMenu : CanvasLayer
@@ -18,6 +18,13 @@ public partial class MainMenu : CanvasLayer
         GameManager.Instance.ClearSubscriptions();
         GameManager.Instance.StartNewGame();
         GetTree().ChangeSceneToFile("res://scenes/GameScene.tscn");
+    }
+
+    // Called by the "pressed" signal of AtlasButton (connected in .tscn). Read-only screen
+    // (DEC-ATL-001): it neither starts nor touches a match.
+    private void _OnAtlasButtonPressed()
+    {
+        GetTree().ChangeSceneToFile("res://scenes/FusionAtlas.tscn");
     }
 
     // Called by the "pressed" signal of QuitButton (connected in .tscn)
