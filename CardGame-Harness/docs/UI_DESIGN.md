@@ -191,7 +191,7 @@ GameEndPanel (Panel)
 
 Cada `CardView` exibe, conforme o contexto (mão ou tabuleiro):
 
-Layout com arte (issue #30, DEC-UI-001 revisada). A carta não tem texto além do Poder; nome, nível, facção, arquétipos, elementos, habilidade e estado ficam no painel de detalhes (`CardDetailsPanel`), que também mostra a ilustração.
+Layout com arte (issue #30, DEC-UI-001 revisada). A carta não tem texto além do Poder; nome, nível, facção, arquétipos, elementos, habilidade e estado ficam no painel de detalhes (`CardDetailsPanel`), que também mostra a ilustração inteira, sem corte, numa área 200×300 na proporção 2:3 das artes (issue #40).
 
 | Elemento visual | Representa |
 |---|---|

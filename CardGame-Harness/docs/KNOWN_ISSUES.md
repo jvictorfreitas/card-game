@@ -422,6 +422,20 @@ Ordem recomendada: aplicar A e B simultaneamente; verificar em standalone e embe
 - Critérios de aceitação: efeitos centralizados na carta atingida; confirmação do Game Designer.
 - Resolução: —
 
+### KI-019 — Painel de detalhes mostra só o meio da ilustração da carta
+- Classificação: bug
+- Severidade: cosmético
+- Status: Aguardando validação manual — correção aplicada em 2026-12-23 (issue GitHub #40)
+- Versão afetada: v0.1.0-alpha, desde o commit da issue #30 (arte nas cartas)
+- Detectado em: playtest do Game Designer em 2026-12-23
+- Descrição: as artes são retratos 512×768 (2:3), mas o `CardDetailsPanel` desenhava a ilustração numa faixa de largura total × 170 px com `StretchMode = KeepAspectCovered`, que preenche a área cortando o excesso; só a faixa do meio da carta aparecia.
+- Passos de reprodução: clicar em qualquer carta da mão ou do tabuleiro e observar a ilustração no painel à esquerda.
+- Evidência: captura de tela antes/depois na sessão de desenvolvimento (antes: tronco do Guerreiro; depois: carta inteira); E2E `scenario_card_art` falha com o painel antigo (`inteira=não … área=230x170`) e passa com a correção.
+- Referência de regra: UI_DESIGN §(CardView, layout com arte) — ilustração no painel de detalhes.
+- Histórico de correções: 2026-12-23 (issue #40) — ilustração em área 200×300 (proporção 2:3) com `KeepAspectCentered`, sem corte; painel ampliado para 280×610 px (x 10–290, y 200–810), à esquerda do tabuleiro e acima do HUD do Jogador 1.
+- Critérios de aceitação: carta inteira visível para Base, Avançada e Lendária; textos legíveis sem sobreposição; confirmação do Game Designer.
+- Resolução: —
+
 ---
 
 ## Histórico resolvido

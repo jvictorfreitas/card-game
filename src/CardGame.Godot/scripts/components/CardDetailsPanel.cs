@@ -11,6 +11,12 @@ namespace CardGame.Godot.Components;
 /// </summary>
 public partial class CardDetailsPanel : Panel
 {
+    /// <summary>
+    /// Illustration area, in the 2:3 proportion of the card art (512×768). The whole picture is
+    /// shown, never cropped (issue #40).
+    /// </summary>
+    public static readonly Vector2 ArtSize = new(200, 300);
+
     private Label _nameLabel      = null!;
     private Label _levelLabel     = null!;
     private Label _factionLabel   = null!;
@@ -46,13 +52,14 @@ public partial class CardDetailsPanel : Panel
         vbox.MouseFilter = MouseFilterEnum.Ignore;
         margin.AddChild(vbox);
 
-        // Illustration at the top (issue #30)
+        // Illustration at the top (issue #30), whole card without cropping (issue #40)
         _art = new TextureRect
         {
+            Name        = "Art",
             ExpandMode  = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-            CustomMinimumSize = new Vector2(0, 170),
-            ClipContents = true,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            CustomMinimumSize   = ArtSize,
+            SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
             MouseFilter = MouseFilterEnum.Ignore,
         };
         vbox.AddChild(_art);

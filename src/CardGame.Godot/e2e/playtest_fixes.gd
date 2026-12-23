@@ -356,6 +356,19 @@ func scenario_card_art() -> void:
 	check(helper.HasCardBacks(), "both faction card backs load")
 	check(helper.ArtAt(gs, 19) == "card_warrior", "board unit P1[0,4] shows card_warrior (%s)" % helper.ArtAt(gs, 19))
 	check(power_label(19) == "2", "power badge shows the Core power (%s)" % power_label(19))
+
+	# Issue #40: the details panel shows the whole illustration (no cropping)
+	await click_cell(19)             # select the Warrior on P1[0,4]
+	var layout: String = helper.DetailsArtLayout(gs)
+	check(layout.begins_with("inteira=sim livre=sim arte=card_warrior"), "details panel: whole Base art, panel clear of board/HUD (%s)" % layout)
+	helper.PresentDetails(gs, "leg-Order-Mage+Zombie-Water")
+	layout = helper.DetailsArtLayout(gs)
+	check(layout.begins_with("inteira=sim livre=sim arte=legend_mage_zombie"), "details panel: whole hybrid Legendary art (%s)" % layout)
+	helper.PresentDetails(gs, "adv-Order-Fairy-Air")
+	layout = helper.DetailsArtLayout(gs)
+	check(layout.begins_with("inteira=sim livre=sim arte=card_fairy"), "details panel: whole Advanced art (%s)" % layout)
+	await click_button("Cancelar")
+
 	await click_hand(0)              # Mago Base
 	await click_cell(17)             # summon at P1[0,2]
 	check(helper.ArtAt(gs, 17) == "card_mage", "summoned Mage shows card_mage (%s)" % helper.ArtAt(gs, 17))

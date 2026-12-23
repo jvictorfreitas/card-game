@@ -263,6 +263,35 @@ public partial class E2EScenario : Node
         return panel.FindChildren("*", nameof(Label), true, false).OfType<Label>().FirstOrDefault()?.Text ?? "";
     }
 
+    /// <summary>
+    /// Issue #40: how the details panel draws the illustration. "inteira=sim" when the whole picture
+    /// is shown (no cropping: centered fit in an area with the art proportion); "livre=sim" when the
+    /// panel stays left of the board and within its height (does not cover HUDs, hand or board).
+    /// </summary>
+    public string DetailsArtLayout(Node root)
+    {
+        var panel = root.FindChildren("*", nameof(Panel), true, false).OfType<CardDetailsPanel>().FirstOrDefault();
+        if (panel is null || !panel.Visible) return "";
+        var art = panel.FindChild("Art", true, false) as TextureRect;
+        if (art?.Texture is not { } tex) return "sem arte";
+
+        var area  = art.GetGlobalRect();
+        var whole = art.StretchMode == TextureRect.StretchModeEnum.KeepAspectCentered
+                 && Mathf.Abs(area.Size.X / area.Size.Y - tex.GetWidth() / (float)tex.GetHeight()) < 0.01f;
+        var board = root.GetNode<Control>("MainVBox/BoardHBox/BoardContainer").GetGlobalRect();
+        var rect  = panel.GetGlobalRect();
+        var clear = rect.End.X < board.Position.X && rect.Position.Y >= board.Position.Y - 8 && rect.End.Y <= board.End.Y + 8;
+        return $"inteira={(whole ? "sim" : "não")} livre={(clear ? "sim" : "não")} " +
+               $"arte={System.IO.Path.GetFileNameWithoutExtension(tex.ResourcePath)} área={area.Size.X:0}x{area.Size.Y:0}";
+    }
+
+    /// <summary>Shows a catalog card in the details panel (to check any art, e.g. a hybrid Legendary).</summary>
+    public void PresentDetails(Node root, string definitionId)
+    {
+        var panel = root.FindChildren("*", nameof(Panel), true, false).OfType<CardDetailsPanel>().First();
+        panel.Present(CardInstance.Create(CatalogDef(definitionId), P1));
+    }
+
     public string CardName(int player, int row, int col) =>
         State.Board.GetAt(new BoardPosition((PlayerId)player, row, col))?.Definition.Name ?? "";
 
