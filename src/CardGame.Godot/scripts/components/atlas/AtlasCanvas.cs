@@ -77,6 +77,17 @@ public partial class AtlasCanvas : Control
     public Vector2 CameraCenter => _center;
     public AtlasDetail Detail => ZoomSettings.DetailFor(_zoom);
 
+    // ── E2E accessors (Godot-visible types only) ─────────────────────────────
+
+    /// <summary>Where a node is drawn, in canvas-local coordinates.</summary>
+    public Vector2 ScreenPositionOf(string id) =>
+        _layout is not null && _layout.Contains(id) ? WorldToScreen(_layout.PositionOf(id)) : new Vector2(float.NaN, float.NaN);
+
+    /// <summary>Number of highlighted nodes (cards + recipes); 0 without a selection.</summary>
+    public int HighlightedCount => _highlight is null ? 0 : _highlight.CardIds.Count + _highlight.RecipeIds.Count;
+
+    public bool IsHighlighted(string id) => _highlight?.Contains(id) == true;
+
     /// <summary>Ids drawn in the last frame — for the E2E checks of culling and filters.</summary>
     public int LastDrawnCards { get; private set; }
     public int LastDrawnRecipes { get; private set; }

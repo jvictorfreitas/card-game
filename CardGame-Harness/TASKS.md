@@ -12,4 +12,4 @@
   - [x] 09A fusion-recipe-enumeration (issue #45)
   - [x] 09B fusion-graph-model-and-layout (issue #46)
   - [x] 09C godot-fusion-atlas-ui (issue #47) — validação manual do Game Designer na 09D
-  - [ ] 09D validation-and-playtest (issue #48)
+  - [ ] 09D validation-and-playtest (issue #48) — E2E e regressão aprovados; aguarda o roteiro manual (reports/playtests/fusion-atlas-validation.md)
