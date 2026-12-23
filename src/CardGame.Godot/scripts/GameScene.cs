@@ -155,9 +155,9 @@ public partial class GameScene : Control
         _cardDetailsPanel.SetAnchor(Side.Top,    0.0f);
         _cardDetailsPanel.SetAnchor(Side.Bottom, 0.0f);
         _cardDetailsPanel.OffsetLeft   = 10;
-        _cardDetailsPanel.OffsetRight  = 260;
+        _cardDetailsPanel.OffsetRight  = 290;
         _cardDetailsPanel.OffsetTop    = 200;
-        _cardDetailsPanel.OffsetBottom = 640;   // room for the illustration (issue #30)
+        _cardDetailsPanel.OffsetBottom = 810;   // whole 2:3 illustration + texts, above the P1 HUD (issue #40)
 
         // DEC-GAM-001: surrender confirmation, on top of everything except the end screen
         _surrenderConfirm = new SurrenderConfirmPanel();
