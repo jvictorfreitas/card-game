@@ -42,6 +42,7 @@
 - DEC-ATL-002: Fusion Atlas — Base+Base mista (aprovada em 2026-12-23, decisão D1 do plano da Etapa 09). Uma fusão Base+Base de arquétipos diferentes (DEC-FUS-006) aparece como duas receitas, uma para cada Avançada possível, com os mesmos ingredientes e marcadas como escolha. Cada receita tem um único resultado.
 - DEC-ATL-003: Fusion Atlas — local do código puro (aprovada em 2026-12-23, decisão D2). Enumeração de receitas, modelo do grafo, layout e consultas de busca/filtro ficam em `src/CardGame.Core/Atlas/`, sem dependência do Godot e testados com xUnit. A enumeração usa `FusionResolver.ResolveCombination` (extração pura de `Validate`) e o catálogo; nenhuma lista manual de receitas.
 - DEC-ATL-004: Fusion Atlas — densidade visual (aprovada em 2026-12-23, decisão D3). No zoom distante, só conexões carta→carta; os nós de receita aparecem a partir do zoom intermediário ou quando há seleção.
+- DEC-ATL-005: Fusion Atlas — semântica de filtros, busca e destaque (aprovada pelo Game Designer em 2026-12-23, Etapa 09B; implementada em `AtlasQuery`). (1) Uma receita só aparece quando passa no filtro de tipo de fusão e seus dois ingredientes e seu resultado estão visíveis, para nunca haver conexão órfã. (2) O filtro especializada/híbrida afeta só Lendárias; Base e Avançadas continuam visíveis. (3) Conjunto vazio em um filtro significa "todos". (4) A busca exige que todas as palavras apareçam em algum termo da carta (Id, nome, arquétipos, elementos, nível, mais os rótulos em português da UI), sem diferenciar maiúsculas nem acentos, e só na facção atual. (5) Ao selecionar uma carta, além do pedido em §10 do prompt (receitas que a produzem com seus ingredientes, receitas que a usam), também se destacam o outro ingrediente e o resultado das receitas que a usam, para que cada receita destacada apareça com as duas pontas. (6) As três duplas de arquétipos opostos ficam em lados alternados do centro (120° entre si), já que não há fronteira comum.
 - DEC-UI-011: Escolha pendente do jogador não ativo com Hot Seat (2026-12-03, plano 08C D-6): **adiada**; fora da migração D2.
 
 ## Decisões de Playtest e Balanceamento (Etapa 08)
@@ -55,6 +56,6 @@
 
 ## Pendentes (revisar antes de implementar)
 
-*(Nenhuma. A proposta de retaliação foi aprovada como DEC-ABL-014.)*
+*(Nenhuma. A proposta de retaliação foi aprovada como DEC-ABL-014; DEC-ATL-005 foi aprovada.)*
 
 Estas decisões pendentes não foram explicitamente aprovadas; agente deve pedir confirmação antes de implementar comportamento afetado.
